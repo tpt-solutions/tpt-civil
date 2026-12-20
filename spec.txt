@@ -1,121 +1,127 @@
 TPT-CIVIL: SPECIFICATION
 =========================
-Status: Draft 1. Phase 0 (scaffold) complete. Phase 1 (retaining walls) core model and tests complete; CLI, drawings and GUI not started.
-Owner: PhillipC05.
+Version: 2 (Rust)
+Status: Draft. Phase 0 (scaffold) done in JavaScript. Phase 1 (retaining walls) model done in JavaScript and is being ported to Rust. Nothing in Rust is written yet.
+Owner: PhillipC05
+
 
 1. PURPOSE
 ----------
-tpt-civil is a monorepo of parametric civil-engineering asset designers. Each asset is described by a small set of parameters. From those, the system derives geometry and quantities, prices them with an indicative bill of quantities (BOQ), and produces reports, trade packages and drawing exports.
+tpt-civil is a Rust workspace of parametric civil-engineering asset designers. Each asset is described by a small set of parameters. From those the system derives geometry and quantities, prices them with an indicative bill of quantities (BOQ), and produces reports, trade packages and drawing exports.
 
-The goal is to reuse one core across many civil domains, instead of building each one as a separate app with its own copy of the same plumbing (validation, quantity derivation, BOQ, reporting, export, tests).
+One shared core serves every domain, so validation, quantity derivation, BOQ, reporting, export and tests are written once.
 
-Intended use: early-stage, concept-level estimation and option comparison (pre-design, feasibility, cost planning, carbon and programme early views). It is NOT a design tool for construction. Every output must carry that caveat.
+Intended use: early-stage, concept-level estimation and option comparison (pre-design, feasibility, cost planning, early carbon and programme views).
 
-2. SCOPE
---------
-2.1 Domains (ordered by delivery phase)
-  1. Retaining walls       (cantilever and gravity walls)              [in progress]
-  2. Roads                 (alignment, cross-section, pavement, earthworks, drainage)
-  3. Bridges               (spans, girders, piers, abutments, bearings)
-  4. Stormwater and wastewater networks; water supply (shared network model)
-  5. Culverts, weirs and dams
-  6. Tunnels               (bored and cut-and-cover)
-  7. Ports and wharves; airport (airfield) pavements
+It is NOT a construction design tool. Every output states that it is concept-level, and lists what was not checked.
 
-2.2 Out of scope (for now)
-  - Structural analysis, finite-element modelling, and code-compliance sign-off.
-  - Geotechnical analysis (slope stability, settlement, liquefaction).
-  - Hydraulic or hydrological modelling beyond simple sizing rules.
-  - Building design. That remains in the separate tpt-building-designer repo.
-  - Multi-user collaboration, accounts, and hosted deployment.
 
-2.3 Inherited concepts from tpt-building-designer
-  The building designer is the origin of this code. It has a parametric model, a materials/BOQ registry, a standards registry, trade packs and subcontractor tenders, PDF/Excel/P6 XER/DXF/IFC/gbXML exports, a 3D viewer, and GIS context loading. Those pieces are being extracted into tpt-civil one at a time, and only where they carry no building-specific assumptions. The building repo is not a dependency of this repo.
+2. LANGUAGE, TOOLCHAIN AND LICENCES
+-----------------------------------
+2.1 Language
+  - Rust, stable toolchain, edition 2021 or later (pinned in rust-toolchain.toml once Phase 0 is complete).
+  - The codebase is Rust only. The JavaScript prototype in this repo (packages/, apps/, tests/, package.json) is a reference for porting. It is deleted once the Rust equivalent passes the same tests.
+  - No FFI to C or C++ libraries in the core. A crate that wraps a native library is allowed only if it meets the licence rule in 2.2 and the native library's licence is compatible.
 
-3. DESIGN PRINCIPLES
---------------------
-P1. Single source of truth. Each asset has one parameter object. Every output (quantities, BOQ, report, drawing) is derived from it. Nothing is hand-typed twice.
-P2. Validated inputs. Parameters are type-checked and clamped to documented ranges on creation and on every update. Invalid enum values and non-numeric values are rejected with an error, not silently coerced.
-P3. Pure derivation. A domain's calculateDerived(parameters, context) is a pure function of its inputs. It does no I/O and has no hidden state. That makes it testable and cacheable.
-P4. Explicit standards. Every design rule of thumb, load factor and rate lives in a named standards object (for example standards-nz.js), never inline in calculation code. Each value that comes from a code is annotated with the clause it should be checked against.
-P5. Honest outputs. Every report and export states that it is concept-level. Simplified rules are labelled as simplified. Anything not checked (sliding, overturning, bearing, global stability, deflection, fatigue, and so on) is listed as unchecked rather than implied to pass.
-P6. Extract from use, not in advance. A shared package is created only when a second domain needs the same thing. The first domains define the interfaces.
-P7. Every phase ships working and tested. Each phase leaves a runnable app with a golden-fixture test, not partial scaffolding.
+2.2 Dependency licence rule (the "no Apache-only" rule)
+  Every dependency, direct or transitive, must be available under a licence from this allow list:
+    MIT
+    BSD-2-Clause, BSD-3-Clause
+    ISC
+    Zlib
+    Unlicense, 0BSD, CC0-1.0
+    MPL-2.0 (file-level copyleft; allowed, but record it in the notice file)
+  A dual-licensed crate is acceptable when at least one of its options is on the allow list. For example, "MIT OR Apache-2.0" is acceptable because the MIT option is elected. The crate is then used under MIT.
+  Forbidden:
+    Apache-2.0 alone (no MIT or other allowed option offered)
+    GPL, LGPL, AGPL, SSPL, BUSL, and any licence not on the allow list
+    Any licence the project cannot identify
+  This rule is enforced in CI with cargo-deny. The policy file is deny.toml at the repository root. A build fails if a dependency's licence is not on the list.
+  Assumption to confirm: "no Apache-only" is read as excluding crates that are Apache-2.0 with no alternative. Dual MIT/Apache crates are kept. If the intent is to exclude all Apache-2.0 licensed code, change the allow list and the deny.toml accordingly.
 
-4. ARCHITECTURE
----------------
-4.1 Repository layout
+2.3 Dependency hygiene
+  - Prefer crates with a clear licence in their Cargo.toml and a LICENSE file in the repository.
+  - Add a dependency only when it removes real work. Standard library first.
+  - Pin versions through Cargo.lock, which is committed for applications.
+  - cargo audit (RustSec advisories) runs in CI alongside cargo-deny.
+
+
+3. PURPOSE OF THE PARAMETRIC APPROACH AND DESIGN PRINCIPLES
+-----------------------------------------------------------
+P1. Single source of truth. Each asset has one parameter struct. Every output is derived from it. Nothing is entered twice.
+P2. Validated inputs. Parameters are checked and clamped to documented ranges when created and whenever they change. Invalid enum values and non-finite numbers are errors, not silent coercions. Errors are typed (thiserror), not strings.
+P3. Pure derivation. A domain's derive function is a pure function of parameters and a standards value. No I/O, no global state. This makes it deterministic and easy to test.
+P4. Explicit standards. Every rule of thumb, load factor and rate lives in a named standards value, never inline in calculation code. Values taken from a code carry the clause they must be checked against.
+P5. Honest outputs. Every report and export states that it is concept-level. Simplified rules are labelled as simplified. Anything not checked is listed as not checked.
+P6. Extract from use. A shared crate is created when a second domain needs the same thing. The first domains define the interfaces.
+P7. Each phase ships working and tested. Each phase leaves a runnable binary and a golden-output test, not partial scaffolding.
+
+
+4. WORKSPACE ARCHITECTURE
+-------------------------
+4.1 Layout
 
   tpt-civil/
-    packages/                 shared code (workspace packages)
-      core/                   AssetModel, ModuleManager, ParetoFront
-      linear/                 alignment, chainage, cross-section, quantities per chainage  [planned, Phase 2]
-      output/                 reports, tabular export, trade packs, tenders, CAD/schedule export  [planned]
-      viewer/                 3D viewer scaffolding, GIS context loader                   [planned]
-      server-kit/             HTTP server and GUI shell, per-domain panel registration    [planned]
-    apps/                     one folder per asset domain
-      retaining-wall/         [implemented: model and tests]
+    Cargo.toml              workspace root (members listed below)
+    Cargo.lock              committed
+    rust-toolchain.toml     pinned toolchain (added in Phase 0)
+    deny.toml               licence and source policy for cargo-deny
+    crates/
+      civil-core/           AssetModel trait, validation, Parameter types, errors, Pareto front
+      civil-standards/      StandardsSet type, provenance (source, clause, date checked), region loading
+      civil-boq/            BOQ line items, totals, rate catalogue trait
+      civil-linear/         alignment, chainage, cross-sections, quantities per chainage   [Phase 2]
+      civil-network/        nodes, links, pipe and flow sizing                           [Phase 4]
+      civil-output/         CSV and XLSX, PDF reports, DXF drawings                     [Phase 1 onward]
+      civil-gis/            optional site-context adapter (no network calls in core)     [later]
+      civil-server/         HTTP API (axum), JSON in and out                             [later]
+    apps/
+      retaining-wall/       binary: CLI for retaining walls          [Phase 1]
       road/ bridge/ drainage/ water-supply/ dam-culvert/ tunnel/ port/ airfield/   [planned]
-    spec.txt
-    TODO.md
-    README.md
-    package.json              npm workspaces root; Vitest
 
-4.2 Runtime and tooling
-  - Node.js, ES modules throughout ("type": "module").
-  - npm workspaces (packages/* and apps/*).
-  - Tests: Vitest, run from the root with `npx vitest run`.
-  - No build step for the model code. Any front end is added with server-kit.
+  Each domain app is a crate with a library part and a binary part. The library holds the model and is tested. The binary is a thin command-line or server front end.
 
-4.3 Core: AssetModel (packages/core/src/AssetModel.js)
-  Constructor: new AssetModel(params, schema, context)
-    params   raw input values
-    schema   { key: { type: 'number', min, max, default }  or  { type: 'enum', values, default } }
-    context  fixed inputs for calculation, such as the standards object. It is set before the first calculation, so it is available from construction.
+4.2 The core trait
 
-  Members:
-    parameters     validated, clamped parameters
-    derived        the result of calculateDerived(parameters)
-    context        fixed inputs
-    update(changes) merges and re-validates parameters, then recalculates
-    calculateDerived(params)  abstract; subclasses implement it
+  trait AssetModel {
+      type Params;        // validated input struct, one per domain
+      type Derived;       // derived quantities
+      type Standards;     // standards set used for this domain
+      fn validate(raw: RawParams) -> Result<Self::Params, ValidationError>;
+      fn derive(params: &Self::Params, standards: &Self::Standards) -> Self::Derived;
+  }
 
-  Validation rules:
-    - Numbers: coerced with Number(); NaN or non-finite is a TypeError; out-of-range values are clamped to [min, max].
-    - Enums: values not in the list are a RangeError.
-    - Missing values take the schema default.
+  - Validation returns typed errors with the field name and the allowed range.
+  - Clamping is opt-in per field. The default is reject, so that a user typing 99 metres gets an error, not a silent 12 m. (The JavaScript prototype clamps. The Rust version changes this on purpose: see 5.2.)
+  - An update creates a new Params value and calls derive again. Results are never mutated in place.
 
-4.4 ModuleManager (packages/core/src/ModuleManager.js)
-  Carried over from the building repo. Registers discipline modules with dependencies, recalculates them in dependency order, and records per-module errors without stopping the cascade. Not yet used by the retaining-wall app. It is intended for asset types with several interdependent sub-modules (for example a bridge's superstructure, substructure and bearings).
+4.3 Units
+  Use the uom crate (MIT OR Apache-2.0, elect MIT) for typed quantities at the public API boundary, so a length cannot be passed where a force is expected. Internally, plain f64 in the units named in section 8.
+  Note: if uom is judged too heavy, use newtype wrappers (Metres(f64), SquareMetres(f64), ...) defined in civil-core. Decide in Phase 0; record the decision here.
 
-4.5 ParetoFront (packages/core/src/ParetoFront.js)
-  Multi-objective comparison. Returns the non-dominated set of design options (for example cost against carbon, or cost against span count). Used for option search. Carried over unchanged.
+4.4 Multi-module assets (later phases)
+  A bridge or port has several interdependent sub-assets (superstructure, substructure, bearings). Each is its own AssetModel. A composite asset calls them in dependency order. The JavaScript ModuleManager (dependency-ordered recalculation with per-module error capture) is ported as a plain function-based composition, not a plugin registry, unless a real need appears.
 
-4.6 Linear package (planned, Phase 2)
-  Shared by roads, bridges, tunnels, pipelines and runways. Will provide an alignment (horizontal and vertical geometry), chainage, cross-sections that vary along the alignment, and quantities per chainage interval. This is the one abstraction the building repo lacks.
+4.5 Multi-objective search
+  The JavaScript ParetoFront (non-dominated option set) ports to civil-core. Used for option comparison such as cost against carbon, or cost against span count.
 
-4.7 Output package (planned)
-  - BOQ: line items of { item, qty, unit, rate, cost }, totals, cost per unit of the main quantity.
-  - Reports: PDF (pdf-lib) and Excel (exceljs).
-  - Tabular exports: CSV and XLSX.
-  - Trade packs and subcontractor tenders, carried over from the building repo, once the rate catalogue is pluggable.
-  - Programme export (P6 XER) and CAD export (DXF), where domain-relevant.
-  - IFC and gbXML are not planned for civil domains unless a domain requires them.
 
-5. RETAINING WALLS (Phase 1, implemented)
------------------------------------------
+5. RETAINING WALLS (Phase 1)
+----------------------------
 5.1 Purpose
   Concept sizing and indicative cost of a reinforced cantilever wall or an unreinforced gravity wall, for a given retained height and length.
 
-5.2 Inputs (schema in apps/retaining-wall/src/RetainingWallModel.js)
-  wallType     enum: cantilever | gravity          default cantilever
-  height       retained height, m                  0.5 to 12        default 3.0
-  length       wall length, m                      1 to 5000        default 30
-  surchargeKPa live surcharge behind the wall, kPa 0 to 50          default 10
+5.2 Inputs
+  wall_type      enum: Cantilever | Gravity                 default Cantilever
+  height_m       retained height, m                          0.5 to 12           default 3.0
+  length_m       wall length, m                              1 to 5000           default 30
+  surcharge_kpa  live surcharge behind the wall, kPa         0 to 50             default 10
+
+  Out-of-range values are rejected with an error naming the field and its range. The JavaScript prototype clamped instead; the Rust port rejects. A test in the port checks that 99 m is rejected.
 
 5.3 Geometry rules (preliminary proportions)
   Cantilever:
-    stem thickness   max(0.2 m, H/10) at the base, taken as a constant rectangular section
+    stem thickness   max(0.2 m, H/10), constant rectangular section
     base width       0.6 H
     base thickness   max(0.3 m, H/10)
     total height     H + base thickness
@@ -124,74 +130,94 @@ P7. Every phase ships working and tested. Each phase leaves a runnable app with 
     no base slab, no reinforcement, total height H
 
 5.4 Derived quantities
-  faceAreaM2, concreteM3, rebarTonnes (cantilever only, at 110 kg/m³), formworkM2 (both faces),
-  excavationM3 (footprint plus working space), drainageM (one subsoil drain along the heel),
-  earthThrustKNperM (active thrust, Ka = 1/3, gamma = 18 kN/m³, plus surcharge),
-  ultimateThrustKNperM (thrust times load factor 1.35).
+  face_area_m2, concrete_m3, rebar_t (cantilever only, 110 kg/m³), formwork_m2 (both faces),
+  excavation_m3 (footprint plus working space), drain_m (one subsoil drain along the heel),
+  earth_thrust_kn_per_m (active thrust, Ka = 1/3, gamma = 18 kN/m³, plus surcharge),
+  ultimate_thrust_kn_per_m (thrust times 1.35).
 
 5.5 BOQ
-  Five lines: excavation, concrete, formwork, reinforcement, subsoil drain. Each with quantity, unit, rate and cost. Total and cost per m² of wall face. Rates are NZD ex GST, indicative placeholders.
+  Five lines: excavation, concrete, formwork, reinforcement, subsoil drain. Each has quantity, unit, rate and cost. Total, and cost per m² of face. Rates are NZD ex GST and are indicative placeholders.
 
-5.6 Standards (apps/retaining-wall/src/standards-nz.js)
-  Named references to check against:
-    NZS 3101 concrete (concrete grade N32)
-    AS/NZS 1170 actions (surcharge and load factors)
-    NZS 4203 general structural design
-  The values in the file are simplified inputs, not code-verified. They must be reviewed before any use beyond concept estimation.
+5.6 Standards
+  A StandardsSet value named nz_retaining_wall, loaded from a data file (TOML) so values and their provenance can be reviewed without changing code. Each value records:
+    value, unit, source (NZS 3101, AS/NZS 1170, NZS 4203, or "project assumption"), clause (if known), date_checked (empty until reviewed).
+  Current values are assumptions, not code-verified.
 
 5.7 Explicitly NOT checked
-  Sliding, overturning, bearing pressure and eccentricity, global (slope) stability, settlement, hydrostatic pressure from groundwater, drainage performance, seismic loading, deflection and crack control, and reinforcement detailing.
+  Sliding, overturning, bearing pressure and eccentricity, global (slope) stability, settlement, groundwater (hydrostatic) pressure, drainage performance, seismic loading, deflection and crack control, reinforcement detailing.
 
 5.8 Known limitations
-  - Earth pressure is level backfill only. No sloping backfill, no batter, no toe.
-  - Gravity wall proportions are for plain concrete and do not check tension at the heel.
-  - Excavation assumes a vertical face with a fixed working allowance of 0.5 m width and 0.3 m depth.
-  - Rates are a single NZ set. No region or currency switching yet.
+  - Level backfill only. No sloping backfill, batter or toe.
+  - Gravity proportions assume plain concrete and do not check heel tension.
+  - Excavation assumes a vertical face with a fixed 0.5 m width allowance and 0.3 m depth allowance.
+  - One NZ rate set. No region or currency switching yet.
 
-6. DATA AND FILE FORMATS
-------------------------
-  - Parameters and derived results are plain JavaScript objects. Serialisation is JSON.
-  - A project file format (versioned, with a JSON schema) is planned. It was removed from the civil repo because the building version is tied to building design keys. It will be rewritten around a generic asset model.
-  - Standards objects are frozen JavaScript modules. A later phase may move them to JSON with a provenance field (source, clause, date checked).
+5.9 Port from the prototype
+  The prototype code in apps/retaining-wall/src and its tests are the reference. The Rust port must reproduce the prototype's numbers for the same inputs, except where 5.2 changes clamping to rejection. A golden test compares the two for a grid of inputs before the prototype is removed.
 
-7. TESTING
+
+6. OUTPUTS
 ----------
-  - Unit tests live beside each app (apps/<domain>/tests/) and in packages/<pkg>/tests/ (currently root tests/).
-  - Each domain must have, at minimum:
-      validation tests (clamping, enum rejection, type errors),
-      one test per sizing rule (including minimum thickness clamps),
-      derived quantity checks against hand-calculated values,
-      BOQ total equals sum of lines,
-      update() recalculates.
-  - Golden fixtures: a reference asset per domain with expected outputs, to catch unintended changes. Planned, not yet added.
-  - Current state: 26 tests pass (core ModuleManager and ParetoFront tests plus the retaining-wall model tests).
+  - BOQ: line items of item, quantity, unit, rate, cost; totals; cost per unit of the main quantity.
+  - Tables: CSV (csv crate, MIT OR Unlicense) and XLSX (rust_xlsxwriter, MIT OR Apache-2.0, elect MIT).
+  - Reports: PDF (printpdf, MIT, or a plain PDF writer). Must carry the concept-level caveat and the not-checked list on the first page.
+  - Drawings: DXF (dxf crate, MIT; or a small hand-written DXF R2000 writer, which the prototype already does in text form). Units metres.
+  - Trade packs and tenders are out of Rust scope until a domain needs them.
+  - Programme (P6 XER) and IFC are not planned for civil domains.
+  - Any crate used here must meet section 2.2. Confirm each with cargo-deny before adding.
 
-8. CONVENTIONS
---------------
-  - Units: SI throughout. Lengths in m, areas in m², volumes in m³, mass in tonnes (t), forces in kN, pressures in kPa, currency NZD ex GST.
-  - Names: camelCase for properties; the unit is a suffix (M, M2, M3, KPa, KNperM, Tonnes).
+
+7. DATA AND FILES
+-----------------
+  - Parameters and results serialise with serde (MIT OR Apache-2.0, elect MIT) to JSON.
+  - Standards and rate data are TOML files in the crate that owns them, loaded at build or run time.
+  - A versioned project file (JSON, with a schema) is planned after Phase 1. It is generic across asset types, not tied to building design keys.
+  - Rates and standards carry date_checked. A rate older than 12 months prints a warning in the report.
+
+
+8. UNITS AND NAMING
+-------------------
+  - SI: metres, square metres, cubic metres, tonnes, kilonewtons, kilopascals. Currency NZD ex GST.
+  - Rust names: snake_case fields with the unit as a suffix (height_m, face_area_m2, earth_thrust_kn_per_m).
+  - Types: CamelCase. Error enums end in Error.
   - Comments state the rule of thumb and its source, and say when it is not a code requirement.
-  - Commits: short imperative summary; the body records what was verified and what was not.
 
-9. NON-FUNCTIONAL REQUIREMENTS
-------------------------------
-  - Deterministic: the same inputs always give the same outputs.
-  - Fast: a single asset recalculates in under 10 ms, so the GUI can update live.
-  - Portable: runs on Windows, macOS and Linux with Node.js LTS.
-  - No network calls in the core. Any GIS or rate lookup lives in an adapter that can be disabled.
 
-10. RISKS
+9. TESTING
+----------
+  - Unit tests in each crate (#[cfg(test)]) and integration tests in tests/ per crate.
+  - Each domain must have: validation tests (range rejection, enum errors, non-finite values); one test per sizing rule including minimum-thickness limits; derived quantities checked against hand-calculated values; BOQ total equals sum of lines; derive is deterministic (same input, same output).
+  - Golden outputs: a reference asset per domain with expected JSON. Re-generated only by an explicit command, and the diff reviewed.
+  - Property tests (proptest, MIT OR Apache-2.0, elect MIT) for validation ranges where useful.
+  - Commands: cargo test --workspace; cargo deny check; cargo clippy --workspace -- -D warnings; cargo fmt --check.
+  - CI runs all of the above on every change.
+
+
+10. NON-FUNCTIONAL REQUIREMENTS
+-------------------------------
+  - Deterministic: same inputs, same outputs, bit for bit within a platform.
+  - Fast: one asset derives in under 1 ms; the CLI runs in under 1 s for a full report.
+  - Portable: Windows, macOS and Linux, stable Rust.
+  - No network access in the core crates. Any GIS or rate lookup is an adapter crate that can be left out of the build.
+  - No unsafe code in civil-* crates unless justified in a comment and reviewed.
+
+
+11. RISKS
 ---------
-  - Engineering credibility: simplified sizing could be mistaken for design. Mitigation: standards objects with clause references, explicit "not checked" lists, and caveats in every output.
-  - Scope: nine domains is a large programme. Mitigation: one phase at a time, each shippable on its own.
-  - Premature abstraction: extracting the core too early would encode the wrong interfaces. Mitigation: extract only when a second domain needs it.
-  - Rate data: indicative rates go stale quickly. Mitigation: rates are isolated in one object with a "checked" date.
-  - Drift from the building repo: two copies of the same plumbing will diverge. Mitigation: once the civil core is stable, the building repo may consume it as a package (optional, low priority).
+  - Engineering credibility: simplified sizing could be taken as design. Mitigation: standards with clause references, not-checked lists, concept-level caveat on every output.
+  - Licence drift: a new transitive dependency could bring a forbidden licence. Mitigation: cargo-deny in CI.
+  - Port fidelity: the Rust port could silently differ from the prototype. Mitigation: golden comparison (5.9).
+  - Scope: nine domains is a large programme. Mitigation: one phase at a time, each shippable.
+  - Premature abstraction: extracting crates too early encodes the wrong interfaces. Mitigation: extract when a second domain needs it.
+  - Stale rates: indicative rates go out of date. Mitigation: date_checked and the warning in 7.
 
-11. OPEN QUESTIONS
+
+12. OPEN QUESTIONS
 ------------------
-  - Standards source: which NZ rates source to use (BCI, Rawlinsons, or a company tender database)?
-  - Which region after NZ first: Australia (AS) or UK (Eurocode)?
-  - Should the GUI be a web app (server-kit, matching the building designer) or a CLI first?
-  - Should drawing output go to DXF only, or also to PDF sheets?
-  - Who is the first intended user: a designer, an estimator, or a student?
+  - Confirm the licence reading in 2.2 (exclude Apache-2.0-only, keep MIT and dual MIT/Apache).
+  - Use uom for units, or plain newtypes (decide in Phase 0).
+  - NZ rates source (BCI, Rawlinsons, or a company tender database).
+  - Second region after NZ: Australia (AS) or UK (Eurocode).
+  - CLI first or web GUI first. The web GUI would use civil-server (axum, MIT).
+  - DXF only, or also PDF drawing sheets.
+  - Who is the first user: designer, estimator or student.

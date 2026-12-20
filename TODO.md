@@ -1,101 +1,108 @@
-# TODO: tpt-civil
+# TODO: tpt-civil (Rust)
 
 Status key: [x] done, [~] partly done, [ ] not started.
-Reference: spec.txt.
+Reference: spec.txt (version 2).
+Note: the JavaScript prototype in this repo is reference material for the port and is deleted at the end of Phase 1.
 
-## Phase 0: Scaffold and core extraction
-- [x] npm workspaces layout (packages/*, apps/*)
-- [x] Root package.json, .gitignore, README.md
-- [x] Git repository initialised
-- [x] packages/core: AssetModel base (validation, clamping, update, context)
-- [x] packages/core: ModuleManager carried over, tests passing
-- [x] packages/core: ParetoFront carried over, tests passing
-- [ ] packages/core: MaterialsRegistry, pluggable rate catalogue (replaces building-specific version)
-- [ ] packages/core: StandardsRegistry, generic structure (region, standards object, provenance)
-- [ ] packages/core: RequestValidation generalised for asset types
-- [ ] packages/output: BOQ generator (generic line items, totals)
-- [ ] packages/output: ReportGenerator (PDF and Excel) with "concept-level" caveat block
-- [ ] packages/output: TabularExport (CSV and XLSX)
-- [ ] Golden-fixture harness (reference asset per domain, expected outputs)
-- [ ] Decide: rewrite project file format around AssetModel (versioned JSON + schema)
+## Phase 0: Rust scaffold and policy
+- [ ] Confirm licence reading (spec 2.2): exclude Apache-2.0-only, keep MIT and dual MIT/Apache
+- [ ] Decide units approach: uom or newtypes (spec 4.3); record the decision in spec
+- [ ] Create Cargo workspace (Cargo.toml) with members under crates/ and apps/
+- [ ] Add rust-toolchain.toml (pin the stable version in use: 1.97.1)
+- [ ] Add deny.toml: allow list from spec 2.2, deny unknown registries and git sources
+- [ ] Add .gitignore for target/ (remove node_modules/ from tracking)
+- [ ] Run cargo deny check and cargo audit on an empty workspace; both pass
+- [ ] Set up CI: cargo fmt --check, cargo clippy -D warnings, cargo test, cargo deny check, cargo audit
+- [ ] crates/civil-core: AssetModel trait, typed ValidationError (thiserror), validation helpers
+- [ ] crates/civil-core: ParetoFront ported from the prototype, with tests
+- [ ] crates/civil-standards: StandardsSet and provenance type (value, unit, source, clause, date_checked)
+- [ ] crates/civil-boq: BOQ line, totals, rate catalogue trait
+- [ ] crates/civil-output: CSV writer; golden-output test helper
+- [ ] Golden-output harness: reference JSON per asset, regenerated only by explicit command
 
 ## Phase 1: Retaining walls
-- [x] RetainingWallModel: inputs, validation, geometry rules (cantilever, gravity)
-- [x] Derived quantities: concrete, rebar, formwork, excavation, drainage, earth thrust
-- [x] Indicative NZ BOQ (five lines, total, cost per m² face)
-- [x] standards-nz.js with clause references to check against
-- [x] Unit tests (26 passing across core and retaining wall)
-- [ ] Review standards-nz.js values against NZS 3101 / AS/NZS 1170 / NZS 4203
-- [ ] Replace placeholder rates with a dated source (BCI or company data)
-- [ ] Add sloping backfill and batter option
-- [ ] Add groundwater (hydrostatic) load option
-- [ ] Golden fixture for a reference wall
-- [ ] CLI: `npm run retaining-wall -- --height 3 --length 30 --type cantilever`
-- [ ] DXF cross-section export of the wall profile
-- [ ] Report: PDF with caveats and "not checked" list
-- [ ] Minimal web GUI (after server-kit exists) or defer
+- [x] JavaScript prototype: inputs, geometry rules, derived quantities, BOQ, standards, tests (reference only)
+- [ ] Port RetainingWall inputs (wall_type, height_m, length_m, surcharge_kpa) to Rust with range rejection (spec 5.2)
+- [ ] Port geometry rules (cantilever and gravity) with tests for minimum thicknesses
+- [ ] Port derived quantities with hand-calculated test values
+- [ ] Port BOQ (five lines, totals, cost per m² face)
+- [ ] nz_retaining_wall standards file (TOML) with provenance fields
+- [ ] Golden comparison against the JavaScript prototype over an input grid (spec 5.9); must match
+- [ ] Delete the JavaScript prototype (packages/, apps/, tests/, package.json, package-lock.json, node_modules)
+- [ ] apps/retaining-wall binary: CLI, e.g. retaining-wall --type cantilever --height 3 --length 30 --format json
+- [ ] XLSX BOQ output (rust_xlsxwriter; confirm licence passes cargo-deny first)
+- [ ] PDF report with caveat and not-checked list on page 1 (confirm crate licence first)
+- [ ] DXF cross-section of the wall profile
+- [ ] Review nz_retaining_wall values against NZS 3101, AS/NZS 1170, NZS 4203; set date_checked
+- [ ] Replace placeholder rates with a dated source; set date_checked
+- [ ] Stale-rate warning in report when date_checked is over 12 months old
+- [ ] Optional later: sloping backfill and batter; groundwater load option
 
 ## Phase 2: Linear package and roads
-- [ ] packages/linear: horizontal alignment (tangents, curves, chainage)
-- [ ] packages/linear: vertical profile (grades, vertical curves)
-- [ ] packages/linear: cross-section templates, variable along chainage
-- [ ] packages/linear: quantities per chainage interval
+- [ ] crates/civil-linear: horizontal alignment (tangents, curves, chainage)
+- [ ] crates/civil-linear: vertical profile (grades, vertical curves)
+- [ ] crates/civil-linear: cross-section templates, variable along chainage
+- [ ] crates/civil-linear: quantities per chainage interval
 - [ ] apps/road: pavement layers (subbase, base, asphalt) with thicknesses
 - [ ] apps/road: earthworks cut and fill from existing and design surfaces
 - [ ] apps/road: drainage allowance (kerb, channel, subsoil)
-- [ ] apps/road: BOQ, report, and golden fixture for a 2 km rural road
-- [ ] Decide: is the linear package's chainage the shared basis for bridges and tunnels?
+- [ ] apps/road: BOQ, report, golden output for a 2 km rural road
+- [ ] Decide whether linear chainage is the shared basis for bridges and tunnels
 
 ## Phase 3: Bridges
-- [ ] apps/bridge: span arrangement (spans[], total length, skew)
+- [ ] apps/bridge: span arrangement (spans, total length, skew)
 - [ ] apps/bridge: superstructure types (slab, beam, box girder, truss, arch, cable-stayed)
 - [ ] apps/bridge: substructure (piers, abutments, foundations: piles or pads)
 - [ ] apps/bridge: bearings and expansion joints
-- [ ] Loading basis (NZTA Bridge Manual, AS 5100, Eurocode) as standards objects
-- [ ] Sub-asset use of ModuleManager (superstructure, substructure, bearings)
-- [ ] BOQ, report, golden fixture for a 3-span beam bridge
-- [ ] Freeze core API after this phase (see spec 10, Premature abstraction)
+- [ ] Loading basis (NZTA Bridge Manual, AS 5100, Eurocode) as standards files
+- [ ] Composite asset: superstructure, substructure, bearings composed in dependency order
+- [ ] BOQ, report, golden output for a 3-span beam bridge
+- [ ] Freeze civil-core API after this phase
 
 ## Phase 4: Stormwater, wastewater and water supply
-- [ ] packages/network: nodes, links, graph model
-- [ ] Pipe sizing (Manning's equation for gravity, Hazen-Williams for pressure)
+- [ ] crates/civil-network: nodes, links, graph model
+- [ ] Pipe sizing: Manning's equation (gravity), Hazen-Williams (pressure)
 - [ ] apps/drainage: catchment area, runoff (rational method), pipe network, detention pond
 - [ ] apps/water-supply: pipelines, reservoir, pump station
 - [ ] Share the network model between drainage and water supply
-- [ ] BOQ, report, golden fixture for each app
+- [ ] BOQ, report, golden output for each app
 
 ## Phase 5: Culverts, weirs and dams
 - [ ] apps/dam-culvert: culvert (linear, sized by flow and headwater)
 - [ ] apps/dam-culvert: weir (crest length, height, freeboard)
 - [ ] apps/dam-culvert: dam (lumped volume, embankment profile, spillway)
-- [ ] Flow and headwater rules as standards objects with references
-- [ ] BOQ, report, golden fixture per asset
+- [ ] Flow and headwater rules as standards files with references
+- [ ] BOQ, report, golden output per asset
 
 ## Phase 6: Tunnels
-- [ ] apps/tunnel: alignment on packages/linear
+- [ ] apps/tunnel: alignment on civil-linear
 - [ ] Cross-section: circular and horseshoe, lining thickness
 - [ ] Bored vs cut-and-cover option
 - [ ] Excavation volume and lining quantities per chainage
-- [ ] BOQ, report, golden fixture
+- [ ] BOQ, report, golden output
 
 ## Phase 7: Ports, wharves and airfield pavements
 - [ ] apps/port: wharf deck, piles, fenders, dredging volume
 - [ ] apps/airfield: runway and taxiway pavement (reuse road pavement layers)
-- [ ] Airfield pavement design rule set as a standards object
-- [ ] BOQ, report, golden fixture per app
+- [ ] Airfield pavement design rules as a standards file
+- [ ] BOQ, report, golden output per app
 
 ## Cross-cutting (any phase)
-- [ ] server-kit: HTTP API for asset models (JSON in, JSON out)
-- [ ] server-kit: GUI shell with per-domain panels
-- [ ] viewer: 3D viewer for linear and vertical assets
-- [ ] GIS context loader (adapter, optional, no network in core)
-- [ ] Rate and standards update process (dates, sources, owner)
-- [ ] Caveat text on every output, reviewed once per release
-- [ ] Optional: building designer consumes packages/core (low priority)
+- [ ] crates/civil-output: PDF report writer (licence checked)
+- [ ] crates/civil-output: DXF writer (licence checked or hand-written)
+- [ ] crates/civil-server: HTTP API (axum), JSON in and out
+- [ ] Web GUI for the server (decide framework; licence checked)
+- [ ] crates/civil-gis: optional site-context adapter (no network calls in core crates)
+- [ ] Versioned generic project file (JSON with schema)
+- [ ] Rate and standards update process (owner, sources, date_checked)
+- [ ] Concept-level caveat text reviewed once per release
+- [ ] Optional: building designer consumes civil-core (low priority)
 
-## Open questions (from spec 11)
-- [ ] Choose the NZ rates source
-- [ ] Choose the second region (Australia or UK)
-- [ ] Decide web GUI first or CLI first
-- [ ] Decide DXF only or also PDF drawing sheets
-- [ ] Identify the first real user (designer, estimator or student)
+## Open questions (spec 12)
+- [ ] Confirm licence reading (Apache-2.0-only excluded)
+- [ ] Units: uom or newtypes
+- [ ] NZ rates source
+- [ ] Second region: Australia or UK
+- [ ] CLI first or web GUI first
+- [ ] DXF only or also PDF drawing sheets
+- [ ] First user: designer, estimator or student
