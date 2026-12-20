@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { dominates, paretoFront } from '../src/core/ParetoFront.js';
+import { dominates, paretoFront } from '../packages/core/src/ParetoFront.js';
 
 const OBJECTIVES = [
   { key: 'cost', sense: 'min' },

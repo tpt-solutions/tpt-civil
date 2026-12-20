@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { ModuleManager } from '../src/core/ModuleManager.js';
+import { ModuleManager } from '../packages/core/src/ModuleManager.js';
 
 const recorder = (log, name, opts = {}) => ({
   recalculate: vi.fn(() => { log.push(name); if (opts.fail) throw new Error(`${name} broke`); }),
