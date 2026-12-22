@@ -1,0 +1,173 @@
+# Concept standards for stormwater (spec Phase 4). Every value has provenance.
+# The rainfall IDF curve is a PLACEHOLDER: replace it with the regional design rainfall for the
+# site (NZ: NIWA HIRDS or the council's own IDF data) and record the source and date.
+# Rates are NZD ex GST placeholders. Nothing here is checked against a standard yet.
+
+[meta]
+name = "nz_drainage"
+region = "NZ"
+currency = "NZD ex GST"
+idf_basis = "placeholder 10-year ARI curve; replace with site rainfall data"
+
+# Rainfall intensity i(t) = a / (t + b)^c, t in minutes, i in mm/h.
+[values.idf_a]
+value = 900.0
+unit = "mm.min^c/h"
+source = "project assumption"
+clause = "placeholder IDF coefficient; replace with site IDF data"
+date_checked = ""
+
+[values.idf_b]
+value = 8.0
+unit = "min"
+source = "project assumption"
+clause = "placeholder IDF coefficient"
+date_checked = ""
+
+[values.idf_c]
+value = 0.75
+unit = "-"
+source = "project assumption"
+clause = "placeholder IDF exponent"
+date_checked = ""
+
+[values.design_duration_min]
+value = 10.0
+unit = "min"
+source = "project assumption"
+clause = "design inlet time for all links (simplification; see drainage docs). Time of concentration is not iterated."
+date_checked = ""
+
+[values.pre_development_c]
+value = 0.3
+unit = "-"
+source = "project assumption"
+clause = "rational runoff coefficient for the pre-development (rural) surface"
+date_checked = ""
+
+[values.manning_n_concrete]
+value = 0.013
+unit = "-"
+source = "project assumption"
+clause = "Manning roughness for concrete pipe, typical"
+date_checked = ""
+
+[values.min_cover_m]
+value = 0.9
+unit = "m"
+source = "project assumption"
+clause = "minimum cover over the crown; check against the council standard"
+date_checked = ""
+
+[values.min_velocity_ms]
+value = 0.75
+unit = "m/s"
+source = "project assumption"
+clause = "self-cleansing velocity, full-bore"
+date_checked = ""
+
+[values.max_velocity_ms]
+value = 6.0
+unit = "m/s"
+source = "project assumption"
+clause = "maximum velocity before scour protection is needed"
+date_checked = ""
+
+[values.trench_width_allowance_m]
+value = 0.6
+unit = "m"
+source = "project assumption"
+clause = "trench width added to the pipe diameter"
+date_checked = ""
+
+[values.detention_duration_max_min]
+value = 180.0
+unit = "min"
+source = "project assumption"
+clause = "longest storm duration tested for detention storage"
+date_checked = ""
+
+[values.rate_excavation_nzd_per_m3]
+value = 40.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: trench excavation"
+date_checked = ""
+
+[values.rate_manhole_nzd_each]
+value = 6500.0
+unit = "NZD/each"
+source = "project assumption"
+clause = "2026 placeholder: precast manhole, installed"
+date_checked = ""
+
+[values.rate_pond_excavation_nzd_per_m3]
+value = 28.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: detention pond excavation, cut to waste"
+date_checked = ""
+
+[values.rate_pipe_nzd_per_m_300]
+value = 180.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: concrete pipe DN300, laid"
+date_checked = ""
+
+[values.rate_pipe_nzd_per_m_375]
+value = 230.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: concrete pipe DN375, laid"
+date_checked = ""
+
+[values.rate_pipe_nzd_per_m_450]
+value = 290.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: concrete pipe DN450, laid"
+date_checked = ""
+
+[values.rate_pipe_nzd_per_m_525]
+value = 360.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: concrete pipe DN525, laid"
+date_checked = ""
+
+[values.rate_pipe_nzd_per_m_600]
+value = 450.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: concrete pipe DN600, laid"
+date_checked = ""
+
+[values.rate_pipe_nzd_per_m_750]
+value = 650.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: concrete pipe DN750, laid"
+date_checked = ""
+
+[values.rate_pipe_nzd_per_m_900]
+value = 900.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: concrete pipe DN900, laid"
+date_checked = ""
+
+[values.rate_pipe_nzd_per_m_1050]
+value = 1150.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: concrete pipe DN1050, laid"
+date_checked = ""
+
+[values.rate_pipe_nzd_per_m_1200]
+value = 1400.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: concrete pipe DN1200, laid"
+date_checked = ""
+

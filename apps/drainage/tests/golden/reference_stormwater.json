@@ -1,0 +1,144 @@
+{
+  "boq": {
+    "cost_per_ha_nzd": 64071.17,
+    "lines": [
+      {
+        "cost_nzd": 54000.0,
+        "item": "Concrete pipe DN600",
+        "quantity": 120.0,
+        "rate_nzd": 450.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 97500.0,
+        "item": "Concrete pipe DN750",
+        "quantity": 150.0,
+        "rate_nzd": 650.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 322000.0,
+        "item": "Concrete pipe DN1050",
+        "quantity": 280.0,
+        "rate_nzd": 1150.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 116115.0,
+        "item": "Trench excavation",
+        "quantity": 2902.88,
+        "rate_nzd": 40.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 32500.0,
+        "item": "Manholes",
+        "quantity": 5.0,
+        "rate_nzd": 6500.0,
+        "unit": "each"
+      },
+      {
+        "cost_nzd": 18596.72,
+        "item": "Detention pond excavation",
+        "quantity": 664.17,
+        "rate_nzd": 28.0,
+        "unit": "m3"
+      }
+    ],
+    "total_nzd": 640711.72
+  },
+  "catchment": {
+    "design_duration_min": 10.0,
+    "total_area_ha": 10.0,
+    "weighted_c": 0.6699999999999999
+  },
+  "detention": {
+    "allowable_outflow_m3s": 0.8582363099612992,
+    "critical_duration_min": 14.0,
+    "peak_inflow_m3s": 1.9167277589135678,
+    "volume_m3": 664.1686070551757
+  },
+  "manholes": 5,
+  "network": "Reference stormwater network (synthetic)",
+  "notice": {
+    "caveat": "Concept-level stormwater estimate for option comparison and cost planning. Not a design. The rainfall curve is a placeholder, pipe capacity is full-bore, and rates are indicative. A qualified engineer must check hydrology, hydraulics and every quantity before use.",
+    "concept_level": true,
+    "not_checked": [
+      "Design rainfall: the IDF curve is a placeholder until site data is entered",
+      "Climate change allowance and antecedent conditions",
+      "Time of concentration per catchment and inlet capacity (one inlet time is used)",
+      "Overland flow paths, ponding and flood routing for storms above the design event",
+      "Partial-depth flow, hydraulic jumps, junction and bend losses",
+      "Pipe bedding, cover loads and buried strength",
+      "Receiving water quality, erosion and outfall structure",
+      "Detention pond geometry, outlet control, spillway, freeboard and embankment safety",
+      "Consents and land requirements"
+    ]
+  },
+  "outfall_peak_m3s": 1.916727758913568,
+  "pipes": [
+    {
+      "capacity_m3s": 0.6140115432891601,
+      "dn_mm": 600,
+      "flow_m3s": 0.5149417859767794,
+      "from": "B",
+      "id": "B-C",
+      "length_m": 120.0,
+      "slope": 0.010000000000000024,
+      "to": "C",
+      "trench_m3": 518.4000000000002,
+      "velocity_ms": 2.1716216051100687
+    },
+    {
+      "capacity_m3s": 1.348245402741719,
+      "dn_mm": 750,
+      "flow_m3s": 0.8010205559638792,
+      "from": "A",
+      "id": "A-C",
+      "length_m": 150.0,
+      "slope": 0.014666666666666685,
+      "to": "C",
+      "trench_m3": 678.3750000000003,
+      "velocity_ms": 3.0518033116055867
+    },
+    {
+      "capacity_m3s": 2.2846886228931664,
+      "dn_mm": 1050,
+      "flow_m3s": 1.7736883739200182,
+      "from": "C",
+      "id": "C-D",
+      "length_m": 200.0,
+      "slope": 0.006999999999999993,
+      "to": "D",
+      "trench_m3": 1369.5000000000007,
+      "velocity_ms": 2.638508754715738
+    },
+    {
+      "capacity_m3s": 2.8963714655519914,
+      "dn_mm": 1050,
+      "flow_m3s": 1.916727758913568,
+      "from": "D",
+      "id": "D-O",
+      "length_m": 80.0,
+      "slope": 0.011249999999999982,
+      "to": "O",
+      "trench_m3": 336.6000000000001,
+      "velocity_ms": 3.3449203502796676
+    }
+  ],
+  "standards": "nz_drainage",
+  "warnings": [
+    "rate_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_manhole_nzd_each: not yet reviewed (date_checked is empty)",
+    "rate_pipe_nzd_per_m_1050: not yet reviewed (date_checked is empty)",
+    "rate_pipe_nzd_per_m_1200: not yet reviewed (date_checked is empty)",
+    "rate_pipe_nzd_per_m_300: not yet reviewed (date_checked is empty)",
+    "rate_pipe_nzd_per_m_375: not yet reviewed (date_checked is empty)",
+    "rate_pipe_nzd_per_m_450: not yet reviewed (date_checked is empty)",
+    "rate_pipe_nzd_per_m_525: not yet reviewed (date_checked is empty)",
+    "rate_pipe_nzd_per_m_600: not yet reviewed (date_checked is empty)",
+    "rate_pipe_nzd_per_m_750: not yet reviewed (date_checked is empty)",
+    "rate_pipe_nzd_per_m_900: not yet reviewed (date_checked is empty)",
+    "rate_pond_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)"
+  ]
+}

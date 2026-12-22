@@ -1,0 +1,8 @@
+item,quantity,unit,rate_nzd,cost_nzd
+Concrete pipe DN600,120.00,m,450.00,54000.00
+Concrete pipe DN750,150.00,m,650.00,97500.00
+Concrete pipe DN1050,280.00,m,1150.00,322000.00
+Trench excavation,2902.88,m3,40.00,116115.00
+Manholes,5.00,each,6500.00,32500.00
+Detention pond excavation,664.17,m3,28.00,18596.72
+Total (NZD ex GST),,,,640711.72
