@@ -1,0 +1,196 @@
+//! Standards values with provenance (spec 5.6, 7).
+//!
+//! A `StandardsSet` is loaded from a TOML file so that values and their sources can be
+//! reviewed without changing code. Every numeric value records its unit, source
+//! (NZS 3101, AS/NZS 1170, NZS 4203 or "project assumption"), clause and the date it was
+//! checked. An empty `date_checked` means "not yet reviewed".
+
+mod date;
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+use thiserror::Error;
+
+pub use date::{Date, DateError};
+
+/// One numeric standards value and where it comes from.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Provenanced {
+    pub value: f64,
+    pub unit: String,
+    pub source: String,
+    #[serde(default)]
+    pub clause: String,
+    /// ISO date (YYYY-MM-DD). Empty until reviewed.
+    #[serde(default)]
+    pub date_checked: String,
+}
+
+/// A named set of standards values, plus text metadata.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct StandardsSet {
+    #[serde(default)]
+    pub meta: BTreeMap<String, String>,
+    #[serde(default)]
+    pub values: BTreeMap<String, Provenanced>,
+}
+
+#[derive(Debug, Error)]
+pub enum StandardsError {
+    #[error("standards file does not parse: {0}")]
+    Parse(#[from] toml::de::Error),
+
+    #[error("standards value '{key}' is missing")]
+    Missing { key: String },
+
+    #[error("standards value '{key}' must be finite; got {value}")]
+    NotFinite { key: String, value: f64 },
+
+    #[error("standards value '{key}' has an invalid date_checked '{date}' (expected YYYY-MM-DD)")]
+    BadDate { key: String, date: String },
+}
+
+impl StandardsSet {
+    /// Parse a standards file and check that every value is finite.
+    pub fn from_toml_str(text: &str) -> Result<Self, StandardsError> {
+        let set: StandardsSet = toml::from_str(text)?;
+        for (key, p) in &set.values {
+            if !p.value.is_finite() {
+                return Err(StandardsError::NotFinite {
+                    key: key.clone(),
+                    value: p.value,
+                });
+            }
+            if !p.date_checked.is_empty() && Date::parse(&p.date_checked).is_err() {
+                return Err(StandardsError::BadDate {
+                    key: key.clone(),
+                    date: p.date_checked.clone(),
+                });
+            }
+        }
+        Ok(set)
+    }
+
+    /// Numeric value by key.
+    pub fn value(&self, key: &str) -> Result<f64, StandardsError> {
+        self.provenanced(key).map(|p| p.value)
+    }
+
+    /// Value with provenance by key.
+    pub fn provenanced(&self, key: &str) -> Result<&Provenanced, StandardsError> {
+        self.values.get(key).ok_or_else(|| StandardsError::Missing {
+            key: key.to_string(),
+        })
+    }
+
+    /// Text metadata by key, if present.
+    pub fn meta_text(&self, key: &str) -> Option<&str> {
+        self.meta.get(key).map(String::as_str)
+    }
+}
+
+/// Warnings for rates whose `date_checked` is empty or more than 12 months before `today`.
+/// Only keys starting with `prefix` are checked (e.g. `"rate_"`). Pure: `today` is passed in.
+pub fn stale_warnings(set: &StandardsSet, prefix: &str, today: Date) -> Vec<String> {
+    set.values
+        .iter()
+        .filter(|(key, _)| key.starts_with(prefix))
+        .filter_map(|(key, p)| {
+            if p.date_checked.is_empty() {
+                return Some(format!("{key}: not yet reviewed (date_checked is empty)"));
+            }
+            // Parsed in from_toml_str; fall back to a warning rather than panicking.
+            match Date::parse(&p.date_checked) {
+                Ok(checked) if checked.add_months(12) < today => Some(format!(
+                    "{key}: last checked {}, more than 12 months ago",
+                    p.date_checked
+                )),
+                Ok(_) => None,
+                Err(_) => Some(format!(
+                    "{key}: date_checked '{}' is not a valid date",
+                    p.date_checked
+                )),
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SAMPLE: &str = r#"
+[meta]
+name = "test"
+
+[values.rate_a]
+value = 10.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = ""
+date_checked = "2025-06-01"
+
+[values.rate_b]
+value = 5.0
+unit = "NZD/m"
+source = "project assumption"
+
+[values.ka]
+value = 0.333
+unit = "-"
+source = "project assumption"
+date_checked = ""
+"#;
+
+    #[test]
+    fn parses_values_and_meta() {
+        let set = StandardsSet::from_toml_str(SAMPLE).unwrap();
+        assert_eq!(set.meta_text("name"), Some("test"));
+        assert_eq!(set.value("rate_a").unwrap(), 10.0);
+        assert_eq!(set.provenanced("rate_b").unwrap().clause, "");
+    }
+
+    #[test]
+    fn missing_key_is_a_typed_error() {
+        let set = StandardsSet::from_toml_str(SAMPLE).unwrap();
+        assert!(matches!(
+            set.value("nope"),
+            Err(StandardsError::Missing { .. })
+        ));
+    }
+
+    #[test]
+    fn rejects_bad_date_and_bad_toml() {
+        let bad_date = SAMPLE.replace("2025-06-01", "01/06/2025");
+        assert!(matches!(
+            StandardsSet::from_toml_str(&bad_date),
+            Err(StandardsError::BadDate { .. })
+        ));
+        assert!(matches!(
+            StandardsSet::from_toml_str("[values.x"),
+            Err(StandardsError::Parse(_))
+        ));
+    }
+
+    #[test]
+    fn stale_warnings_cover_empty_old_and_fresh() {
+        let set = StandardsSet::from_toml_str(SAMPLE).unwrap();
+        let today = Date::parse("2026-12-23").unwrap();
+        let w = stale_warnings(&set, "rate_", today);
+        // rate_a checked 2025-06-01 is more than 12 months before 2026-12-23.
+        assert!(w
+            .iter()
+            .any(|s| s.starts_with("rate_a") && s.contains("more than 12 months")));
+        // rate_b has no date_checked.
+        assert!(w
+            .iter()
+            .any(|s| s.starts_with("rate_b") && s.contains("not yet reviewed")));
+        // Non-rate keys are not checked.
+        assert!(!w.iter().any(|s| s.starts_with("ka")));
+
+        let fresh_today = Date::parse("2025-07-01").unwrap();
+        let w2 = stale_warnings(&set, "rate_", fresh_today);
+        assert!(!w2.iter().any(|s| s.starts_with("rate_a")));
+    }
+}
