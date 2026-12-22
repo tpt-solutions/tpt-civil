@@ -1,0 +1,41 @@
+# cargo-deny policy (spec 2.2). Run: cargo deny check
+# A dependency passes when at least one of its licence options is on the allow list
+# (for example "MIT OR Apache-2.0" passes because MIT is elected).
+
+[graph]
+all-features = true
+
+[licenses]
+confidence-threshold = 0.93
+allow = [
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unlicense",
+    "0BSD",
+    "CC0-1.0",
+    "MPL-2.0",
+    # Added to the spec 2.2 list, see the note in spec 2.2 (permissive, no copyleft):
+    "Unicode-3.0",   # unicode-ident and friends (ICU data licence)
+    "BSL-1.0",       # Boost, dual-licensed with Apache-2.0 in ryu and similar
+]
+
+[advisories]
+ignore = []
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
+
+# Workspace members are not published (publish = false), so their licence is not checked.
+[licenses.private]
+ignore = true
