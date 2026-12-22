@@ -4,6 +4,7 @@ members = [
     "crates/civil-core",
     "crates/civil-standards",
     "crates/civil-boq",
+    "crates/civil-output",
 ]
 
 [workspace.package]
