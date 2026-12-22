@@ -50,14 +50,14 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] Decide whether linear chainage is the shared basis for bridges and tunnels: yes. civil-linear chainage is the basis; bridges and tunnels reuse it.
 
 ## Phase 3: Bridges
-- [ ] apps/bridge: span arrangement (spans, total length, skew)
-- [ ] apps/bridge: superstructure types (slab, beam, box girder, truss, arch, cable-stayed)
-- [ ] apps/bridge: substructure (piers, abutments, foundations: piles or pads)
-- [ ] apps/bridge: bearings and expansion joints
-- [ ] Loading basis (NZTA Bridge Manual, AS 5100, Eurocode) as standards files
-- [ ] Composite asset: superstructure, substructure, bearings composed in dependency order
-- [ ] BOQ, report, golden output for a 3-span beam bridge
-- [ ] Freeze civil-core API after this phase
+- [x] apps/bridge: span arrangement (spans, total length, skew; per-type span ranges)
+- [x] apps/bridge: superstructure types (slab, beam, box girder, truss, arch, cable-stayed); concept factors only, arch ribs and pylons not quantified
+- [x] apps/bridge: substructure (piers, abutments, foundations: piles or pads)
+- [x] apps/bridge: bearings and expansion joints
+- [x] Loading basis (NZTA Bridge Manual, AS 5100, Eurocode) as standards files: reference only, no values entered; loads do not yet drive quantities
+- [x] Composite asset: superstructure, substructure, bearings composed in dependency order (plain functions, spec 4.4)
+- [x] BOQ, report, golden output for a 3-span beam bridge (synthetic reference data)
+- [ ] Freeze civil-core API after this phase (owner decision: not frozen yet; civil-core is unchanged since Phase 0)
 
 ## Phase 4: Stormwater, wastewater and water supply
 - [ ] crates/civil-network: nodes, links, graph model
