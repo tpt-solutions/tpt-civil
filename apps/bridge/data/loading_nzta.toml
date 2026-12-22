@@ -1,0 +1,11 @@
+# Loading basis: New Zealand (NZTA Bridge Manual). REFERENCE ONLY.
+# No design load values are entered here, and no quantity uses this file yet.
+# The live load models and load factors must be entered and checked by an engineer against
+# the current edition of the NZTA Bridge Manual before any load-driven result is produced.
+
+[meta]
+name = "loading_nzta"
+code = "NZTA Bridge Manual"
+status = "reference only"
+edition = "to be confirmed by the owner"
+notes = "Live load models, dead load, superimposed dead load, and load combinations to be entered."

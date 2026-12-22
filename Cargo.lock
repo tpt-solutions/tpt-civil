@@ -3,6 +3,18 @@
 version = 4
 
 [[package]]
+name = "bridge"
+version = "0.1.0"
+dependencies = [
+ "civil-boq",
+ "civil-core",
+ "civil-output",
+ "civil-standards",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "civil-boq"
 version = "0.1.0"
 dependencies = [

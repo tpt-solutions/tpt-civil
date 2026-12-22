@@ -1,0 +1,394 @@
+# Concept standards for the bridge model (spec Phase 3). Every value has provenance.
+# Superstructure factors are concept-level rules of thumb, not code requirements: source is
+# "project assumption" and date_checked is empty (not yet reviewed). Nothing is checked
+# against NZTA Bridge Manual, AS 5100 or Eurocode yet (see loading_*.toml).
+
+[meta]
+name = "nz_bridge"
+region = "NZ"
+concrete_grade = "N40 (f'c = 40 MPa)"
+currency = "NZD ex GST"
+
+# Superstructure type rules. depth_ratio: span / depth. concrete_factor: primary concrete per
+# m of structural depth per m2 of deck. deck_slab_thickness_m: separate deck slab (0 when the
+# slab is the member). steel_kg_per_m2: structural steel per m2 of deck. span_min/max_m: range
+# used for validation (a span outside it is rejected, not clamped).
+
+[values.slab_depth_ratio]
+value = 25.0
+unit = "-"
+source = "project assumption"
+clause = "solid slab: depth about span/25, rule of thumb"
+date_checked = ""
+
+[values.slab_concrete_factor]
+value = 1.0
+unit = "-"
+source = "project assumption"
+clause = "solid slab: all depth is concrete"
+date_checked = ""
+
+[values.slab_deck_slab_thickness_m]
+value = 0.0
+unit = "m"
+source = "project assumption"
+clause = "the slab is the member"
+date_checked = ""
+
+[values.slab_steel_kg_per_m2]
+value = 0.0
+unit = "kg/m2"
+source = "project assumption"
+clause = "no structural steel in concept"
+date_checked = ""
+
+[values.slab_span_min_m]
+value = 5.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.slab_span_max_m]
+value = 20.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.beam_depth_ratio]
+value = 18.0
+unit = "-"
+source = "project assumption"
+clause = "precast I-girder with composite deck, span/18 rule of thumb"
+date_checked = ""
+
+[values.beam_concrete_factor]
+value = 0.25
+unit = "-"
+source = "project assumption"
+clause = "girder concrete share of depth per m2 of deck at about 2.4 m girder spacing"
+date_checked = ""
+
+[values.beam_deck_slab_thickness_m]
+value = 0.2
+unit = "m"
+source = "project assumption"
+clause = "cast-in-place deck slab"
+date_checked = ""
+
+[values.beam_steel_kg_per_m2]
+value = 0.0
+unit = "kg/m2"
+source = "project assumption"
+clause = "precast concrete girders; no structural steel in concept"
+date_checked = ""
+
+[values.beam_span_min_m]
+value = 15.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.beam_span_max_m]
+value = 45.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.box_depth_ratio]
+value = 20.0
+unit = "-"
+source = "project assumption"
+clause = "box girder, span/20 rule of thumb"
+date_checked = ""
+
+[values.box_concrete_factor]
+value = 0.35
+unit = "-"
+source = "project assumption"
+clause = "box webs and flanges share of depth per m2 of deck"
+date_checked = ""
+
+[values.box_deck_slab_thickness_m]
+value = 0.25
+unit = "m"
+source = "project assumption"
+clause = "box top slab"
+date_checked = ""
+
+[values.box_steel_kg_per_m2]
+value = 0.0
+unit = "kg/m2"
+source = "project assumption"
+clause = "cast-in-place box; post-tensioning not quantified"
+date_checked = ""
+
+[values.box_span_min_m]
+value = 30.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.box_span_max_m]
+value = 120.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.truss_depth_ratio]
+value = 10.0
+unit = "-"
+source = "project assumption"
+clause = "steel truss, span/10 rule of thumb"
+date_checked = ""
+
+[values.truss_concrete_factor]
+value = 0.06
+unit = "-"
+source = "project assumption"
+clause = "deck slab and bracing share, concrete part only"
+date_checked = ""
+
+[values.truss_deck_slab_thickness_m]
+value = 0.2
+unit = "m"
+source = "project assumption"
+clause = "cast-in-place deck slab on steel floor beams"
+date_checked = ""
+
+[values.truss_steel_kg_per_m2]
+value = 400.0
+unit = "kg/m2"
+source = "project assumption"
+clause = "steel truss and bracing per m2 of deck, indicative"
+date_checked = ""
+
+[values.truss_span_min_m]
+value = 40.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.truss_span_max_m]
+value = 200.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.arch_depth_ratio]
+value = 25.0
+unit = "-"
+source = "project assumption"
+clause = "deck depth above supports only; arch rib and ties not quantified"
+date_checked = ""
+
+[values.arch_concrete_factor]
+value = 0.0
+unit = "-"
+source = "project assumption"
+clause = "arch rib concrete not quantified in this release"
+date_checked = ""
+
+[values.arch_deck_slab_thickness_m]
+value = 0.2
+unit = "m"
+source = "project assumption"
+clause = "deck slab"
+date_checked = ""
+
+[values.arch_steel_kg_per_m2]
+value = 250.0
+unit = "kg/m2"
+source = "project assumption"
+clause = "arch rib and hangers per m2 of deck, indicative"
+date_checked = ""
+
+[values.arch_span_min_m]
+value = 60.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.arch_span_max_m]
+value = 300.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.cable_depth_ratio]
+value = 80.0
+unit = "-"
+source = "project assumption"
+clause = "cable-stayed stiffening girder, span/80 rule of thumb; pylons not quantified"
+date_checked = ""
+
+[values.cable_concrete_factor]
+value = 0.3
+unit = "-"
+source = "project assumption"
+clause = "concrete share of stiffening girder"
+date_checked = ""
+
+[values.cable_deck_slab_thickness_m]
+value = 0.2
+unit = "m"
+source = "project assumption"
+clause = "deck slab"
+date_checked = ""
+
+[values.cable_steel_kg_per_m2]
+value = 300.0
+unit = "kg/m2"
+source = "project assumption"
+clause = "steel girder and stays per m2 of deck, indicative"
+date_checked = ""
+
+[values.cable_span_min_m]
+value = 100.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.cable_span_max_m]
+value = 500.0
+unit = "m"
+source = "project assumption"
+clause = "applicability range"
+date_checked = ""
+
+[values.column_per_pier]
+value = 2.0
+unit = "-"
+source = "project assumption"
+clause = "two columns per pier"
+date_checked = ""
+
+[values.pier_cap_depth_m]
+value = 1.5
+unit = "m"
+source = "project assumption"
+clause = "pier cap depth"
+date_checked = ""
+
+[values.pier_cap_width_m]
+value = 2.0
+unit = "m"
+source = "project assumption"
+clause = "pier cap width along the bridge"
+date_checked = ""
+
+[values.abutment_wall_thickness_m]
+value = 0.6
+unit = "m"
+source = "project assumption"
+clause = "abutment wall thickness"
+date_checked = ""
+
+[values.pile_diameter_m]
+value = 0.9
+unit = "m"
+source = "project assumption"
+clause = "bored pile diameter"
+date_checked = ""
+
+[values.pile_spacing_m]
+value = 3.0
+unit = "m"
+source = "project assumption"
+clause = "pile spacing along the support line; two rows per support"
+date_checked = ""
+
+[values.pile_rows_per_support]
+value = 2.0
+unit = "-"
+source = "project assumption"
+clause = "two rows of piles per support"
+date_checked = ""
+
+[values.pad_thickness_m]
+value = 1.5
+unit = "m"
+source = "project assumption"
+clause = "spread footing thickness"
+date_checked = ""
+
+[values.pad_margin_m]
+value = 0.5
+unit = "m"
+source = "project assumption"
+clause = "footing margin beyond the cap"
+date_checked = ""
+
+[values.bearing_spacing_m]
+value = 2.5
+unit = "m"
+source = "project assumption"
+clause = "bearing spacing across the deck; at least two per support"
+date_checked = ""
+
+[values.rebar_kg_per_m3_bridge]
+value = 150.0
+unit = "kg/m3"
+source = "project assumption"
+clause = "typical reinforced bridge concrete density, indicative"
+date_checked = ""
+
+# Indicative NZD rates, ex GST. Placeholders: replace with dated sources.
+[values.rate_concrete_nzd_per_m3]
+value = 520.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder for N40; replace with dated supplier data"
+date_checked = ""
+
+[values.rate_reinforcing_nzd_per_t]
+value = 2600.0
+unit = "NZD/t"
+source = "project assumption"
+clause = "2026 placeholder"
+date_checked = ""
+
+[values.rate_structural_steel_nzd_per_t]
+value = 5500.0
+unit = "NZD/t"
+source = "project assumption"
+clause = "2026 placeholder, fabricated and erected"
+date_checked = ""
+
+[values.rate_formwork_nzd_per_m2]
+value = 95.0
+unit = "NZD/m2"
+source = "project assumption"
+clause = "2026 placeholder"
+date_checked = ""
+
+[values.rate_pile_nzd_per_m]
+value = 420.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder, bored pile installed"
+date_checked = ""
+
+[values.rate_bearing_nzd_each]
+value = 4500.0
+unit = "NZD/each"
+source = "project assumption"
+clause = "2026 placeholder, elastomeric bearing supplied and fixed"
+date_checked = ""
+
+[values.rate_expansion_joint_nzd_per_m]
+value = 1800.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder, finger or strip joint"
+date_checked = ""

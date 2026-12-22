@@ -1,0 +1,130 @@
+{
+  "bearings": {
+    "count": 20,
+    "expansion_joint_length_m": 21.0,
+    "expansion_joints": 2,
+    "per_support": 5
+  },
+  "boq": {
+    "cost_per_m2_deck_nzd": 1451.65,
+    "lines": [
+      {
+        "cost_nzd": 412533.33,
+        "item": "Superstructure concrete",
+        "quantity": 793.33,
+        "rate_nzd": 520.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 228742.93,
+        "item": "Substructure concrete N40 (f'c = 40 MPa)",
+        "quantity": 439.89,
+        "rate_nzd": 520.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 480957.2,
+        "item": "Reinforcement",
+        "quantity": 184.98,
+        "rate_nzd": 2600.0,
+        "unit": "t"
+      },
+      {
+        "cost_nzd": 0.0,
+        "item": "Structural steel",
+        "quantity": 0.0,
+        "rate_nzd": 5500.0,
+        "unit": "t"
+      },
+      {
+        "cost_nzd": 112923.33,
+        "item": "Formwork (soffit and pier faces)",
+        "quantity": 1188.67,
+        "rate_nzd": 95.0,
+        "unit": "m2"
+      },
+      {
+        "cost_nzd": 161280.0,
+        "item": "Piles",
+        "quantity": 384.0,
+        "rate_nzd": 420.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 90000.0,
+        "item": "Bearings",
+        "quantity": 20.0,
+        "rate_nzd": 4500.0,
+        "unit": "each"
+      },
+      {
+        "cost_nzd": 37800.0,
+        "item": "Expansion joints",
+        "quantity": 21.0,
+        "rate_nzd": 1800.0,
+        "unit": "m"
+      }
+    ],
+    "total_nzd": 1524236.79
+  },
+  "bridge": "Reference 3-span beam bridge (synthetic)",
+  "foundation": "piles",
+  "modules": [
+    "span",
+    "superstructure",
+    "substructure",
+    "bearings",
+    "boq"
+  ],
+  "notice": {
+    "caveat": "Concept-level bridge estimate for option comparison and cost planning. Not a structural design. Superstructure factors are rules of thumb; rates are indicative placeholders. A qualified structural engineer must check the design, loads and every quantity before use.",
+    "concept_level": true,
+    "not_checked": [
+      "Live and dead loads, load combinations (NZTA Bridge Manual, AS 5100 or Eurocode not yet applied)",
+      "Structural analysis, member sizing and prestress",
+      "Bearing capacity, pile capacity and settlement of foundations",
+      "Global and slope stability, scour and hydraulics",
+      "Seismic design and ductility",
+      "Durability, cover and corrosion protection",
+      "Approach embankments, wingwalls and retaining at abutments (not quantified)",
+      "Pylons and arch ribs (not quantified in this release)",
+      "Construction staging, temporary works and falsework"
+    ]
+  },
+  "span": {
+    "interior_piers": 2,
+    "max_span_m": 40.0,
+    "spans": 3,
+    "support_length_m": 10.5,
+    "supports": 4,
+    "total_length_m": 100.0
+  },
+  "substructure": {
+    "abutments_m3": 90.99999999999999,
+    "caps_m3": 63.0,
+    "columns_m3": 41.6,
+    "concrete_m3": 439.8902447431423,
+    "pads_m3": 0.0,
+    "pier_formwork_m2": 138.66666666666666,
+    "pier_height_m": 7.222222222222222,
+    "pile_concrete_m3": 244.29024474314235,
+    "pile_length_total_m": 384.0,
+    "piles": 32
+  },
+  "superstructure": "beam",
+  "superstructure_quantities": {
+    "concrete_m3": 793.3333333333333,
+    "deck_area_m2": 1050.0,
+    "depth_m": 2.2222222222222223,
+    "steel_t": 0.0
+  },
+  "warnings": [
+    "rate_bearing_nzd_each: not yet reviewed (date_checked is empty)",
+    "rate_concrete_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_expansion_joint_nzd_per_m: not yet reviewed (date_checked is empty)",
+    "rate_formwork_nzd_per_m2: not yet reviewed (date_checked is empty)",
+    "rate_pile_nzd_per_m: not yet reviewed (date_checked is empty)",
+    "rate_reinforcing_nzd_per_t: not yet reviewed (date_checked is empty)",
+    "rate_structural_steel_nzd_per_t: not yet reviewed (date_checked is empty)"
+  ]
+}

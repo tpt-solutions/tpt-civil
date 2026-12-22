@@ -1,0 +1,9 @@
+# Loading basis: Australia (AS 5100 bridge design). REFERENCE ONLY. Used if a second region is chosen.
+# No values are entered. Live loads are in AS 5100.2; check the edition before use.
+
+[meta]
+name = "loading_as5100"
+code = "AS 5100 (bridge design), loads in AS 5100.2"
+status = "reference only"
+edition = "to be confirmed by the owner"
+notes = "Not used. Region choice is an open question (spec 12)."

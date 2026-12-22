@@ -1,0 +1,9 @@
+# Loading basis: Europe (Eurocode). REFERENCE ONLY. Used if a UK or EU region is chosen.
+# No values are entered. Traffic loads are in EN 1991-2; check the National Annex before use.
+
+[meta]
+name = "loading_eurocode"
+code = "Eurocode: EN 1991-2 traffic loads, with the National Annex"
+status = "reference only"
+edition = "to be confirmed by the owner"
+notes = "Not used. Region choice is an open question (spec 12)."
