@@ -79,7 +79,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] apps/tunnel: alignment and grade line on civil-linear
 - [x] Cross-section: circular and horseshoe; lining thickness from a span rule (placeholder rule)
 - [x] Bored vs cut-and-cover option by cover depth, with all-bored and all-cut-and-cover comparison
-- [~] Excavation volume and lining quantities: totals by method and option; per-chainage table not yet exported
+- [x] Excavation volume and lining quantities: totals by method and option; per-chainage table exported in the JSON design block (stations) and covered by a test
 - [x] BOQ, report, golden output (synthetic reference)
 
 ## Phase 7: Ports, wharves and airfield pavements
@@ -91,9 +91,9 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 ## Cross-cutting (any phase)
 - [x] crates/civil-output: PDF report writer (licence checked: no dependency). Text only, no images or tables yet.
 - [x] crates/civil-output: DXF writer (hand-written R2000 subset; no dependency)
-- [ ] crates/civil-server: HTTP API (axum), JSON in and out
-- [ ] Web GUI for the server (decide framework; licence checked)
-- [ ] crates/civil-gis: optional site-context adapter (no network calls in core crates)
+- [x] crates/civil-server: HTTP API, JSON in and out. Standard library only (no axum: its sync_wrapper dependency is Apache-2.0 only, which spec 2.2 forbids). Fixed limits: 8 KiB head, 1 MiB body, 10 s read timeout. Local by default (127.0.0.1), no login. Only the retaining wall takes JSON inputs today; other apps run their reference model.
+- [x] Web GUI for the server: plain HTML and JavaScript page (crates/civil-server/static), no framework, no new dependencies
+- [x] crates/civil-gis: site-context adapter reading chainage and survey CSV files (no network calls); used by the tunnel CLI (--ground, --survey)
 - [x] Versioned generic project file (JSON with schema; crates/civil-project, format version 1)
 - [x] Rate and standards update process (docs/standards-update.md; owner names to be filled in)
 - [x] Region-neutral: no app is tied to one country. Each app reads a standards profile (--standards FILE); currency and tax label come from the profile; reference-nz is one profile. See docs/regions.md
