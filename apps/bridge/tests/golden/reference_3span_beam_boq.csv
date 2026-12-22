@@ -1,4 +1,4 @@
-item,quantity,unit,rate_nzd,cost_nzd
+item,quantity,unit,rate,cost
 Superstructure concrete,793.33,m3,520.00,412533.33
 Substructure concrete N40 (f'c = 40 MPa),439.89,m3,520.00,228742.93
 Reinforcement,184.98,t,2600.00,480957.20

@@ -6,66 +6,67 @@
     "per_support": 5
   },
   "boq": {
-    "cost_per_m2_deck_nzd": 1451.65,
+    "cost_per_m2_deck": 1451.65,
+    "currency": "NZD ex GST",
     "lines": [
       {
-        "cost_nzd": 412533.33,
+        "cost": 412533.33,
         "item": "Superstructure concrete",
         "quantity": 793.33,
-        "rate_nzd": 520.0,
+        "rate": 520.0,
         "unit": "m3"
       },
       {
-        "cost_nzd": 228742.93,
+        "cost": 228742.93,
         "item": "Substructure concrete N40 (f'c = 40 MPa)",
         "quantity": 439.89,
-        "rate_nzd": 520.0,
+        "rate": 520.0,
         "unit": "m3"
       },
       {
-        "cost_nzd": 480957.2,
+        "cost": 480957.2,
         "item": "Reinforcement",
         "quantity": 184.98,
-        "rate_nzd": 2600.0,
+        "rate": 2600.0,
         "unit": "t"
       },
       {
-        "cost_nzd": 0.0,
+        "cost": 0.0,
         "item": "Structural steel",
         "quantity": 0.0,
-        "rate_nzd": 5500.0,
+        "rate": 5500.0,
         "unit": "t"
       },
       {
-        "cost_nzd": 112923.33,
+        "cost": 112923.33,
         "item": "Formwork (soffit and pier faces)",
         "quantity": 1188.67,
-        "rate_nzd": 95.0,
+        "rate": 95.0,
         "unit": "m2"
       },
       {
-        "cost_nzd": 161280.0,
+        "cost": 161280.0,
         "item": "Piles",
         "quantity": 384.0,
-        "rate_nzd": 420.0,
+        "rate": 420.0,
         "unit": "m"
       },
       {
-        "cost_nzd": 90000.0,
+        "cost": 90000.0,
         "item": "Bearings",
         "quantity": 20.0,
-        "rate_nzd": 4500.0,
+        "rate": 4500.0,
         "unit": "each"
       },
       {
-        "cost_nzd": 37800.0,
+        "cost": 37800.0,
         "item": "Expansion joints",
         "quantity": 21.0,
-        "rate_nzd": 1800.0,
+        "rate": 1800.0,
         "unit": "m"
       }
     ],
-    "total_nzd": 1524236.79
+    "total": 1524236.79
   },
   "bridge": "Reference 3-span beam bridge (synthetic)",
   "foundation": "piles",

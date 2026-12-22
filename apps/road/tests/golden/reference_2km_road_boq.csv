@@ -1,4 +1,4 @@
-item,quantity,unit,rate_nzd,cost_nzd
+item,quantity,unit,rate,cost
 Excavation (cut to waste),9808.94,m3,12.00,117707.32
 Fill (embankment),14953.03,m3,18.00,269154.54
 Subbase,6000.00,m3,55.00,330000.00

@@ -1,51 +1,52 @@
 {
   "design": {
     "boq": {
+      "currency": "NZD ex GST",
       "lines": [
         {
-          "cost_nzd": 49592680.81,
+          "cost": 49592680.81,
           "item": "Bored excavation (TBM)",
           "quantity": 41327.23,
-          "rate_nzd": 1200.0,
+          "rate": 1200.0,
           "unit": "m3"
         },
         {
-          "cost_nzd": 18565137.21,
+          "cost": 18565137.21,
           "item": "Precast segmental lining",
           "quantity": 7426.05,
-          "rate_nzd": 2500.0,
+          "rate": 2500.0,
           "unit": "m3"
         },
         {
-          "cost_nzd": 1136597.04,
+          "cost": 1136597.04,
           "item": "Cut-and-cover excavation",
           "quantity": 28414.93,
-          "rate_nzd": 40.0,
+          "rate": 40.0,
           "unit": "m3"
         },
         {
-          "cost_nzd": 2449656.31,
+          "cost": 2449656.31,
           "item": "Cut-and-cover reinforced box",
           "quantity": 2226.96,
-          "rate_nzd": 1100.0,
+          "rate": 1100.0,
           "unit": "m3"
         },
         {
-          "cost_nzd": 510620.69,
+          "cost": 510620.69,
           "item": "Backfill over cut-and-cover box",
           "quantity": 17020.69,
-          "rate_nzd": 30.0,
+          "rate": 30.0,
           "unit": "m3"
         },
         {
-          "cost_nzd": 500000.0,
+          "cost": 500000.0,
           "item": "Tunnel portals",
           "quantity": 2.0,
-          "rate_nzd": 250000.0,
+          "rate": 250000.0,
           "unit": "each"
         }
       ],
-      "total_nzd": 72754692.06
+      "total": 72754692.06
     },
     "method_runs": [
       {
@@ -1007,36 +1008,39 @@
       "bored_excavation_m3": 53720.63941357971,
       "bored_m": 1130.8996938995747,
       "box_concrete_m3": 0.0,
-      "cost_per_m_nzd": 78784.45,
+      "cost_per_m": 78784.45,
+      "currency": "NZD ex GST",
       "cut_and_cover_m": 0.0,
       "open_excavation_m3": 0.0,
       "option": "all bored",
       "segment_lining_m3": 9653.015167870313,
-      "total_nzd": 89097305.22
+      "total": 89097305.22
     },
     {
       "backfill_m3": 197587.71671266688,
       "bored_excavation_m3": 0.0,
       "bored_m": 0.0,
       "box_concrete_m3": 9653.015167870313,
-      "cost_per_m_nzd": 23808.51,
+      "cost_per_m": 23808.51,
+      "currency": "NZD ex GST",
       "cut_and_cover_m": 1130.8996938995747,
       "open_excavation_m3": 246977.3432187866,
       "option": "all cut-and-cover",
       "segment_lining_m3": 0.0,
-      "total_nzd": 26925041.91
+      "total": 26925041.91
     },
     {
       "backfill_m3": 17020.689571847895,
       "bored_excavation_m3": 41327.234008398846,
       "bored_m": 870.0,
       "box_concrete_m3": 2226.9602831185894,
-      "cost_per_m_nzd": 64333.46,
+      "cost_per_m": 64333.46,
+      "currency": "NZD ex GST",
       "cut_and_cover_m": 260.8996938995747,
       "open_excavation_m3": 28414.92595441184,
       "option": "mixed by cover",
       "segment_lining_m3": 7426.054884751735,
-      "total_nzd": 72754692.06
+      "total": 72754692.06
     }
   ],
   "section": {

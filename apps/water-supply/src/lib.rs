@@ -526,10 +526,10 @@ pub fn to_json(r: &Report) -> Value {
         "boq": {
             "lines": r.boq.lines.iter().map(|l| json!({
                 "item": l.item, "quantity": l.quantity, "unit": l.unit,
-                "rate_nzd": l.rate, "cost_nzd": l.cost,
+                "rate": l.rate, "cost": l.cost,
             })).collect::<Vec<_>>(),
-            "total_nzd": r.boq.total,
-            "cost_per_km_nzd": r.boq.cost_per_main_unit * 1000.0,
+            "currency": r.boq.currency_label, "total": r.boq.total,
+            "cost_per_km": r.boq.cost_per_main_unit * 1000.0,
         },
         "warnings": r.warnings,
     })
@@ -613,7 +613,7 @@ pub fn boq_csv(r: &Report) -> Result<String, civil_output::OutputError> {
         String::new(),
         format!("{:.2}", r.boq.total),
     ]);
-    civil_output::csv_table::csv_table(&["item", "quantity", "unit", "rate_nzd", "cost_nzd"], &rows)
+    civil_output::csv_table::csv_table(&["item", "quantity", "unit", "rate", "cost"], &rows)
 }
 
 #[cfg(test)]

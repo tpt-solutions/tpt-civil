@@ -114,11 +114,11 @@ pub fn to_json(r: &Report) -> Value {
                 "item": l.item,
                 "quantity": l.quantity,
                 "unit": l.unit,
-                "rate_nzd": l.rate,
-                "cost_nzd": l.cost,
+                "rate": l.rate,
+                "cost": l.cost,
             })).collect::<Vec<_>>(),
-            "total_nzd": r.boq.total,
-            "cost_per_m2_face_nzd": r.boq.cost_per_main_unit,
+            "currency": r.boq.currency_label, "total": r.boq.total,
+            "cost_per_m2_face": r.boq.cost_per_main_unit,
         },
         "warnings": r.warnings,
     })
@@ -205,7 +205,7 @@ pub fn boq_csv(r: &Report) -> Result<String, OutputError> {
         String::new(),
         format!("{:.2}", r.boq.total),
     ]);
-    csv_table(&["item", "quantity", "unit", "rate_nzd", "cost_nzd"], &rows)
+    csv_table(&["item", "quantity", "unit", "rate", "cost"], &rows)
 }
 
 /// XLSX workbook: a BOQ sheet (numbers stay numeric) and a Notice sheet with the caveat,
@@ -423,7 +423,7 @@ mod tests {
     fn csv_has_header_five_lines_and_total() {
         let csv = boq_csv(&report(RawParams::default())).unwrap();
         let rows: Vec<&str> = csv.lines().collect();
-        assert_eq!(rows[0], "item,quantity,unit,rate_nzd,cost_nzd");
+        assert_eq!(rows[0], "item,quantity,unit,rate,cost");
         assert_eq!(rows.len(), 1 + 5 + 1);
         assert!(rows.last().unwrap().starts_with("Total (NZD ex GST),"));
     }

@@ -613,8 +613,8 @@ pub fn to_json(r: &Report) -> Value {
             "open_excavation_m3": o.quantities.open_excavation_m3,
             "box_concrete_m3": o.quantities.box_concrete_m3,
             "backfill_m3": o.quantities.backfill_m3,
-            "total_nzd": o.boq.total,
-            "cost_per_m_nzd": o.boq.cost_per_main_unit,
+            "currency": o.boq.currency_label, "total": o.boq.total,
+            "cost_per_m": o.boq.cost_per_main_unit,
         })).collect::<Vec<_>>(),
         "design": {
             "option": d.option.name(),
@@ -631,9 +631,9 @@ pub fn to_json(r: &Report) -> Value {
             "boq": {
                 "lines": d.boq.lines.iter().map(|l| json!({
                     "item": l.item, "quantity": l.quantity, "unit": l.unit,
-                    "rate_nzd": l.rate, "cost_nzd": l.cost,
+                    "rate": l.rate, "cost": l.cost,
                 })).collect::<Vec<_>>(),
-                "total_nzd": d.boq.total,
+                "currency": d.boq.currency_label, "total": d.boq.total,
             },
         },
         "warnings": r.warnings,
@@ -717,7 +717,7 @@ pub fn boq_csv(r: &Report) -> Result<String, civil_output::OutputError> {
         String::new(),
         format!("{:.2}", d.boq.total),
     ]);
-    civil_output::csv_table::csv_table(&["item", "quantity", "unit", "rate_nzd", "cost_nzd"], &rows)
+    civil_output::csv_table::csv_table(&["item", "quantity", "unit", "rate", "cost"], &rows)
 }
 
 #[cfg(test)]

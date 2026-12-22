@@ -1,4 +1,4 @@
-item,quantity,unit,rate_nzd,cost_nzd
+item,quantity,unit,rate,cost
 Concrete pipe DN600,120.00,m,450.00,54000.00
 Concrete pipe DN750,150.00,m,650.00,97500.00
 Concrete pipe DN1050,280.00,m,1150.00,322000.00

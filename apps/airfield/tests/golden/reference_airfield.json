@@ -1,38 +1,39 @@
 {
   "airfield": "Reference airfield pavement (synthetic)",
   "boq": {
-    "cost_per_m2_nzd": 84.55,
+    "cost_per_m2": 84.55,
+    "currency": "NZD ex GST",
     "lines": [
       {
-        "cost_nzd": 2217600.0,
+        "cost": 2217600.0,
         "item": "Asphalt surfacing",
         "quantity": 7920.0,
-        "rate_nzd": 280.0,
+        "rate": 280.0,
         "unit": "m3"
       },
       {
-        "cost_nzd": 2178000.0,
+        "cost": 2178000.0,
         "item": "Base course",
         "quantity": 19800.0,
-        "rate_nzd": 110.0,
+        "rate": 110.0,
         "unit": "m3"
       },
       {
-        "cost_nzd": 1404000.0,
+        "cost": 1404000.0,
         "item": "Subbase course",
         "quantity": 23400.0,
-        "rate_nzd": 60.0,
+        "rate": 60.0,
         "unit": "m3"
       },
       {
-        "cost_nzd": 288000.0,
+        "cost": 288000.0,
         "item": "Subgrade preparation",
         "quantity": 72000.0,
-        "rate_nzd": 4.0,
+        "rate": 4.0,
         "unit": "m2"
       }
     ],
-    "total_nzd": 6087600.0
+    "total": 6087600.0
   },
   "notice": {
     "caveat": "Concept-level airfield pavement estimate for option comparison and cost planning. Not a design. The layer thicknesses are placeholders by aircraft class, subgrade strength is not modelled, and rates are indicative. An airfield pavement engineer must design and check the pavement before use.",

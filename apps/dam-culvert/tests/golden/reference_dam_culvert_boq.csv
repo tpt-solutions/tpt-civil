@@ -1,4 +1,4 @@
-item,quantity,unit,rate_nzd,cost_nzd
+item,quantity,unit,rate,cost
 Culvert barrel DN900,30.00,m,780.00,23400.00
 Culvert headwalls and wingwalls,2.00,each,12000.00,24000.00
 Weir crest,15.50,m,9000.00,139500.00

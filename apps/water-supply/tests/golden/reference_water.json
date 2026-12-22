@@ -1,58 +1,59 @@
 {
   "boq": {
-    "cost_per_km_nzd": 661760.0,
+    "cost_per_km": 661760.0,
+    "currency": "NZD ex GST",
     "lines": [
       {
-        "cost_nzd": 128000.0,
+        "cost": 128000.0,
         "item": "Water main DN100",
         "quantity": 800.0,
-        "rate_nzd": 160.0,
+        "rate": 160.0,
         "unit": "m"
       },
       {
-        "cost_nzd": 157500.0,
+        "cost": 157500.0,
         "item": "Water main DN150",
         "quantity": 750.0,
-        "rate_nzd": 210.0,
+        "rate": 210.0,
         "unit": "m"
       },
       {
-        "cost_nzd": 84000.0,
+        "cost": 84000.0,
         "item": "Water main DN200",
         "quantity": 300.0,
-        "rate_nzd": 280.0,
+        "rate": 280.0,
         "unit": "m"
       },
       {
-        "cost_nzd": 65400.0,
+        "cost": 65400.0,
         "item": "Trench excavation",
         "quantity": 1635.0,
-        "rate_nzd": 40.0,
+        "rate": 40.0,
         "unit": "m3"
       },
       {
-        "cost_nzd": 725760.0,
+        "cost": 725760.0,
         "item": "Reservoir storage",
         "quantity": 1209.6,
-        "rate_nzd": 600.0,
+        "rate": 600.0,
         "unit": "m3"
       },
       {
-        "cost_nzd": 45000.0,
+        "cost": 45000.0,
         "item": "Pump station",
         "quantity": 1.0,
-        "rate_nzd": 45000.0,
+        "rate": 45000.0,
         "unit": "each"
       },
       {
-        "cost_nzd": 18588.07,
+        "cost": 18588.07,
         "item": "Pump duty",
         "quantity": 7.44,
-        "rate_nzd": 2500.0,
+        "rate": 2500.0,
         "unit": "kW"
       }
     ],
-    "total_nzd": 1224248.07
+    "total": 1224248.07
   },
   "demand": {
     "total_avg_lps": 14.0,

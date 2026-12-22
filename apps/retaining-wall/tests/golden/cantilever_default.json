@@ -1,44 +1,45 @@
 {
   "boq": {
-    "cost_per_m2_face_nzd": 578.8,
+    "cost_per_m2_face": 578.8,
+    "currency": "NZD ex GST",
     "lines": [
       {
-        "cost_nzd": 9936.0,
+        "cost": 9936.0,
         "item": "Excavation",
         "quantity": 248.4,
-        "rate_nzd": 40.0,
+        "rate": 40.0,
         "unit": "m3"
       },
       {
-        "cost_nzd": 19440.0,
+        "cost": 19440.0,
         "item": "Concrete N32 (f'c = 32 MPa)",
         "quantity": 43.2,
-        "rate_nzd": 450.0,
+        "rate": 450.0,
         "unit": "m3"
       },
       {
-        "cost_nzd": 12870.0,
+        "cost": 12870.0,
         "item": "Formwork",
         "quantity": 198.0,
-        "rate_nzd": 65.0,
+        "rate": 65.0,
         "unit": "m2"
       },
       {
-        "cost_nzd": 12355.2,
+        "cost": 12355.2,
         "item": "Reinforcement",
         "quantity": 4.75,
-        "rate_nzd": 2600.0,
+        "rate": 2600.0,
         "unit": "t"
       },
       {
-        "cost_nzd": 2700.0,
+        "cost": 2700.0,
         "item": "Subsoil drain",
         "quantity": 30.0,
-        "rate_nzd": 90.0,
+        "rate": 90.0,
         "unit": "m"
       }
     ],
-    "total_nzd": 57301.2
+    "total": 57301.2
   },
   "derived": {
     "base_thickness_m": 0.30000000000000004,

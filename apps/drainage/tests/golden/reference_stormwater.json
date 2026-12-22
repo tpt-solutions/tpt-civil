@@ -1,51 +1,52 @@
 {
   "boq": {
-    "cost_per_ha_nzd": 64071.17,
+    "cost_per_ha": 64071.17,
+    "currency": "NZD ex GST",
     "lines": [
       {
-        "cost_nzd": 54000.0,
+        "cost": 54000.0,
         "item": "Concrete pipe DN600",
         "quantity": 120.0,
-        "rate_nzd": 450.0,
+        "rate": 450.0,
         "unit": "m"
       },
       {
-        "cost_nzd": 97500.0,
+        "cost": 97500.0,
         "item": "Concrete pipe DN750",
         "quantity": 150.0,
-        "rate_nzd": 650.0,
+        "rate": 650.0,
         "unit": "m"
       },
       {
-        "cost_nzd": 322000.0,
+        "cost": 322000.0,
         "item": "Concrete pipe DN1050",
         "quantity": 280.0,
-        "rate_nzd": 1150.0,
+        "rate": 1150.0,
         "unit": "m"
       },
       {
-        "cost_nzd": 116115.0,
+        "cost": 116115.0,
         "item": "Trench excavation",
         "quantity": 2902.88,
-        "rate_nzd": 40.0,
+        "rate": 40.0,
         "unit": "m3"
       },
       {
-        "cost_nzd": 32500.0,
+        "cost": 32500.0,
         "item": "Manholes",
         "quantity": 5.0,
-        "rate_nzd": 6500.0,
+        "rate": 6500.0,
         "unit": "each"
       },
       {
-        "cost_nzd": 18596.72,
+        "cost": 18596.72,
         "item": "Detention pond excavation",
         "quantity": 664.17,
-        "rate_nzd": 28.0,
+        "rate": 28.0,
         "unit": "m3"
       }
     ],
-    "total_nzd": 640711.72
+    "total": 640711.72
   },
   "catchment": {
     "design_duration_min": 10.0,

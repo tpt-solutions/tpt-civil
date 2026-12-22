@@ -1,4 +1,4 @@
-item,quantity,unit,rate_nzd,cost_nzd
+item,quantity,unit,rate,cost
 Bored excavation (TBM),41327.23,m3,1200.00,49592680.81
 Precast segmental lining,7426.05,m3,2500.00,18565137.21
 Cut-and-cover excavation,28414.93,m3,40.00,1136597.04

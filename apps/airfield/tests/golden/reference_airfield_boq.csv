@@ -1,4 +1,4 @@
-item,quantity,unit,rate_nzd,cost_nzd
+item,quantity,unit,rate,cost
 Asphalt surfacing,7920.00,m3,280.00,2217600.00
 Base course,19800.00,m3,110.00,2178000.00
 Subbase course,23400.00,m3,60.00,1404000.00

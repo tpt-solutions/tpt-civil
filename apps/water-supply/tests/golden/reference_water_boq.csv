@@ -1,4 +1,4 @@
-item,quantity,unit,rate_nzd,cost_nzd
+item,quantity,unit,rate,cost
 Water main DN100,800.00,m,160.00,128000.00
 Water main DN150,750.00,m,210.00,157500.00
 Water main DN200,300.00,m,280.00,84000.00

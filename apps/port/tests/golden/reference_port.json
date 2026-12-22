@@ -1,37 +1,38 @@
 {
   "boq": {
-    "cost_per_m2_nzd": 3946.0,
+    "cost_per_m2": 3946.0,
+    "currency": "NZD ex GST",
     "lines": [
       {
-        "cost_nzd": 13530000.0,
+        "cost": 13530000.0,
         "item": "Marine piles (length)",
         "quantity": 6150.0,
-        "rate_nzd": 2200.0,
+        "rate": 2200.0,
         "unit": "m"
       },
       {
-        "cost_nzd": 3000000.0,
+        "cost": 3000000.0,
         "item": "Deck concrete",
         "quantity": 3000.0,
-        "rate_nzd": 1000.0,
+        "rate": 1000.0,
         "unit": "m3"
       },
       {
-        "cost_nzd": 1445000.0,
+        "cost": 1445000.0,
         "item": "Fender units",
         "quantity": 17.0,
-        "rate_nzd": 85000.0,
+        "rate": 85000.0,
         "unit": "each"
       },
       {
-        "cost_nzd": 1755000.0,
+        "cost": 1755000.0,
         "item": "Dredging, in situ (incl. overdredge)",
         "quantity": 70200.0,
-        "rate_nzd": 25.0,
+        "rate": 25.0,
         "unit": "m3"
       }
     ],
-    "total_nzd": 19730000.0
+    "total": 19730000.0
   },
   "deck": {
     "area_m2": 5000.0,

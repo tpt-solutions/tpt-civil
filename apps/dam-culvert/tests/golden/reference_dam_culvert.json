@@ -1,45 +1,46 @@
 {
   "assets": "Reference culvert, weir and dam (synthetic)",
   "boq": {
-    "cost_per_m_nzd": 28493.84,
+    "cost_per_m": 28493.84,
+    "currency": "NZD ex GST",
     "lines": [
       {
-        "cost_nzd": 23400.0,
+        "cost": 23400.0,
         "item": "Culvert barrel DN900",
         "quantity": 30.0,
-        "rate_nzd": 780.0,
+        "rate": 780.0,
         "unit": "m"
       },
       {
-        "cost_nzd": 24000.0,
+        "cost": 24000.0,
         "item": "Culvert headwalls and wingwalls",
         "quantity": 2.0,
-        "rate_nzd": 12000.0,
+        "rate": 12000.0,
         "unit": "each"
       },
       {
-        "cost_nzd": 139500.0,
+        "cost": 139500.0,
         "item": "Weir crest",
         "quantity": 15.5,
-        "rate_nzd": 9000.0,
+        "rate": 9000.0,
         "unit": "m"
       },
       {
-        "cost_nzd": 360000.0,
+        "cost": 360000.0,
         "item": "Dam spillway crest",
         "quantity": 40.0,
-        "rate_nzd": 9000.0,
+        "rate": 9000.0,
         "unit": "m"
       },
       {
-        "cost_nzd": 1889322.96,
+        "cost": 1889322.96,
         "item": "Dam embankment fill",
         "quantity": 104962.39,
-        "rate_nzd": 18.0,
+        "rate": 18.0,
         "unit": "m3"
       }
     ],
-    "total_nzd": 2436222.96
+    "total": 2436222.96
   },
   "culvert": {
     "control": "inlet",
