@@ -1,0 +1,57 @@
+# Standards for the concept road model (spec Phase 2). Every value has provenance.
+# Rates are NZD ex GST placeholders, not a tender price. Nothing here is checked against
+# a code yet: source is "project assumption" and date_checked is empty (not yet reviewed).
+
+[meta]
+name = "nz_road"
+region = "NZ"
+currency = "NZD ex GST"
+
+[values.rate_excavation_nzd_per_m3]
+value = 12.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: cut to waste, bulk excavation; replace with dated source"
+date_checked = ""
+
+[values.rate_fill_nzd_per_m3]
+value = 18.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: imported or won fill, placed and compacted"
+date_checked = ""
+
+[values.rate_subbase_nzd_per_m3]
+value = 55.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: granular subbase, placed and compacted"
+date_checked = ""
+
+[values.rate_base_nzd_per_m3]
+value = 75.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: granular base course, placed and compacted"
+date_checked = ""
+
+[values.rate_asphalt_nzd_per_m3]
+value = 230.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: asphalt surfacing, laid"
+date_checked = ""
+
+[values.rate_table_drain_nzd_per_m]
+value = 45.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: unlined table drain, formed"
+date_checked = ""
+
+[values.rate_subsoil_drain_nzd_per_m]
+value = 60.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: subsoil drain with filter, laid"
+date_checked = ""

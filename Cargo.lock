@@ -128,6 +128,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "road"
+version = "0.1.0"
+dependencies = [
+ "civil-boq",
+ "civil-core",
+ "civil-linear",
+ "civil-output",
+ "civil-standards",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "ryu"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"

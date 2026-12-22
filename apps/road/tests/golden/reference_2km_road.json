@@ -1,0 +1,101 @@
+{
+  "boq": {
+    "cost_per_m_nzd": 925.93,
+    "lines": [
+      {
+        "cost_nzd": 117707.32,
+        "item": "Excavation (cut to waste)",
+        "quantity": 9808.94,
+        "rate_nzd": 12.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 269154.54,
+        "item": "Fill (embankment)",
+        "quantity": 14953.03,
+        "rate_nzd": 18.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 330000.0,
+        "item": "Subbase",
+        "quantity": 6000.0,
+        "rate_nzd": 55.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 375000.0,
+        "item": "Base course",
+        "quantity": 5000.0,
+        "rate_nzd": 75.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 460000.0,
+        "item": "Asphalt",
+        "quantity": 2000.0,
+        "rate_nzd": 230.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 180000.0,
+        "item": "Table drains (both sides)",
+        "quantity": 4000.0,
+        "rate_nzd": 45.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 120000.0,
+        "item": "Subsoil drains",
+        "quantity": 2000.0,
+        "rate_nzd": 60.0,
+        "unit": "m"
+      }
+    ],
+    "total_nzd": 1851861.86
+  },
+  "derived": {
+    "asphalt_m3": 2000.0000102393199,
+    "base_m3": 5000.0000255982995,
+    "cut_m3": 9808.943500000001,
+    "end_easting_m": 1728.254093816016,
+    "end_northing_m": 771.1854440778637,
+    "fill_m3": 14953.030250000003,
+    "formation_width_m": 10.0,
+    "length_m": 2000.0000102393196,
+    "pavement_area_m2": 20000.000102393198,
+    "subbase_m3": 6000.00003071796,
+    "subsoil_drain_m": 2000.0000102393196,
+    "table_drain_m": 4000.0000204786393
+  },
+  "inputs": {
+    "asphalt_mm": 100.0,
+    "base_mm": 250.0,
+    "subbase_mm": 300.0
+  },
+  "notice": {
+    "caveat": "Concept-level road estimate for option comparison and cost planning. Not a design. Pavement thicknesses are placeholders, rates are indicative and not a tender price. A qualified engineer must check every quantity before use.",
+    "concept_level": true,
+    "not_checked": [
+      "Pavement structural design (traffic loading, subgrade CBR, structural number)",
+      "Earthworks stability, settlement and compaction control",
+      "Sight distance, superelevation and horizontal and vertical design standards",
+      "Drainage capacity, pipe sizing and outlet points",
+      "Ground model accuracy (the existing ground is taken as level across each section)",
+      "Utilities, property access and land requirements",
+      "Environmental effects and consents",
+      "Traffic management during construction"
+    ]
+  },
+  "road": "Reference 2 km rural road (synthetic)",
+  "standards": "nz_road",
+  "warnings": [
+    "rate_asphalt_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_base_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_fill_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_subbase_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_subsoil_drain_nzd_per_m: not yet reviewed (date_checked is empty)",
+    "rate_table_drain_nzd_per_m: not yet reviewed (date_checked is empty)"
+  ]
+}

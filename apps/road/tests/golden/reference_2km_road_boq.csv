@@ -1,0 +1,9 @@
+item,quantity,unit,rate_nzd,cost_nzd
+Excavation (cut to waste),9808.94,m3,12.00,117707.32
+Fill (embankment),14953.03,m3,18.00,269154.54
+Subbase,6000.00,m3,55.00,330000.00
+Base course,5000.00,m3,75.00,375000.00
+Asphalt,2000.00,m3,230.00,460000.00
+Table drains (both sides),4000.00,m,45.00,180000.00
+Subsoil drains,2000.00,m,60.00,120000.00
+Total (NZD ex GST),,,,1851861.86
