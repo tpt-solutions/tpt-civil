@@ -17,6 +17,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "civil-linear"
+version = "0.1.0"
+dependencies = [
+ "civil-core",
+ "thiserror",
+]
+
+[[package]]
 name = "civil-output"
 version = "0.1.0"
 dependencies = [
