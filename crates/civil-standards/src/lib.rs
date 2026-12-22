@@ -2,7 +2,7 @@
 //!
 //! A `StandardsSet` is loaded from a TOML file so that values and their sources can be
 //! reviewed without changing code. Every numeric value records its unit, source
-//! (NZS 3101, AS/NZS 1170, NZS 4203 or "project assumption"), clause and the date it was
+//! (for example a national design code clause, or "project assumption"), clause and the date it was
 //! checked. An empty `date_checked` means "not yet reviewed".
 
 mod date;
@@ -47,14 +47,34 @@ pub enum StandardsError {
     #[error("standards value '{key}' must be finite; got {value}")]
     NotFinite { key: String, value: f64 },
 
+    #[error("profile [meta] must set '{0}' (see docs/regions.md)")]
+    MissingMeta(&'static str),
+
+    #[error("cannot read standards file {path}: {message}")]
+    Io { path: String, message: String },
+
     #[error("standards value '{key}' has an invalid date_checked '{date}' (expected YYYY-MM-DD)")]
     BadDate { key: String, date: String },
+}
+
+/// Read and parse a region profile from a file on disk.
+pub fn read_standards_file(path: &std::path::Path) -> Result<StandardsSet, StandardsError> {
+    let text = std::fs::read_to_string(path).map_err(|e| StandardsError::Io {
+        path: path.display().to_string(),
+        message: e.to_string(),
+    })?;
+    StandardsSet::from_toml_str(&text)
 }
 
 impl StandardsSet {
     /// Parse a standards file and check that every value is finite.
     pub fn from_toml_str(text: &str) -> Result<Self, StandardsError> {
         let set: StandardsSet = toml::from_str(text)?;
+        for required in ["region", "currency"] {
+            if set.meta_text(required).is_none_or(|v| v.trim().is_empty()) {
+                return Err(StandardsError::MissingMeta(required));
+            }
+        }
         for (key, p) in &set.values {
             if !p.value.is_finite() {
                 return Err(StandardsError::NotFinite {
@@ -82,6 +102,26 @@ impl StandardsSet {
         self.values.get(key).ok_or_else(|| StandardsError::Missing {
             key: key.to_string(),
         })
+    }
+
+    /// Currency and tax basis for printing, from the profile's `currency` and `tax_label`
+    /// metadata, e.g. "NZD ex GST" or "EUR incl. VAT". Missing parts are left out.
+    pub fn currency_label(&self) -> String {
+        let parts: Vec<&str> = [self.meta_text("currency"), self.meta_text("tax_label")]
+            .into_iter()
+            .flatten()
+            .filter(|s| !s.trim().is_empty())
+            .collect();
+        if parts.is_empty() {
+            "currency not set".into()
+        } else {
+            parts.join(" ")
+        }
+    }
+
+    /// Region code from the profile metadata (e.g. "NZ", "AU", "GB"), or "unspecified".
+    pub fn region(&self) -> &str {
+        self.meta_text("region").unwrap_or("unspecified")
     }
 
     /// Text metadata by key, if present.
@@ -123,6 +163,9 @@ mod tests {
     const SAMPLE: &str = r#"
 [meta]
 name = "test"
+region = "XX"
+currency = "USD"
+tax_label = "excl. sales tax"
 
 [values.rate_a]
 value = 10.0
@@ -157,6 +200,34 @@ date_checked = ""
         assert!(matches!(
             set.value("nope"),
             Err(StandardsError::Missing { .. })
+        ));
+    }
+
+    #[test]
+    fn currency_label_and_region_come_from_meta() {
+        let set = StandardsSet::from_toml_str(SAMPLE).unwrap();
+        assert_eq!(set.currency_label(), "USD excl. sales tax");
+        assert_eq!(set.region(), "XX");
+        let no_tax = SAMPLE.replace("tax_label = \"excl. sales tax\"\n", "");
+        assert_eq!(
+            StandardsSet::from_toml_str(&no_tax)
+                .unwrap()
+                .currency_label(),
+            "USD"
+        );
+    }
+
+    #[test]
+    fn profile_must_declare_region_and_currency() {
+        let no_currency = SAMPLE.replace("currency = \"USD\"\n", "");
+        assert!(matches!(
+            StandardsSet::from_toml_str(&no_currency),
+            Err(StandardsError::MissingMeta("currency"))
+        ));
+        let blank_region = SAMPLE.replace("region = \"XX\"", "region = \"  \"");
+        assert!(matches!(
+            StandardsSet::from_toml_str(&blank_region),
+            Err(StandardsError::MissingMeta("region"))
         ));
     }
 

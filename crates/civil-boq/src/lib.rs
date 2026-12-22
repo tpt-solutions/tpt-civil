@@ -11,8 +11,14 @@ use thiserror::Error;
 
 /// Source of unit rates, keyed by name. Implemented by each domain's standards.
 pub trait RateCatalogue {
-    /// Rate in NZD ex GST per unit, or `None` when the key is unknown.
+    /// Rate per unit in the catalogue's currency, or `None` when the key is unknown.
     fn unit_rate(&self, key: &str) -> Option<f64>;
+
+    /// Currency and tax basis printed on the BOQ, e.g. "USD excl. sales tax". Comes from the
+    /// region profile, so nothing about a particular country is built into this crate.
+    fn currency_label(&self) -> String {
+        "currency not set".into()
+    }
 }
 
 /// One BOQ line to be priced.
@@ -42,6 +48,8 @@ pub struct BoqLine {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Boq {
     pub lines: Vec<BoqLine>,
+    /// Currency and tax basis of every rate and total in this BOQ.
+    pub currency_label: String,
     /// Sum of the rounded line costs, rounded to 2 dp.
     pub total: f64,
     /// Total per unit of the main quantity (e.g. per m² of wall face), rounded to 2 dp.
@@ -92,6 +100,7 @@ pub fn build_boq(
         total,
         cost_per_main_unit: round2(total / main_quantity),
         main_unit,
+        currency_label: catalogue.currency_label(),
     })
 }
 
@@ -104,7 +113,12 @@ impl fmt::Display for Boq {
                 l.item, l.quantity, l.unit, l.rate, l.cost
             )?;
         }
-        writeln!(f, "{:<28} {:>43.2}", "Total (NZD ex GST)", self.total)?;
+        writeln!(
+            f,
+            "{:<28} {:>43.2}",
+            format!("Total ({})", self.currency_label),
+            self.total
+        )?;
         write!(
             f,
             "Cost per {} {:>26.2}",
