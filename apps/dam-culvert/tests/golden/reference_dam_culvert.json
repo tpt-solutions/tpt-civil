@@ -1,0 +1,95 @@
+{
+  "assets": "Reference culvert, weir and dam (synthetic)",
+  "boq": {
+    "cost_per_m_nzd": 28493.84,
+    "lines": [
+      {
+        "cost_nzd": 23400.0,
+        "item": "Culvert barrel DN900",
+        "quantity": 30.0,
+        "rate_nzd": 780.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 24000.0,
+        "item": "Culvert headwalls and wingwalls",
+        "quantity": 2.0,
+        "rate_nzd": 12000.0,
+        "unit": "each"
+      },
+      {
+        "cost_nzd": 139500.0,
+        "item": "Weir crest",
+        "quantity": 15.5,
+        "rate_nzd": 9000.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 360000.0,
+        "item": "Dam spillway crest",
+        "quantity": 40.0,
+        "rate_nzd": 9000.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 1889322.96,
+        "item": "Dam embankment fill",
+        "quantity": 104962.39,
+        "rate_nzd": 18.0,
+        "unit": "m3"
+      }
+    ],
+    "total_nzd": 2436222.96
+  },
+  "culvert": {
+    "control": "inlet",
+    "diameter_m": 0.9,
+    "headwater_m": 1.8492930820281999,
+    "inlet_control_hw_m": 1.8492930820281999,
+    "outlet_control_hw_m": 1.7217815467830575,
+    "velocity_ms": 3.143801345025093
+  },
+  "dam": {
+    "crest_level_m": 102.3917377603662,
+    "design_head_m": 1.3917377603661953,
+    "height_m": 12.391737760366198,
+    "section_area_m2": 419.8495471859895,
+    "spillway_length_m": 40.0,
+    "volume_m3": 104962.38679649738
+  },
+  "notice": {
+    "caveat": "Concept-level estimate for option comparison and cost planning. Not a design. Flows and hydraulic coefficients are project assumptions, the dam is a lumped embankment, and rates are indicative. A qualified dam safety and hydraulic engineer must check every value before use.",
+    "concept_level": true,
+    "not_checked": [
+      "Hydrology: design flows and flood peaks are inputs, not derived from rainfall",
+      "Partly full flow, submerged outlet, tailwater from a channel model, and sediment",
+      "Culvert scour, outlet and inlet protection, and fish passage",
+      "Weir approach velocity, submergence and nappe effects",
+      "Dam safety: embankment stability, seepage, settlement, spillway energy dissipation",
+      "Dam break and downstream consequence classification",
+      "Foundation investigation, borrow material and compaction specification",
+      "Freeboard and crest width are placeholders pending dam safety review",
+      "Consents (dam safety, water permits) and land requirements",
+      "Coefficients are project assumptions, not checked against HDS-5 or the NZ guidelines"
+    ]
+  },
+  "standards": "nz_dam_culvert",
+  "warnings": [
+    "rate_culvert_headwall_nzd_each: not yet reviewed (date_checked is empty)",
+    "rate_culvert_nzd_per_m_1050: not yet reviewed (date_checked is empty)",
+    "rate_culvert_nzd_per_m_1200: not yet reviewed (date_checked is empty)",
+    "rate_culvert_nzd_per_m_1350: not yet reviewed (date_checked is empty)",
+    "rate_culvert_nzd_per_m_1500: not yet reviewed (date_checked is empty)",
+    "rate_culvert_nzd_per_m_450: not yet reviewed (date_checked is empty)",
+    "rate_culvert_nzd_per_m_600: not yet reviewed (date_checked is empty)",
+    "rate_culvert_nzd_per_m_750: not yet reviewed (date_checked is empty)",
+    "rate_culvert_nzd_per_m_900: not yet reviewed (date_checked is empty)",
+    "rate_embankment_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_spillway_nzd_per_m: not yet reviewed (date_checked is empty)"
+  ],
+  "weir": {
+    "design_head_m": 1.5,
+    "length_exact_m": 15.091604726951559,
+    "length_m": 15.5
+  }
+}

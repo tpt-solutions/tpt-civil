@@ -11,6 +11,7 @@ members = [
     "apps/bridge",
     "apps/drainage",
     "apps/water-supply",
+    "apps/dam-culvert",
     "crates/civil-network",
 ]
 

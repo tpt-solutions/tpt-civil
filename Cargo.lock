@@ -84,6 +84,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dam-culvert"
+version = "0.1.0"
+dependencies = [
+ "civil-boq",
+ "civil-core",
+ "civil-output",
+ "civil-standards",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "drainage"
 version = "0.1.0"
 dependencies = [
