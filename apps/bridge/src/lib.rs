@@ -16,14 +16,23 @@ use serde_json::{json, Value};
 use thiserror::Error;
 
 /// Concept standards, compiled in so the model is deterministic.
-pub const NZ_BRIDGE_TOML: &str = include_str!("../data/nz_bridge.toml");
+pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
-pub fn nz_bridge_standards() -> Result<StandardsSet, StandardsError> {
-    StandardsSet::from_toml_str(NZ_BRIDGE_TOML)
+/// Reference profile: built-in NZ placeholder values with provenance. Not a design basis.
+pub fn reference_standards() -> Result<StandardsSet, StandardsError> {
+    StandardsSet::from_toml_str(REFERENCE_NZ_TOML)
+}
+
+/// Standards for this app: the region profile at `path` when given, else the reference profile.
+pub fn standards_from(path: Option<&std::path::Path>) -> Result<StandardsSet, StandardsError> {
+    match path {
+        Some(p) => civil_standards::read_standards_file(p),
+        None => reference_standards(),
+    }
 }
 
 pub const NOT_CHECKED: [&str; 9] = [
-    "Live and dead loads, load combinations (NZTA Bridge Manual, AS 5100 or Eurocode not yet applied)",
+    "Live and dead loads and load combinations (the regional bridge loading code is not yet applied)",
     "Structural analysis, member sizing and prestress",
     "Bearing capacity, pile capacity and settlement of foundations",
     "Global and slope stability, scour and hydraulics",
@@ -175,6 +184,8 @@ pub struct TypeStd {
 /// Typed standards for the bridge model.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Std {
+    /// Currency and tax basis from the region profile, printed on the BOQ.
+    pub currency_label: String,
     pub concrete_label: String,
     pub types: BTreeMap<SuperType, TypeStd>,
     pub columns_per_pier: f64,
@@ -222,6 +233,7 @@ impl Std {
             .map(|k| Ok((k.clone(), set.value(k)?)))
             .collect::<Result<BTreeMap<_, _>, StandardsError>>()?;
         Ok(Std {
+            currency_label: set.currency_label(),
             concrete_label: set
                 .meta_text("concrete_grade")
                 .ok_or_else(|| StandardsError::Missing {
@@ -246,6 +258,10 @@ impl Std {
 }
 
 impl RateCatalogue for Std {
+    fn currency_label(&self) -> String {
+        self.currency_label.clone()
+    }
+
     fn unit_rate(&self, key: &str) -> Option<f64> {
         self.rates.get(key).copied()
     }
@@ -567,7 +583,7 @@ pub fn to_text(m: &Model) -> String {
         b.pier_height_m,
         m.foundation.as_str()
     ));
-    out.push_str("Indicative BOQ (NZD ex GST)\n");
+    out.push_str(&format!("Indicative BOQ ({})\n", m.boq.currency_label));
     out.push_str(&format!("{}\n\n", m.boq));
     out.push_str("Not checked\n");
     for item in NOT_CHECKED {
@@ -598,7 +614,7 @@ pub fn boq_csv(m: &Model) -> Result<String, civil_output::OutputError> {
         })
         .collect();
     rows.push(vec![
-        "Total (NZD ex GST)".into(),
+        format!("Total ({})", m.boq.currency_label),
         String::new(),
         String::new(),
         String::new(),
@@ -612,7 +628,7 @@ mod tests {
     use super::*;
 
     fn set() -> StandardsSet {
-        nz_bridge_standards().unwrap()
+        reference_standards().unwrap()
     }
 
     fn std_() -> Std {

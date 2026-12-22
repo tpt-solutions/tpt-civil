@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use bridge::{
-    boq_csv, build, nz_bridge_standards, to_json, to_text, BridgeInputs, Foundation, SuperType,
+    boq_csv, build, standards_from, to_json, to_text, BridgeInputs, Foundation, SuperType,
 };
 use civil_standards::Date;
 
@@ -40,6 +40,7 @@ fn run(args: &[String]) -> Result<(), String> {
     let mut inputs = BridgeInputs::reference_three_span_beam();
     let mut format = "text".to_string();
     let mut out: Option<PathBuf> = None;
+    let mut standards: Option<PathBuf> = None;
     let mut custom = false;
     let mut i = 0;
     while i < args.len() {
@@ -49,7 +50,7 @@ fn run(args: &[String]) -> Result<(), String> {
             return Ok(());
         }
         i += 1;
-        if flag != "--format" && flag != "--out" {
+        if !matches!(flag, "--format" | "--out" | "--standards") {
             custom = true;
         }
         let value = args
@@ -76,6 +77,7 @@ fn run(args: &[String]) -> Result<(), String> {
             "--pile-length" => inputs.pile_length_m = num("--pile-length", &value)?,
             "--format" => format = value,
             "--out" => out = Some(PathBuf::from(value)),
+            "--standards" => standards = Some(PathBuf::from(value)),
             other => return Err(format!("unknown option '{other}'\n\n{USAGE}")),
         }
         i += 1;
@@ -83,7 +85,7 @@ fn run(args: &[String]) -> Result<(), String> {
     if custom {
         inputs.name = "Custom bridge".into();
     }
-    let set = nz_bridge_standards().map_err(|e| e.to_string())?;
+    let set = standards_from(standards.as_deref()).map_err(|e| e.to_string())?;
     let model = build(&inputs, &set, Date::today_utc()).map_err(|e| e.to_string())?;
     let bytes: Vec<u8> = match format.as_str() {
         "text" => to_text(&model).into_bytes(),

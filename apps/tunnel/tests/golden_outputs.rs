@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use civil_output::golden::assert_golden;
 use civil_standards::Date;
-use tunnel::{boq_csv, build, nz_tunnel_standards, to_json, TunnelInputs};
+use tunnel::{boq_csv, build, reference_standards, to_json, TunnelInputs};
 
 fn golden(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -15,7 +15,7 @@ fn golden(name: &str) -> PathBuf {
 fn report() -> tunnel::Report {
     build(
         &TunnelInputs::reference().unwrap(),
-        &nz_tunnel_standards().unwrap(),
+        &reference_standards().unwrap(),
         Date::parse("2026-12-23").unwrap(),
     )
     .unwrap()

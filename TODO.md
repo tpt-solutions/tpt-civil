@@ -96,6 +96,8 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [ ] crates/civil-gis: optional site-context adapter (no network calls in core crates)
 - [x] Versioned generic project file (JSON with schema; crates/civil-project, format version 1)
 - [x] Rate and standards update process (docs/standards-update.md; owner names to be filled in)
+- [x] Region-neutral: no app is tied to one country. Each app reads a standards profile (--standards FILE); currency and tax label come from the profile; reference-nz is one profile. See docs/regions.md
+- [ ] Region profiles for a second and third region: values need sources and an owner decision (see open questions); US customary units not supported (SI only)
 - [ ] Concept-level caveat text reviewed once per release
 - [ ] Optional: building designer consumes civil-core (low priority)
 

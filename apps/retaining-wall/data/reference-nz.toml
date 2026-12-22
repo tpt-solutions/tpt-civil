@@ -10,7 +10,8 @@
 [meta]
 name = "nz_retaining_wall"
 region = "NZ"
-currency = "NZD ex GST"
+currency = "NZD"
+tax_label = "ex GST"
 concrete_grade = "N32 (f'c = 32 MPa)"
 
 # Material and loads

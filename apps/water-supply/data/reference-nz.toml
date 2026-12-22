@@ -6,7 +6,8 @@
 [meta]
 name = "nz_water"
 region = "NZ"
-currency = "NZD ex GST"
+currency = "NZD"
+tax_label = "ex GST"
 pressure_basis = "placeholder limits; replace with the council code of practice"
 
 [values.peak_factor]

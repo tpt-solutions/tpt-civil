@@ -5,7 +5,8 @@
 [meta]
 name = "nz_road"
 region = "NZ"
-currency = "NZD ex GST"
+currency = "NZD"
+tax_label = "ex GST"
 
 [values.rate_excavation_nzd_per_m3]
 value = 12.0

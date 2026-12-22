@@ -7,7 +7,8 @@
 name = "nz_bridge"
 region = "NZ"
 concrete_grade = "N40 (f'c = 40 MPa)"
-currency = "NZD ex GST"
+currency = "NZD"
+tax_label = "ex GST"
 
 # Superstructure type rules. depth_ratio: span / depth. concrete_factor: primary concrete per
 # m of structural depth per m2 of deck. deck_slab_thickness_m: separate deck slab (0 when the

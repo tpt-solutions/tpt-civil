@@ -1,0 +1,67 @@
+# Regions, currencies and standards profiles
+
+tpt-civil is not tied to one country. Every number that depends on a place (design rules,
+coefficients, rates, currency) lives in a **standards profile**: a TOML file read at run time. The
+code is the same everywhere; the profile is what changes.
+
+The repository ships one profile, `reference-nz.toml` in each app's `data/` folder. It holds
+New Zealand **placeholder** values so the apps run end to end. It is a reference, not a design
+basis, and it does not make the software New Zealand-specific.
+
+## Using a profile
+
+Every app's command-line tool accepts `--standards FILE`:
+
+```sh
+road --format text --standards my-region.toml
+cargo run -p tunnel -- --format json --standards my-region.toml --out tunnel.json
+```
+
+Without the option, the reference profile is used. The report always states which profile
+produced it (`standards` in JSON, the currency heading in text and CSV).
+
+## What a profile must contain
+
+1. **`[meta]` with `region` and `currency`.** Loading fails without them. The loader tells you
+   which one is missing.
+   - `region`: a short code, e.g. `NZ`, `AU`, `GB`, `US`.
+   - `currency`: the ISO code, e.g. `NZD`, `AUD`, `GBP`, `USD`.
+   - `tax_label` (optional): how the rates are stated, e.g. `ex GST`, `ex VAT`, `excl. sales tax`.
+     Printed on every BOQ, e.g. `Total (USD excl. sales tax)`.
+2. **Every value the app reads.** The reference profile is the complete list for each app: copy
+   it and change the numbers. A missing key is reported by name when the app runs.
+3. **Provenance for every value.** Each `[values.*]` entry needs `value`, `unit`, `source`,
+   `clause` and `date_checked`. `source` should name the document, edition and clause that gave
+   the number. Use `project assumption` only when no document applies, and say so in `clause`.
+   `date_checked` is `YYYY-MM-DD`; an empty date raises a "not yet reviewed" warning on rates.
+
+## Making a profile for a new region
+
+1. Copy `apps/<app>/data/reference-nz.toml` for each app you use, or use one file for all apps
+   that share the key names.
+2. Set `region`, `currency` and `tax_label` in `[meta]`.
+3. Replace each value with the number from your region's design code or rate source, and fill in
+   `source`, `clause` and `date_checked`.
+4. Run the app with `--standards` and read the report. Every output lists what was **not**
+   checked, and the warnings name any rate that has not been reviewed.
+5. For the bridge, choose the loading basis for your region (`loading_*.toml`). Those files are
+   reference only: no load values are entered yet.
+
+## Limits to know about
+
+- **Units are SI only** (metres, m³/s, kPa, kW, NZD-style money as plain numbers). A profile
+  cannot switch to imperial units. Doing so needs a unit layer and is a decision for the owner.
+- **Number formatting uses a full stop as the decimal point** in text and CSV output, whatever the
+  region. Spreadsheets in some locales will need a locale-aware import.
+- **Design methods are fixed in code.** A profile changes the numbers the methods use, not the
+  method. Where a region's method differs (for example a different bridge loading model), the
+  app needs new code, not just a new profile. Such apps say so in their *Not checked* list.
+- **No profile in this repository has been checked against its source.** The reference values are
+  placeholders. Do not use any profile's output for design or tender without an engineer's review.
+
+## Checking a profile
+
+`cargo test --workspace` loads every bundled profile and runs the golden outputs. To check your
+own profile against the bundled model, run the apps with `--standards` and compare the output
+structure. A profile that loads and prices every line is structurally valid; it is not thereby
+correct.

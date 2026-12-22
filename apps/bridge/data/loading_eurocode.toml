@@ -3,6 +3,8 @@
 
 [meta]
 name = "loading_eurocode"
+region = "EU"
+currency = "EUR"
 code = "Eurocode: EN 1991-2 traffic loads, with the National Annex"
 status = "reference only"
 edition = "to be confirmed by the owner"

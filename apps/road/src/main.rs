@@ -8,13 +8,13 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use civil_standards::Date;
-use road::{boq_csv, build_report, nz_road_standards, to_json, to_text, RoadInputs};
+use road::{boq_csv, build_report, standards_from, to_json, to_text, RoadInputs};
 
 const USAGE: &str = "\
 road: concept-level rural road estimate (reference 2 km road; not a design tool)
 
 USAGE:
-  road [--format text|json|csv] [--out FILE]
+  road [--format text|json|csv] [--out FILE] [--standards FILE]
 
   text (default) and json go to stdout unless --out is given. csv is the BOQ.
   -h, --help  show this help";
@@ -22,6 +22,7 @@ USAGE:
 fn run(args: &[String]) -> Result<(), String> {
     let mut format = "text".to_string();
     let mut out: Option<PathBuf> = None;
+    let mut standards_file: Option<PathBuf> = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -37,12 +38,18 @@ fn run(args: &[String]) -> Result<(), String> {
                 i += 1;
                 out = Some(PathBuf::from(args.get(i).ok_or("--out needs a value")?));
             }
+            "--standards" => {
+                i += 1;
+                standards_file = Some(PathBuf::from(
+                    args.get(i).ok_or("--standards needs a value")?,
+                ));
+            }
             other => return Err(format!("unknown option '{other}'\n\n{USAGE}")),
         }
         i += 1;
     }
     let road = RoadInputs::reference_rural_2km().map_err(|e| e.to_string())?;
-    let standards = nz_road_standards().map_err(|e| e.to_string())?;
+    let standards = standards_from(standards_file.as_deref()).map_err(|e| e.to_string())?;
     let report = build_report(&road, &standards, Date::today_utc()).map_err(|e| e.to_string())?;
     let bytes: Vec<u8> = match format.as_str() {
         "text" => to_text(&report).into_bytes(),

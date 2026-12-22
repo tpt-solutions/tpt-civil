@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use civil_output::golden::assert_golden;
 use civil_standards::Date;
-use road::{boq_csv, build_report, nz_road_standards, to_json, RoadInputs};
+use road::{boq_csv, build_report, reference_standards, to_json, RoadInputs};
 
 fn golden(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -16,7 +16,7 @@ fn report() -> road::RoadReport {
     let road = RoadInputs::reference_rural_2km().unwrap();
     build_report(
         &road,
-        &nz_road_standards().unwrap(),
+        &reference_standards().unwrap(),
         Date::parse("2026-12-23").unwrap(),
     )
     .unwrap()

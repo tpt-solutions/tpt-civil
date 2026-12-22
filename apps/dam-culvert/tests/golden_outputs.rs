@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use civil_output::golden::assert_golden;
 use civil_standards::Date;
-use dam_culvert::{boq_csv, build, nz_dam_culvert_standards, to_json, AssetInputs};
+use dam_culvert::{boq_csv, build, reference_standards, to_json, AssetInputs};
 
 fn golden(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -15,7 +15,7 @@ fn golden(name: &str) -> PathBuf {
 fn report() -> dam_culvert::Report {
     build(
         &AssetInputs::reference(),
-        &nz_dam_culvert_standards().unwrap(),
+        &reference_standards().unwrap(),
         Date::parse("2026-12-23").unwrap(),
     )
     .unwrap()

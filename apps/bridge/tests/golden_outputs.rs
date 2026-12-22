@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use bridge::{boq_csv, build, nz_bridge_standards, to_json, BridgeInputs};
+use bridge::{boq_csv, build, reference_standards, to_json, BridgeInputs};
 use civil_output::golden::assert_golden;
 use civil_standards::Date;
 
@@ -15,7 +15,7 @@ fn golden(name: &str) -> PathBuf {
 fn model() -> bridge::Model {
     build(
         &BridgeInputs::reference_three_span_beam(),
-        &nz_bridge_standards().unwrap(),
+        &reference_standards().unwrap(),
         Date::parse("2026-12-23").unwrap(),
     )
     .unwrap()

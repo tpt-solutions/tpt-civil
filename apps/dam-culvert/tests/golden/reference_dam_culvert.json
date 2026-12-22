@@ -70,7 +70,7 @@
       "Foundation investigation, borrow material and compaction specification",
       "Freeboard and crest width are placeholders pending dam safety review",
       "Consents (dam safety, water permits) and land requirements",
-      "Coefficients are project assumptions, not checked against HDS-5 or the NZ guidelines"
+      "Coefficients are project assumptions, not checked against the applicable culvert and dam safety references"
     ]
   },
   "standards": "nz_dam_culvert",

@@ -3,6 +3,8 @@
 
 [meta]
 name = "loading_as5100"
+region = "AU"
+currency = "AUD"
 code = "AS 5100 (bridge design), loads in AS 5100.2"
 status = "reference only"
 edition = "to be confirmed by the owner"

@@ -5,7 +5,8 @@
 [meta]
 name = "nz_tunnel"
 region = "NZ"
-currency = "NZD ex GST"
+currency = "NZD"
+tax_label = "ex GST"
 basis = "project assumptions; no geotechnical model or ground classes are included"
 
 [values.lining_min_m]

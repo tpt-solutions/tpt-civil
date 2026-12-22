@@ -14,10 +14,19 @@ use civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
 use serde_json::{json, Value};
 use thiserror::Error;
 
-pub const NZ_DRAINAGE_TOML: &str = include_str!("../data/nz_drainage.toml");
+pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
-pub fn nz_drainage_standards() -> Result<StandardsSet, StandardsError> {
-    StandardsSet::from_toml_str(NZ_DRAINAGE_TOML)
+/// Reference profile: built-in NZ placeholder values with provenance. Not a design basis.
+pub fn reference_standards() -> Result<StandardsSet, StandardsError> {
+    StandardsSet::from_toml_str(REFERENCE_NZ_TOML)
+}
+
+/// Standards for this app: the region profile at `path` when given, else the reference profile.
+pub fn standards_from(path: Option<&std::path::Path>) -> Result<StandardsSet, StandardsError> {
+    match path {
+        Some(p) => civil_standards::read_standards_file(p),
+        None => reference_standards(),
+    }
 }
 
 /// Standard concrete pipe sizes, mm, ascending. Each has a rate key in the standards file.
@@ -139,6 +148,8 @@ pub fn detention_volume(
 /// Typed standards for the stormwater model.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Std {
+    /// Currency and tax basis from the region profile, printed on the BOQ.
+    pub currency_label: String,
     pub idf: Idf,
     pub design_duration_min: f64,
     pub pre_development_c: f64,
@@ -160,6 +171,7 @@ impl Std {
             .map(|k| Ok((k.clone(), set.value(k)?)))
             .collect::<Result<_, StandardsError>>()?;
         Ok(Std {
+            currency_label: set.currency_label(),
             idf: Idf {
                 a: set.value("idf_a")?,
                 b: set.value("idf_b")?,
@@ -179,6 +191,10 @@ impl Std {
 }
 
 impl RateCatalogue for Std {
+    fn currency_label(&self) -> String {
+        self.currency_label.clone()
+    }
+
     fn unit_rate(&self, key: &str) -> Option<f64> {
         self.rates.get(key).copied()
     }
@@ -548,7 +564,7 @@ pub fn to_text(r: &Report) -> String {
             det.allowable_outflow_m3s
         ));
     }
-    s.push_str("\nIndicative BOQ (NZD ex GST)\n");
+    s.push_str(&format!("\nIndicative BOQ ({})\n", r.boq.currency_label));
     s.push_str(&format!("{}\n\n", r.boq));
     s.push_str("Not checked\n");
     for item in NOT_CHECKED {
@@ -579,7 +595,7 @@ pub fn boq_csv(r: &Report) -> Result<String, civil_output::OutputError> {
         })
         .collect();
     rows.push(vec![
-        "Total (NZD ex GST)".into(),
+        format!("Total ({})", r.boq.currency_label),
         String::new(),
         String::new(),
         String::new(),
@@ -593,7 +609,7 @@ mod tests {
     use super::*;
 
     fn set() -> StandardsSet {
-        nz_drainage_standards().unwrap()
+        reference_standards().unwrap()
     }
 
     fn today() -> Date {

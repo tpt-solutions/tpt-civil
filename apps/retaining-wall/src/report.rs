@@ -167,7 +167,7 @@ pub fn to_text(r: &Report) -> String {
         "  ultimate thrust       {:>10.2} kN/m\n\n",
         d.ultimate_thrust_kn_per_m
     ));
-    s.push_str("Indicative BOQ (NZD ex GST)\n");
+    s.push_str(&format!("Indicative BOQ ({})\n", r.boq.currency_label));
     s.push_str(&format!("{}\n\n", r.boq));
     s.push_str("Not checked\n");
     for item in NOT_CHECKED {
@@ -199,7 +199,7 @@ pub fn boq_csv(r: &Report) -> Result<String, OutputError> {
         })
         .collect();
     rows.push(vec![
-        "Total (NZD ex GST)".into(),
+        format!("Total ({})", r.boq.currency_label),
         String::new(),
         String::new(),
         String::new(),
@@ -218,8 +218,8 @@ pub fn boq_xlsx(r: &Report) -> Vec<u8> {
         text("Item"),
         text("Quantity"),
         text("Unit"),
-        text("Rate (NZD ex GST)"),
-        text("Cost (NZD ex GST)"),
+        text(&format!("Rate ({})", r.boq.currency_label)),
+        text(&format!("Cost ({})", r.boq.currency_label)),
     ]];
     for l in &r.boq.lines {
         boq_rows.push(vec![
@@ -231,7 +231,7 @@ pub fn boq_xlsx(r: &Report) -> Vec<u8> {
         ]);
     }
     boq_rows.push(vec![
-        text("Total (NZD ex GST)"),
+        text(&format!("Total ({})", r.boq.currency_label)),
         Cell::Empty,
         Cell::Empty,
         Cell::Empty,
@@ -307,7 +307,7 @@ pub fn to_pdf(r: &Report) -> Vec<u8> {
         "Earth thrust {:.2} kN/m; ultimate {:.2} kN/m.",
         d.earth_thrust_kn_per_m, d.ultimate_thrust_kn_per_m
     )));
-    lines.push(PdfLine::heading("Indicative BOQ (NZD ex GST)").gap(0.0));
+    lines.push(PdfLine::heading(format!("Indicative BOQ ({})", r.boq.currency_label)).gap(0.0));
     for l in &r.boq.lines {
         lines.push(PdfLine::text(format!(
             "{}: {:.2} {} at {:.2} = {:.2}",
@@ -387,10 +387,10 @@ pub fn wrap(text: &str, width: usize) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::nz_standards_set;
+    use crate::reference_standards;
 
     fn report(raw: RawParams) -> Report {
-        let set = nz_standards_set().unwrap();
+        let set = reference_standards().unwrap();
         build_report(raw, &set, Date::parse("2026-12-23").unwrap()).unwrap()
     }
 

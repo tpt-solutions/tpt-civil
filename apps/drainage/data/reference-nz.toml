@@ -6,7 +6,8 @@
 [meta]
 name = "nz_drainage"
 region = "NZ"
-currency = "NZD ex GST"
+currency = "NZD"
+tax_label = "ex GST"
 idf_basis = "placeholder 10-year ARI curve; replace with site rainfall data"
 
 # Rainfall intensity i(t) = a / (t + b)^c, t in minutes, i in mm/h.

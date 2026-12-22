@@ -5,6 +5,8 @@
 
 [meta]
 name = "loading_nzta"
+region = "NZ"
+currency = "NZD"
 code = "NZTA Bridge Manual"
 status = "reference only"
 edition = "to be confirmed by the owner"

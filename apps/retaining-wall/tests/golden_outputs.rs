@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use civil_output::golden::assert_golden;
 use civil_standards::Date;
 use retaining_wall::report::{boq_csv, build_report, to_json};
-use retaining_wall::{nz_standards_set, RawParams};
+use retaining_wall::{reference_standards, RawParams};
 
 fn golden_path(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -22,14 +22,14 @@ fn reference_wall() -> RawParams {
 
 #[test]
 fn reference_cantilever_report_json() {
-    let set = nz_standards_set().unwrap();
+    let set = reference_standards().unwrap();
     let report = build_report(reference_wall(), &set, Date::parse("2026-12-23").unwrap()).unwrap();
     assert_golden(&golden_path("cantilever_default.json"), &to_json(&report));
 }
 
 #[test]
 fn reference_cantilever_boq_csv() {
-    let set = nz_standards_set().unwrap();
+    let set = reference_standards().unwrap();
     let report = build_report(reference_wall(), &set, Date::parse("2026-12-23").unwrap()).unwrap();
     let csv = boq_csv(&report).unwrap();
     let path = golden_path("cantilever_default_boq.csv");

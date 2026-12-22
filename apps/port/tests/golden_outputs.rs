@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use civil_output::golden::assert_golden;
 use civil_standards::Date;
-use port::{boq_csv, build, nz_port_standards, to_json, WharfInputs};
+use port::{boq_csv, build, reference_standards, to_json, WharfInputs};
 
 fn golden(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -15,7 +15,7 @@ fn golden(name: &str) -> PathBuf {
 fn report() -> port::Report {
     build(
         &WharfInputs::reference(),
-        &nz_port_standards().unwrap(),
+        &reference_standards().unwrap(),
         Date::parse("2026-12-23").unwrap(),
     )
     .unwrap()

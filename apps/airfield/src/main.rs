@@ -7,14 +7,14 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use airfield::{boq_csv, build, nz_airfield_standards, to_json, to_text, AirfieldInputs};
+use airfield::{boq_csv, build, standards_from, to_json, to_text, AirfieldInputs};
 use civil_standards::Date;
 
 const USAGE: &str = "\
 airfield: concept-level airfield pavement estimate (reference airfield; not a design tool)
 
 USAGE:
-  airfield [--format text|json|csv] [--out FILE]
+  airfield [--format text|json|csv] [--out FILE] [--standards FILE]
 
   text (default) and json go to stdout unless --out is given. csv is the BOQ.
   -h, --help  show this help";
@@ -22,6 +22,7 @@ USAGE:
 fn run(args: &[String]) -> Result<(), String> {
     let mut format = "text".to_string();
     let mut out: Option<PathBuf> = None;
+    let mut standards: Option<PathBuf> = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -37,11 +38,17 @@ fn run(args: &[String]) -> Result<(), String> {
                 i += 1;
                 out = Some(PathBuf::from(args.get(i).ok_or("--out needs a value")?));
             }
+            "--standards" => {
+                i += 1;
+                standards = Some(PathBuf::from(
+                    args.get(i).ok_or("--standards needs a value")?,
+                ));
+            }
             other => return Err(format!("unknown option '{other}'\n\n{USAGE}")),
         }
         i += 1;
     }
-    let set = nz_airfield_standards().map_err(|e| e.to_string())?;
+    let set = standards_from(standards.as_deref()).map_err(|e| e.to_string())?;
     let report =
         build(&AirfieldInputs::reference(), &set, Date::today_utc()).map_err(|e| e.to_string())?;
     let bytes: Vec<u8> = match format.as_str() {

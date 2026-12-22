@@ -6,7 +6,8 @@
 [meta]
 name = "nz_port"
 region = "NZ"
-currency = "NZD ex GST"
+currency = "NZD"
+tax_label = "ex GST"
 basis = "project assumptions; no berthing energy, vessel, wave, or geotechnical design is applied"
 
 [values.dredge_overdredge_m]

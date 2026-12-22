@@ -20,10 +20,19 @@ use civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
 use serde_json::{json, Value};
 use thiserror::Error;
 
-pub const NZ_DAM_CULVERT_TOML: &str = include_str!("../data/nz_dam_culvert.toml");
+pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
-pub fn nz_dam_culvert_standards() -> Result<StandardsSet, StandardsError> {
-    StandardsSet::from_toml_str(NZ_DAM_CULVERT_TOML)
+/// Reference profile: built-in NZ placeholder values with provenance. Not a design basis.
+pub fn reference_standards() -> Result<StandardsSet, StandardsError> {
+    StandardsSet::from_toml_str(REFERENCE_NZ_TOML)
+}
+
+/// Standards for this app: the region profile at `path` when given, else the reference profile.
+pub fn standards_from(path: Option<&std::path::Path>) -> Result<StandardsSet, StandardsError> {
+    match path {
+        Some(p) => civil_standards::read_standards_file(p),
+        None => reference_standards(),
+    }
 }
 
 /// Standard concrete culvert barrel sizes, mm, ascending. Each has a rate key.
@@ -49,7 +58,7 @@ pub const NOT_CHECKED: [&str; 10] = [
     "Foundation investigation, borrow material and compaction specification",
     "Freeboard and crest width are placeholders pending dam safety review",
     "Consents (dam safety, water permits) and land requirements",
-    "Coefficients are project assumptions, not checked against HDS-5 or the NZ guidelines",
+    "Coefficients are project assumptions, not checked against the applicable culvert and dam safety references",
 ];
 
 pub const CAVEAT: &str =
@@ -74,6 +83,8 @@ pub enum DamCulvertError {
 /// Typed standards for the three assets.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Std {
+    /// Currency and tax basis from the region profile, printed on the BOQ.
+    pub currency_label: String,
     pub culvert: culvert::Coeffs,
     pub weir_coeff: f64,
     pub dam: dam::Geometry,
@@ -89,6 +100,7 @@ impl Std {
             .map(|k| Ok((k.clone(), set.value(k)?)))
             .collect::<Result<_, StandardsError>>()?;
         Ok(Std {
+            currency_label: set.currency_label(),
             culvert: culvert::Coeffs {
                 orifice_cd: set.value("culvert_orifice_cd")?,
                 weir_cw: set.value("culvert_weir_cw")?,
@@ -110,6 +122,10 @@ impl Std {
 }
 
 impl RateCatalogue for Std {
+    fn currency_label(&self) -> String {
+        self.currency_label.clone()
+    }
+
     fn unit_rate(&self, key: &str) -> Option<f64> {
         self.rates.get(key).copied()
     }
@@ -338,7 +354,7 @@ pub fn to_text(r: &Report) -> String {
         "  section {:.1} m2, embankment volume {:.0} m3\n\n",
         d.section_area_m2, d.volume_m3
     ));
-    s.push_str("Indicative BOQ (NZD ex GST)\n");
+    s.push_str(&format!("Indicative BOQ ({})\n", r.boq.currency_label));
     s.push_str(&format!("{}\n\n", r.boq));
     s.push_str("Not checked\n");
     for item in NOT_CHECKED {
@@ -369,7 +385,7 @@ pub fn boq_csv(r: &Report) -> Result<String, civil_output::OutputError> {
         })
         .collect();
     rows.push(vec![
-        "Total (NZD ex GST)".into(),
+        format!("Total ({})", r.boq.currency_label),
         String::new(),
         String::new(),
         String::new(),
@@ -383,7 +399,7 @@ mod tests {
     use super::*;
 
     fn set() -> StandardsSet {
-        nz_dam_culvert_standards().unwrap()
+        reference_standards().unwrap()
     }
 
     fn today() -> Date {

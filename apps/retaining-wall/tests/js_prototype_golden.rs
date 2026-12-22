@@ -4,7 +4,7 @@
 
 use civil_standards::Date;
 use retaining_wall::report::build_report;
-use retaining_wall::{nz_standards_set, RawParams};
+use retaining_wall::{reference_standards, RawParams};
 use serde_json::Value;
 
 const GRID: &str = include_str!("golden/js_prototype_grid.json");
@@ -22,7 +22,7 @@ fn rust_port_matches_javascript_prototype_on_grid() {
     let cases = grid["cases"].as_array().expect("cases array");
     assert_eq!(cases.len(), 400);
 
-    let set = nz_standards_set().unwrap();
+    let set = reference_standards().unwrap();
     let today = Date::parse("2026-12-23").unwrap();
     let mut failures = Vec::new();
 

@@ -7,7 +7,8 @@
 [meta]
 name = "nz_dam_culvert"
 region = "NZ"
-currency = "NZD ex GST"
+currency = "NZD"
+tax_label = "ex GST"
 coefficient_basis = "project assumptions; verify against FHWA HDS-5 and NZ Dam Safety Guidelines"
 
 [values.culvert_orifice_cd]

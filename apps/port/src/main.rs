@@ -8,13 +8,13 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use civil_standards::Date;
-use port::{boq_csv, build, nz_port_standards, to_json, to_text, WharfInputs};
+use port::{boq_csv, build, standards_from, to_json, to_text, WharfInputs};
 
 const USAGE: &str = "\
 port: concept-level port pavement estimate (reference port; not a design tool)
 
 USAGE:
-  port [--format text|json|csv] [--out FILE]
+  port [--format text|json|csv] [--out FILE] [--standards FILE]
 
   text (default) and json go to stdout unless --out is given. csv is the BOQ.
   -h, --help  show this help";
@@ -22,6 +22,7 @@ USAGE:
 fn run(args: &[String]) -> Result<(), String> {
     let mut format = "text".to_string();
     let mut out: Option<PathBuf> = None;
+    let mut standards: Option<PathBuf> = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -37,11 +38,17 @@ fn run(args: &[String]) -> Result<(), String> {
                 i += 1;
                 out = Some(PathBuf::from(args.get(i).ok_or("--out needs a value")?));
             }
+            "--standards" => {
+                i += 1;
+                standards = Some(PathBuf::from(
+                    args.get(i).ok_or("--standards needs a value")?,
+                ));
+            }
             other => return Err(format!("unknown option '{other}'\n\n{USAGE}")),
         }
         i += 1;
     }
-    let set = nz_port_standards().map_err(|e| e.to_string())?;
+    let set = standards_from(standards.as_deref()).map_err(|e| e.to_string())?;
     let report =
         build(&WharfInputs::reference(), &set, Date::today_utc()).map_err(|e| e.to_string())?;
     let bytes: Vec<u8> = match format.as_str() {

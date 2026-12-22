@@ -13,11 +13,19 @@ use civil_core::{AssetModel, ValidationError};
 use civil_standards::{StandardsError, StandardsSet};
 
 /// The NZ standards file, compiled in so that the model is deterministic and needs no file I/O.
-pub const NZ_STANDARDS_TOML: &str = include_str!("../data/nz_retaining_wall.toml");
+pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
-/// Load the NZ standards set, including provenance.
-pub fn nz_standards_set() -> Result<StandardsSet, StandardsError> {
-    StandardsSet::from_toml_str(NZ_STANDARDS_TOML)
+/// Reference profile: built-in NZ placeholder values with provenance. Not a design basis.
+pub fn reference_standards() -> Result<StandardsSet, StandardsError> {
+    StandardsSet::from_toml_str(REFERENCE_NZ_TOML)
+}
+
+/// Standards for this app: the region profile at `path` when given, else the reference profile.
+pub fn standards_from(path: Option<&std::path::Path>) -> Result<StandardsSet, StandardsError> {
+    match path {
+        Some(p) => civil_standards::read_standards_file(p),
+        None => reference_standards(),
+    }
 }
 
 pub const WALL_TYPES: [&str; 2] = ["cantilever", "gravity"];
@@ -62,6 +70,8 @@ pub struct Params {
 /// Standards values used by the model, typed. Built from a `StandardsSet`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Standards {
+    /// Currency and tax basis from the region profile, printed on the BOQ.
+    pub currency_label: String,
     /// Label used in the BOQ, e.g. "N32 (f'c = 32 MPa)".
     pub concrete_label: String,
     pub soil_unit_weight_kn_m3: f64,
@@ -89,6 +99,7 @@ impl Standards {
             .map(|k| Ok((k.clone(), set.value(k)?)))
             .collect::<Result<BTreeMap<_, _>, StandardsError>>()?;
         Ok(Standards {
+            currency_label: set.currency_label(),
             concrete_label: set
                 .meta_text("concrete_grade")
                 .ok_or_else(|| StandardsError::Missing {
@@ -113,6 +124,9 @@ impl Standards {
 }
 
 impl RateCatalogue for Standards {
+    fn currency_label(&self) -> String {
+        self.currency_label.clone()
+    }
     fn unit_rate(&self, key: &str) -> Option<f64> {
         self.rates.get(key).copied()
     }
@@ -287,7 +301,7 @@ mod tests {
     use super::*;
 
     fn std_() -> Standards {
-        Standards::from_set(&nz_standards_set().unwrap()).unwrap()
+        Standards::from_set(&reference_standards().unwrap()).unwrap()
     }
 
     fn cant(h: f64, l: f64) -> Derived {

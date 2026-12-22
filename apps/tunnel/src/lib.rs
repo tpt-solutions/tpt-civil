@@ -18,10 +18,19 @@ use civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
 use serde_json::{json, Value};
 use thiserror::Error;
 
-pub const NZ_TUNNEL_TOML: &str = include_str!("../data/nz_tunnel.toml");
+pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
-pub fn nz_tunnel_standards() -> Result<StandardsSet, StandardsError> {
-    StandardsSet::from_toml_str(NZ_TUNNEL_TOML)
+/// Reference profile: built-in NZ placeholder values with provenance. Not a design basis.
+pub fn reference_standards() -> Result<StandardsSet, StandardsError> {
+    StandardsSet::from_toml_str(REFERENCE_NZ_TOML)
+}
+
+/// Standards for this app: the region profile at `path` when given, else the reference profile.
+pub fn standards_from(path: Option<&std::path::Path>) -> Result<StandardsSet, StandardsError> {
+    match path {
+        Some(p) => civil_standards::read_standards_file(p),
+        None => reference_standards(),
+    }
 }
 
 /// Length match tolerance between the horizontal alignment and the grade line, m.
@@ -98,6 +107,8 @@ impl OptionKind {
 /// Typed standards for the tunnel model.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Std {
+    /// Currency and tax basis from the region profile, printed on the BOQ.
+    pub currency_label: String,
     pub lining_min_m: f64,
     pub lining_span_ratio: f64,
     pub overbreak_m: f64,
@@ -117,6 +128,7 @@ impl Std {
             .map(|k| Ok((k.clone(), set.value(k)?)))
             .collect::<Result<_, StandardsError>>()?;
         Ok(Std {
+            currency_label: set.currency_label(),
             lining_min_m: set.value("lining_min_m")?,
             lining_span_ratio: set.value("lining_span_ratio")?,
             overbreak_m: set.value("excavation_overbreak_m")?,
@@ -130,6 +142,10 @@ impl Std {
 }
 
 impl RateCatalogue for Std {
+    fn currency_label(&self) -> String {
+        self.currency_label.clone()
+    }
+
     fn unit_rate(&self, key: &str) -> Option<f64> {
         self.rates.get(key).copied()
     }
@@ -631,8 +647,8 @@ pub fn to_text(r: &Report) -> String {
         "Length {:.1} m; section {shape}; lining {:.2} m; internal area {:.2} m2\n\n",
         r.length_m, r.section.lining_m, r.section.internal_area_m2
     ));
-    s.push_str("Options (NZD ex GST)\n");
-    s.push_str("  option                 bored m  C&C m    lining m3  open exc m3   total NZD\n");
+    s.push_str(&format!("Options ({})\n", r.options[0].boq.currency_label));
+    s.push_str("  option                 bored m  C&C m    lining m3  open exc m3   total\n");
     for (i, o) in r.options.iter().enumerate() {
         let mark = if i == r.design { " *" } else { "  " };
         s.push_str(&format!(
@@ -655,7 +671,10 @@ pub fn to_text(r: &Report) -> String {
         };
         s.push_str(&format!("  {a:>7.1}-{b:<7.1} m  {name}\n"));
     }
-    s.push_str("\nIndicative BOQ (NZD ex GST), design option\n");
+    s.push_str(&format!(
+        "\nIndicative BOQ ({}), design option\n",
+        r.options[r.design].boq.currency_label
+    ));
     s.push_str(&format!("{}\n\n", d.boq));
     s.push_str("Not checked\n");
     for item in NOT_CHECKED {
@@ -687,7 +706,7 @@ pub fn boq_csv(r: &Report) -> Result<String, civil_output::OutputError> {
         })
         .collect();
     rows.push(vec![
-        "Total (NZD ex GST)".into(),
+        format!("Total ({})", r.options[r.design].boq.currency_label),
         String::new(),
         String::new(),
         String::new(),
@@ -701,7 +720,7 @@ mod tests {
     use super::*;
 
     fn set() -> StandardsSet {
-        nz_tunnel_standards().unwrap()
+        reference_standards().unwrap()
     }
 
     fn today() -> Date {

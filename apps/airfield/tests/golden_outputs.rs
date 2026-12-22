@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use airfield::{boq_csv, build, nz_airfield_standards, to_json, AirfieldInputs};
+use airfield::{boq_csv, build, reference_standards, to_json, AirfieldInputs};
 use civil_output::golden::assert_golden;
 use civil_standards::Date;
 
@@ -15,7 +15,7 @@ fn golden(name: &str) -> PathBuf {
 fn report() -> airfield::Report {
     build(
         &AirfieldInputs::reference(),
-        &nz_airfield_standards().unwrap(),
+        &reference_standards().unwrap(),
         Date::parse("2026-12-23").unwrap(),
     )
     .unwrap()

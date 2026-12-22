@@ -16,10 +16,19 @@ use serde_json::{json, Value};
 use thiserror::Error;
 
 /// Standards file, compiled in so the model is deterministic.
-pub const NZ_ROAD_TOML: &str = include_str!("../data/nz_road.toml");
+pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
-pub fn nz_road_standards() -> Result<StandardsSet, StandardsError> {
-    StandardsSet::from_toml_str(NZ_ROAD_TOML)
+/// Reference profile: built-in NZ placeholder values with provenance. Not a design basis.
+pub fn reference_standards() -> Result<StandardsSet, StandardsError> {
+    StandardsSet::from_toml_str(REFERENCE_NZ_TOML)
+}
+
+/// Standards for this app: the region profile at `path` when given, else the reference profile.
+pub fn standards_from(path: Option<&std::path::Path>) -> Result<StandardsSet, StandardsError> {
+    match path {
+        Some(p) => civil_standards::read_standards_file(p),
+        None => reference_standards(),
+    }
 }
 
 pub const NOT_CHECKED: [&str; 8] = [
@@ -229,6 +238,9 @@ pub fn derive(road: &RoadInputs) -> Result<RoadDerived, RoadError> {
 struct Rates<'a>(&'a StandardsSet);
 
 impl RateCatalogue for Rates<'_> {
+    fn currency_label(&self) -> String {
+        self.0.currency_label()
+    }
     fn unit_rate(&self, key: &str) -> Option<f64> {
         self.0.value(key).ok()
     }
@@ -363,7 +375,7 @@ pub fn to_text(r: &RoadReport) -> String {
         "Pavement layers (mm): asphalt {}, base {}, subbase {}\n\n",
         r.layers.asphalt_mm, r.layers.base_mm, r.layers.subbase_mm
     ));
-    s.push_str("Indicative BOQ (NZD ex GST)\n");
+    s.push_str(&format!("Indicative BOQ ({})\n", r.boq.currency_label));
     s.push_str(&format!("{}\n\n", r.boq));
     s.push_str("Not checked\n");
     for item in NOT_CHECKED {
@@ -394,7 +406,7 @@ pub fn boq_csv(r: &RoadReport) -> Result<String, civil_output::OutputError> {
         })
         .collect();
     rows.push(vec![
-        "Total (NZD ex GST)".into(),
+        format!("Total ({})", r.boq.currency_label),
         String::new(),
         String::new(),
         String::new(),
@@ -408,7 +420,7 @@ mod tests {
     use super::*;
 
     fn std_() -> StandardsSet {
-        nz_road_standards().unwrap()
+        reference_standards().unwrap()
     }
 
     #[test]

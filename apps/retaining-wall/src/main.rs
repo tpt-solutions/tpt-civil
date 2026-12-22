@@ -10,7 +10,7 @@ use std::process::ExitCode;
 
 use civil_standards::Date;
 use retaining_wall::report::{self, Report};
-use retaining_wall::{nz_standards_set, RawParams};
+use retaining_wall::{standards_from, RawParams};
 
 const USAGE: &str = "\
 retaining-wall: concept-level retaining wall sizing (not a design tool)
@@ -35,6 +35,7 @@ struct Cli {
     raw: RawParams,
     format: Format,
     out: Option<PathBuf>,
+    standards: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -52,6 +53,7 @@ fn parse_args(args: &[String]) -> Result<Option<Cli>, String> {
     let mut raw = RawParams::default();
     let mut format = Format::Text;
     let mut out = None;
+    let mut standards = None;
     let mut i = 0;
     while i < args.len() {
         let arg = &args[i];
@@ -92,6 +94,7 @@ fn parse_args(args: &[String]) -> Result<Option<Cli>, String> {
                 }
             }
             "--out" => out = Some(PathBuf::from(value()?)),
+            "--standards" => standards = Some(PathBuf::from(value()?)),
             other => return Err(format!("unknown option '{other}'\n\n{USAGE}")),
         }
         i += 1;
@@ -102,7 +105,12 @@ fn parse_args(args: &[String]) -> Result<Option<Cli>, String> {
             format_name(format)
         ));
     }
-    Ok(Some(Cli { raw, format, out }))
+    Ok(Some(Cli {
+        raw,
+        format,
+        out,
+        standards,
+    }))
 }
 
 fn format_name(f: Format) -> &'static str {
@@ -126,7 +134,7 @@ fn run(args: &[String]) -> Result<(), String> {
         println!("{USAGE}");
         return Ok(());
     };
-    let set = nz_standards_set().map_err(|e| e.to_string())?;
+    let set = standards_from(cli.standards.as_deref()).map_err(|e| e.to_string())?;
     let report: Report =
         report::build_report(cli.raw, &set, Date::today_utc()).map_err(|e| e.to_string())?;
 
