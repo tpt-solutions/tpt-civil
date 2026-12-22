@@ -18,6 +18,8 @@ members = [
     "crates/civil-network",
     "crates/civil-pavement",
     "crates/civil-project",
+    "crates/civil-gis",
+    "crates/civil-server",
 ]
 
 [workspace.package]

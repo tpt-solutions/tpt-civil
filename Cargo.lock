@@ -42,6 +42,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "civil-gis"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
 name = "civil-linear"
 version = "0.1.0"
 dependencies = [
@@ -79,6 +86,23 @@ version = "0.1.0"
 dependencies = [
  "serde_json",
  "thiserror",
+]
+
+[[package]]
+name = "civil-server"
+version = "0.1.0"
+dependencies = [
+ "airfield",
+ "bridge",
+ "civil-standards",
+ "dam-culvert",
+ "drainage",
+ "port",
+ "retaining-wall",
+ "road",
+ "serde_json",
+ "tunnel",
+ "water-supply",
 ]
 
 [[package]]
@@ -360,6 +384,7 @@ version = "0.1.0"
 dependencies = [
  "civil-boq",
  "civil-core",
+ "civil-gis",
  "civil-linear",
  "civil-output",
  "civil-standards",

@@ -618,6 +618,11 @@ pub fn to_json(r: &Report) -> Value {
         })).collect::<Vec<_>>(),
         "design": {
             "option": d.option.name(),
+            "stations": d.segments.iter().map(|s| json!({
+                "start_m": s.start_m, "end_m": s.end_m, "axis_m": s.axis_m,
+                "ground_m": s.ground_m, "cover_m": s.cover_m,
+                "method": match s.method { Method::Bored => "bored", Method::CutAndCover => "cut-and-cover" },
+            })).collect::<Vec<_>>(),
             "method_runs": method_runs(&d.segments).iter().map(|(m, a, b)| json!({
                 "method": match m { Method::Bored => "bored", Method::CutAndCover => "cut-and-cover" },
                 "start_m": a, "end_m": b,
@@ -877,6 +882,24 @@ mod tests {
             build(&inputs, &set(), today()),
             Err(TunnelError::BadHorseshoe)
         ));
+    }
+
+    #[test]
+    fn per_chainage_export_covers_every_segment_and_sums_to_length() {
+        let r = build(&TunnelInputs::reference().unwrap(), &set(), today()).unwrap();
+        let v = to_json(&r);
+        let stations = v["design"]["stations"].as_array().unwrap();
+        assert_eq!(stations.len(), d_segments(&r));
+        let total: f64 = stations
+            .iter()
+            .map(|s| s["end_m"].as_f64().unwrap() - s["start_m"].as_f64().unwrap())
+            .sum();
+        assert!((total - r.length_m).abs() < 1e-9);
+        assert_eq!(stations[0]["start_m"], 0.0);
+    }
+
+    fn d_segments(r: &Report) -> usize {
+        r.options[r.design].segments.len()
     }
 
     #[test]

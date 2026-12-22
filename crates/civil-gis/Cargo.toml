@@ -1,0 +1,9 @@
+[package]
+name = "civil-gis"
+description = "Local site-data adapter: reads survey CSV files into profiles. No network access."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror = "2.0.21"
