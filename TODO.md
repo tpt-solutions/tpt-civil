@@ -60,12 +60,12 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [ ] Freeze civil-core API after this phase (owner decision: not frozen yet; civil-core is unchanged since Phase 0)
 
 ## Phase 4: Stormwater, wastewater and water supply
-- [ ] crates/civil-network: nodes, links, graph model
-- [ ] Pipe sizing: Manning's equation (gravity), Hazen-Williams (pressure)
-- [ ] apps/drainage: catchment area, runoff (rational method), pipe network, detention pond
+- [x] crates/civil-network: nodes, links, graph model (tree routing, upstream accumulation, cycle and fall checks)
+- [~] Pipe sizing: Manning full-bore for gravity done; Hazen-Williams (pressure) not started (water-supply)
+- [x] apps/drainage: catchment area, runoff (rational method), pipe network, detention pond (rational storage method)
 - [ ] apps/water-supply: pipelines, reservoir, pump station
-- [ ] Share the network model between drainage and water supply
-- [ ] BOQ, report, golden output for each app
+- [~] Share the network model between drainage and water supply: civil-network is shared; water supply not yet built
+- [~] BOQ, report, golden output for each app: drainage done (synthetic reference); water supply not started
 
 ## Phase 5: Culverts, weirs and dams
 - [ ] apps/dam-culvert: culvert (linear, sized by flow and headwater)
