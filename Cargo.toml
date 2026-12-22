@@ -9,6 +9,8 @@ members = [
     "crates/civil-linear",
     "apps/road",
     "apps/bridge",
+    "apps/drainage",
+    "crates/civil-network",
 ]
 
 [workspace.package]
