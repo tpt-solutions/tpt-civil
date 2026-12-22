@@ -2,40 +2,40 @@
 
 Status key: [x] done, [~] partly done, [ ] not started.
 Reference: spec.txt (version 2).
-Note: the JavaScript prototype in this repo is reference material for the port and is deleted at the end of Phase 1.
+Note: the JavaScript prototype was deleted at the end of Phase 1 (last present at commit b8fd494).
 
 ## Phase 0: Rust scaffold and policy
-- [ ] Confirm licence reading (spec 2.2): exclude Apache-2.0-only, keep MIT and dual MIT/Apache
-- [ ] Decide units approach: uom or newtypes (spec 4.3); record the decision in spec
-- [ ] Create Cargo workspace (Cargo.toml) with members under crates/ and apps/
-- [ ] Add rust-toolchain.toml (pin the stable version in use: 1.97.1)
-- [ ] Add deny.toml: allow list from spec 2.2, deny unknown registries and git sources
-- [ ] Add .gitignore for target/ (remove node_modules/ from tracking)
-- [ ] Run cargo deny check and cargo audit on an empty workspace; both pass
-- [ ] Set up CI: cargo fmt --check, cargo clippy -D warnings, cargo test, cargo deny check, cargo audit
-- [ ] crates/civil-core: AssetModel trait, typed ValidationError (thiserror), validation helpers
-- [ ] crates/civil-core: ParetoFront ported from the prototype, with tests
-- [ ] crates/civil-standards: StandardsSet and provenance type (value, unit, source, clause, date_checked)
-- [ ] crates/civil-boq: BOQ line, totals, rate catalogue trait
-- [ ] crates/civil-output: CSV writer; golden-output test helper
-- [ ] Golden-output harness: reference JSON per asset, regenerated only by explicit command
+- [x] Confirm licence reading (spec 2.2): exclude Apache-2.0-only, keep MIT and dual MIT/Apache. Adopted, with Unicode-3.0 and BSL-1.0 added (needed by the tree). Owner to confirm.
+- [x] Decide units approach: plain f64 with unit suffixes, no uom (spec 4.3 records the decision)
+- [x] Create Cargo workspace (Cargo.toml) with members under crates/ and apps/
+- [x] Add rust-toolchain.toml (pinned to 1.97.1)
+- [x] Add deny.toml: allow list from spec 2.2 (plus the two additions in spec 2.2), deny unknown registries and git sources
+- [x] Add .gitignore for target/ (node_modules/ was never tracked; the ignore entry stays)
+- [x] Run cargo deny check and cargo audit on the workspace; both pass. cargo audit used a separate advisory DB path because the default cache under ~/.cargo was not a git repo.
+- [~] Set up CI: .github/workflows/ci.yml written (fmt, clippy, test, deny, audit). Not yet run on GitHub; the commands pass locally.
+- [x] crates/civil-core: AssetModel trait, typed ValidationError (thiserror), validation helpers
+- [x] crates/civil-core: ParetoFront ported from the prototype, with tests
+- [x] crates/civil-standards: StandardsSet and provenance type (value, unit, source, clause, date_checked)
+- [x] crates/civil-boq: BOQ line, totals, rate catalogue trait
+- [x] crates/civil-output: CSV writer; golden-output test helper
+- [x] Golden-output harness: reference JSON per asset, regenerated only with TPT_UPDATE_GOLDEN=1
 
 ## Phase 1: Retaining walls
-- [x] JavaScript prototype: inputs, geometry rules, derived quantities, BOQ, standards, tests (reference only)
-- [ ] Port RetainingWall inputs (wall_type, height_m, length_m, surcharge_kpa) to Rust with range rejection (spec 5.2)
-- [ ] Port geometry rules (cantilever and gravity) with tests for minimum thicknesses
-- [ ] Port derived quantities with hand-calculated test values
-- [ ] Port BOQ (five lines, totals, cost per m² face)
-- [ ] nz_retaining_wall standards file (TOML) with provenance fields
-- [ ] Golden comparison against the JavaScript prototype over an input grid (spec 5.9); must match
-- [ ] Delete the JavaScript prototype (packages/, apps/, tests/, package.json, package-lock.json, node_modules)
-- [ ] apps/retaining-wall binary: CLI, e.g. retaining-wall --type cantilever --height 3 --length 30 --format json
-- [ ] XLSX BOQ output (rust_xlsxwriter; confirm licence passes cargo-deny first)
-- [ ] PDF report with caveat and not-checked list on page 1 (confirm crate licence first)
-- [ ] DXF cross-section of the wall profile
-- [ ] Review nz_retaining_wall values against NZS 3101, AS/NZS 1170, NZS 4203; set date_checked
-- [ ] Replace placeholder rates with a dated source; set date_checked
-- [ ] Stale-rate warning in report when date_checked is over 12 months old
+- [x] JavaScript prototype: inputs, geometry rules, derived quantities, BOQ, standards, tests (reference only; now deleted)
+- [x] Port RetainingWall inputs (wall_type, height_m, length_m, surcharge_kpa) to Rust with range rejection (spec 5.2). 99 m is rejected.
+- [x] Port geometry rules (cantilever and gravity) with tests for minimum thicknesses
+- [x] Port derived quantities with hand-calculated test values
+- [x] Port BOQ (five lines, totals, cost per m² face)
+- [x] nz_retaining_wall standards file (TOML) with provenance fields (apps/retaining-wall/data/nz_retaining_wall.toml)
+- [x] Golden comparison against the JavaScript prototype over an input grid (spec 5.9): 400 cases, all match to 1e-9
+- [x] Delete the JavaScript prototype (packages/, apps/ JS, tests/, package.json, package-lock.json, node_modules). ModuleManager is in git history at b8fd494 and is not ported (spec 4.4).
+- [x] apps/retaining-wall binary: CLI, e.g. retaining-wall --type cantilever --height 3 --length 30 --format json
+- [x] XLSX BOQ output. rust_xlsxwriter was rejected: its zip dependency enables zopfli (Apache-2.0 alone). Written by a dependency-free writer in civil-output. Checked with unzip -t; not yet opened in Excel.
+- [x] PDF report with caveat and not-checked list on page 1. Dependency-free text writer in civil-output; no licence question arises.
+- [x] DXF cross-section of the wall profile (schematic, metres)
+- [ ] Review nz_retaining_wall values against NZS 3101, AS/NZS 1170, NZS 4203; set date_checked. Needs the codes and an engineer's review; not done here.
+- [ ] Replace placeholder rates with a dated source; set date_checked. Needs a rate source chosen (open question below).
+- [x] Stale-rate warning in report when date_checked is empty or over 12 months old
 - [ ] Optional later: sloping backfill and batter; groundwater load option
 
 ## Phase 2: Linear package and roads
@@ -88,8 +88,8 @@ Note: the JavaScript prototype in this repo is reference material for the port a
 - [ ] BOQ, report, golden output per app
 
 ## Cross-cutting (any phase)
-- [ ] crates/civil-output: PDF report writer (licence checked)
-- [ ] crates/civil-output: DXF writer (licence checked or hand-written)
+- [x] crates/civil-output: PDF report writer (licence checked: no dependency). Text only, no images or tables yet.
+- [x] crates/civil-output: DXF writer (hand-written R2000 subset; no dependency)
 - [ ] crates/civil-server: HTTP API (axum), JSON in and out
 - [ ] Web GUI for the server (decide framework; licence checked)
 - [ ] crates/civil-gis: optional site-context adapter (no network calls in core crates)
@@ -99,8 +99,8 @@ Note: the JavaScript prototype in this repo is reference material for the port a
 - [ ] Optional: building designer consumes civil-core (low priority)
 
 ## Open questions (spec 12)
-- [ ] Confirm licence reading (Apache-2.0-only excluded)
-- [ ] Units: uom or newtypes
+- [x] Confirm licence reading (Apache-2.0-only excluded). Adopted in Phase 0 with two additions; owner to confirm.
+- [x] Units: uom or newtypes. Decided: plain f64 with unit suffixes (spec 4.3); owner to confirm.
 - [ ] NZ rates source
 - [ ] Second region: Australia or UK
 - [ ] CLI first or web GUI first
