@@ -5,6 +5,7 @@
 //! Hazen-Williams (pressure mains) is not here yet; it arrives with the water-supply app.
 
 pub mod hydraulics;
+pub mod tree;
 
 use std::collections::HashMap;
 
@@ -20,6 +21,18 @@ pub enum NetworkError {
 
     #[error("node '{0}' has more than one outgoing link; a drainage tree allows one")]
     TwoOutlets(String),
+
+    #[error("node '{0}' is fed by more than one link; a distribution tree allows one")]
+    TwoFeeds(String),
+
+    #[error("a distribution tree needs exactly one source node; found {0} nodes with no feed")]
+    MultipleRoots(usize),
+
+    #[error("no source node: every node is fed by another")]
+    NoRoot,
+
+    #[error("node '{0}' cannot be reached from the source")]
+    Unreachable(String),
 
     #[error("the network has a cycle through node '{0}'")]
     Cycle(String),

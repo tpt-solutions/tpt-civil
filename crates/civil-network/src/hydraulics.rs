@@ -49,9 +49,132 @@ pub fn smallest_diameter_for(
     Ok(None)
 }
 
+/// Hazen-Williams headloss over a pipe, m (SI form, 10.67 coefficient):
+///
+/// ```text
+/// h_f = 10.67 · L · Q^1.852 / (C^1.852 · D^4.87)
+/// ```
+///
+/// `C` is the Hazen-Williams roughness coefficient (water mains, typically 100–140 for new
+/// pipe; the value used is a project input, not a standard). Valid for water at ordinary
+/// temperatures; not for other fluids.
+pub fn hazen_williams_headloss_m(
+    flow_m3s: f64,
+    length_m: f64,
+    diameter_m: f64,
+    c: f64,
+) -> Result<f64, ValidationError> {
+    check_hw_inputs(flow_m3s, diameter_m, c)?;
+    check_range("length_m", length_m, 0.0, 1.0e5)?;
+    Ok(10.67 * length_m * flow_m3s.powf(1.852) / (c.powf(1.852) * diameter_m.powf(4.87)))
+}
+
+/// Hazen-Williams headloss gradient, m of head per m of pipe (dimensionless).
+pub fn hazen_williams_gradient(
+    flow_m3s: f64,
+    diameter_m: f64,
+    c: f64,
+) -> Result<f64, ValidationError> {
+    hazen_williams_headloss_m(flow_m3s, 1.0, diameter_m, c)
+}
+
+/// Mean velocity in a full pipe carrying `flow_m3s`, m/s.
+pub fn hazen_williams_velocity_ms(flow_m3s: f64, diameter_m: f64) -> Result<f64, ValidationError> {
+    check_hw_inputs(flow_m3s, diameter_m, 100.0)?;
+    Ok(flow_m3s / (PI * diameter_m * diameter_m / 4.0))
+}
+
+/// Smallest catalogue diameter (ascending) whose velocity is at most `max_velocity_ms` and
+/// whose headloss gradient is at most `max_gradient` (m/m). `None` when no size qualifies.
+pub fn smallest_water_main_for(
+    flow_m3s: f64,
+    c: f64,
+    max_velocity_ms: f64,
+    max_gradient: f64,
+    catalogue_m: &[f64],
+) -> Result<Option<f64>, ValidationError> {
+    check_range("max_velocity_ms", max_velocity_ms, 0.1, 10.0)?;
+    check_range("max_gradient", max_gradient, 1.0e-4, 1.0)?;
+    for &d in catalogue_m {
+        let v = hazen_williams_velocity_ms(flow_m3s, d)?;
+        let g = hazen_williams_gradient(flow_m3s, d, c)?;
+        if v <= max_velocity_ms && g <= max_gradient {
+            return Ok(Some(d));
+        }
+    }
+    Ok(None)
+}
+
+fn check_hw_inputs(flow_m3s: f64, diameter_m: f64, c: f64) -> Result<(), ValidationError> {
+    check_range("flow_m3s", flow_m3s, 0.0, 1.0e3)?;
+    check_range("diameter_m", diameter_m, 0.05, 3.0)?;
+    check_range("hazen_williams_c", c, 60.0, 150.0)?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hazen_williams_headloss_hand_calculated() {
+        // Q = 0.01 m³/s, L = 100 m, D = 0.15 m, C = 100.
+        // Q^1.852 = 1.9771e-4, C^1.852 = 5058.2, D^4.87 = 9.7078e-5
+        // h = 10.67 · 100 · 1.9771e-4 / (5058.2 · 9.7078e-5) ≈ 0.4297 m
+        let h = hazen_williams_headloss_m(0.01, 100.0, 0.15, 100.0).unwrap();
+        assert!((h - 0.4297).abs() < 2e-3, "got {h}");
+    }
+
+    #[test]
+    fn hazen_williams_headloss_scales_with_flow_and_length() {
+        let h1 = hazen_williams_headloss_m(0.01, 100.0, 0.15, 100.0).unwrap();
+        let h2 = hazen_williams_headloss_m(0.02, 100.0, 0.15, 100.0).unwrap();
+        assert!(
+            (h2 / h1 - 2f64.powf(1.852)).abs() < 1e-9,
+            "headloss ~ Q^1.852"
+        );
+        let h3 = hazen_williams_headloss_m(0.01, 200.0, 0.15, 100.0).unwrap();
+        assert!((h3 / h1 - 2.0).abs() < 1e-12, "headloss ~ L");
+        assert_eq!(
+            hazen_williams_headloss_m(0.0, 100.0, 0.15, 100.0).unwrap(),
+            0.0
+        );
+    }
+
+    #[test]
+    fn hazen_williams_velocity_and_gradient() {
+        // V = 0.01 / (π · 0.15² / 4) = 0.5659 m/s
+        let v = hazen_williams_velocity_ms(0.01, 0.15).unwrap();
+        assert!((v - 0.5659).abs() < 1e-3, "got {v}");
+        let g = hazen_williams_gradient(0.01, 0.15, 100.0).unwrap();
+        let h = hazen_williams_headloss_m(0.01, 100.0, 0.15, 100.0).unwrap();
+        assert!((g * 100.0 - h).abs() < 1e-12);
+    }
+
+    #[test]
+    fn water_main_sizing_respects_both_limits() {
+        let cat = [0.1, 0.15, 0.2, 0.25, 0.3];
+        // 0.02 m³/s, C = 120. DN100: V = 2.55 m/s (over 2.5). DN150: V = 1.13 m/s but
+        // gradient ≈ 0.0110 m/m (over 0.01). DN200: V = 0.64 m/s, gradient ≈ 0.0027 m/m.
+        // So the gradient limit governs and DN200 is chosen.
+        assert!(hazen_williams_velocity_ms(0.02, 0.15).unwrap() < 2.5);
+        assert!(hazen_williams_gradient(0.02, 0.15, 120.0).unwrap() > 0.01);
+        let d = smallest_water_main_for(0.02, 120.0, 2.5, 0.01, &cat)
+            .unwrap()
+            .unwrap();
+        assert_eq!(d, 0.2);
+        assert!(smallest_water_main_for(10.0, 120.0, 2.5, 0.01, &cat)
+            .unwrap()
+            .is_none());
+    }
+
+    #[test]
+    fn rejects_out_of_range_hazen_williams_inputs() {
+        assert!(hazen_williams_headloss_m(0.01, 100.0, 0.15, 40.0).is_err());
+        assert!(hazen_williams_headloss_m(0.01, 100.0, 0.01, 100.0).is_err());
+        assert!(hazen_williams_headloss_m(-0.01, 100.0, 0.15, 100.0).is_err());
+        assert!(hazen_williams_headloss_m(0.01, f64::NAN, 0.15, 100.0).is_err());
+    }
 
     #[test]
     fn full_velocity_hand_calculated() {
