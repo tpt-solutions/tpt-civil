@@ -76,11 +76,11 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] BOQ, report, golden output per asset (synthetic reference)
 
 ## Phase 6: Tunnels
-- [ ] apps/tunnel: alignment on civil-linear
-- [ ] Cross-section: circular and horseshoe, lining thickness
-- [ ] Bored vs cut-and-cover option
-- [ ] Excavation volume and lining quantities per chainage
-- [ ] BOQ, report, golden output
+- [x] apps/tunnel: alignment and grade line on civil-linear
+- [x] Cross-section: circular and horseshoe; lining thickness from a span rule (placeholder rule)
+- [x] Bored vs cut-and-cover option by cover depth, with all-bored and all-cut-and-cover comparison
+- [~] Excavation volume and lining quantities: totals by method and option; per-chainage table not yet exported
+- [x] BOQ, report, golden output (synthetic reference)
 
 ## Phase 7: Ports, wharves and airfield pavements
 - [ ] apps/port: wharf deck, piles, fenders, dredging volume
