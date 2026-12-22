@@ -26,7 +26,7 @@ pub const NOT_CHECKED: [&str; 10] = [
     "Bearing pressure and eccentricity",
     "Global (slope) stability",
     "Settlement",
-    "Groundwater (hydrostatic) pressure",
+    "Seepage, uplift and drainage performance (static water pressure is included only when a water table depth is given)",
     "Drainage performance",
     "Seismic loading",
     "Deflection and crack control",
@@ -66,6 +66,11 @@ pub fn build_report(
     if derived.rebar_t == 0.0 && params.wall_type == WallType::Cantilever {
         warnings.push("reinforcement quantity is zero for a cantilever wall".into());
     }
+    if params.batter_m > 0.0 && params.wall_type == WallType::Gravity {
+        warnings.push(
+            "front batter applies to cantilever stems only; ignored for a gravity wall".into(),
+        );
+    }
     Ok(Report {
         standards_name: set.meta_text("name").unwrap_or("").to_string(),
         params,
@@ -91,6 +96,9 @@ pub fn to_json(r: &Report) -> Value {
             "height_m": p.height_m,
             "length_m": p.length_m,
             "surcharge_kpa": p.surcharge_kpa,
+            "backfill_slope_deg": p.backfill_slope_deg,
+            "water_table_depth_m": p.water_table_depth_m,
+            "batter_m": p.batter_m,
         },
         "derived": {
             "wall_type": d.wall_type.as_str(),
@@ -106,7 +114,9 @@ pub fn to_json(r: &Report) -> Value {
             "formwork_m2": d.formwork_m2,
             "excavation_m3": d.excavation_m3,
             "drain_m": d.drain_m,
+            "ka_effective": d.ka_effective,
             "earth_thrust_kn_per_m": d.earth_thrust_kn_per_m,
+            "groundwater_thrust_kn_per_m": d.groundwater_thrust_kn_per_m,
             "ultimate_thrust_kn_per_m": d.ultimate_thrust_kn_per_m,
         },
         "boq": {

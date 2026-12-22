@@ -50,6 +50,8 @@
     "excavation_m3": 248.39999999999998,
     "face_area_m2": 99.0,
     "formwork_m2": 198.0,
+    "groundwater_thrust_kn_per_m": 0.0,
+    "ka_effective": 0.3333333333333333,
     "length_m": 30.0,
     "rebar_t": 4.752,
     "retained_height_m": 3.0,
@@ -59,10 +61,13 @@
     "wall_type": "cantilever"
   },
   "inputs": {
+    "backfill_slope_deg": 0.0,
+    "batter_m": 0.0,
     "height_m": 3.0,
     "length_m": 30.0,
     "surcharge_kpa": 10.0,
-    "wall_type": "cantilever"
+    "wall_type": "cantilever",
+    "water_table_depth_m": null
   },
   "notice": {
     "caveat": "Concept-level estimate for option comparison and cost planning. Not a construction design. Rates are indicative placeholders, not a tender price. Every quantity and cost must be checked by a qualified engineer before use.",
@@ -73,7 +78,7 @@
       "Bearing pressure and eccentricity",
       "Global (slope) stability",
       "Settlement",
-      "Groundwater (hydrostatic) pressure",
+      "Seepage, uplift and drainage performance (static water pressure is included only when a water table depth is given)",
       "Drainage performance",
       "Seismic loading",
       "Deflection and crack control",

@@ -17,6 +17,7 @@ retaining-wall: concept-level retaining wall sizing (not a design tool)
 
 USAGE:
   retaining-wall [--type cantilever|gravity] [--height M] [--length M] [--surcharge KPA]
+                 [--slope DEG] [--water-table M] [--batter M]
                  [--format text|json|csv|pdf|dxf|xlsx] [--out FILE]
 
 OPTIONS:
@@ -24,6 +25,9 @@ OPTIONS:
   --height     retained height, 0.5 to 12 m (default 3)
   --length     wall length, 1 to 5000 m (default 30)
   --surcharge  live surcharge behind the wall, 0 to 50 kPa (default 10)
+  --slope      backfill slope above level, 0 to 20 degrees, and below the friction angle (default 0)
+  --water-table depth from the retained ground to the water table, 0 to the wall height (default: none)
+  --batter     front batter of a cantilever stem, 0 to 10% of height (default 0)
   --format     text (default), json, csv (BOQ) to stdout; pdf, dxf and xlsx need --out
   --out        write to FILE instead of stdout
   -h, --help   show this help
@@ -78,6 +82,9 @@ fn parse_args(args: &[String]) -> Result<Option<Cli>, String> {
             "--height" => raw.height_m = Some(parse_num(name, &value()?)?),
             "--length" => raw.length_m = Some(parse_num(name, &value()?)?),
             "--surcharge" => raw.surcharge_kpa = Some(parse_num(name, &value()?)?),
+            "--slope" => raw.backfill_slope_deg = Some(parse_num(name, &value()?)?),
+            "--water-table" => raw.water_table_depth_m = Some(parse_num(name, &value()?)?),
+            "--batter" => raw.batter_m = Some(parse_num(name, &value()?)?),
             "--format" => {
                 format = match value()?.as_str() {
                     "text" => Format::Text,

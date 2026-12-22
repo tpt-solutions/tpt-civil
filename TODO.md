@@ -36,7 +36,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [ ] Review nz_retaining_wall values against NZS 3101, AS/NZS 1170, NZS 4203; set date_checked. Needs the codes and an engineer's review; not done here.
 - [ ] Replace placeholder rates with a dated source; set date_checked. Source decided: escalate a dated base set with a public cost index (Stats NZ construction price index). Base rates still to be entered and checked.
 - [x] Stale-rate warning in report when date_checked is empty or over 12 months old
-- [ ] Optional later: sloping backfill and batter; groundwater load option
+- [x] Sloping backfill (0 to 20 deg, Rankine, below the friction angle), groundwater (static water thrust from a water table depth; submerged soil weight), and cantilever front batter (0 to 10% of height). All optional, default off, so the reference results are unchanged. Not checked: seepage, uplift, wall friction, and batter effect on face area and formwork.
 
 ## Phase 2: Linear package and roads
 - [x] crates/civil-linear: horizontal alignment (tangents, curves, chainage)

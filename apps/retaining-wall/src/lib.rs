@@ -33,6 +33,13 @@ pub const WALL_TYPES: [&str; 2] = ["cantilever", "gravity"];
 pub const HEIGHT_RANGE_M: (f64, f64) = (0.5, 12.0);
 pub const LENGTH_RANGE_M: (f64, f64) = (1.0, 5000.0);
 pub const SURCHARGE_RANGE_KPA: (f64, f64) = (0.0, 50.0);
+/// Backfill slope above level, degrees. Must also stay below the friction angle (checked in
+/// `derive_from_raw`, which knows the standards).
+pub const BACKFILL_SLOPE_RANGE_DEG: (f64, f64) = (0.0, 20.0);
+/// Front-face batter of a cantilever stem, as a fraction of the total wall height.
+pub const BATTER_MAX_RATIO: f64 = 0.1;
+/// Unit weight of water, kN/m3. A physical constant, not a region value.
+pub const UNIT_WEIGHT_WATER_KN_M3: f64 = 9.81;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WallType {
@@ -56,6 +63,13 @@ pub struct RawParams {
     pub height_m: Option<f64>,
     pub length_m: Option<f64>,
     pub surcharge_kpa: Option<f64>,
+    /// Optional. Backfill slope above level, degrees. Default 0 (level).
+    pub backfill_slope_deg: Option<f64>,
+    /// Optional. Depth from the top of the retained ground to the water table, metres.
+    /// Default: no groundwater.
+    pub water_table_depth_m: Option<f64>,
+    /// Optional. Front-face batter of a cantilever stem, metres. Default 0.
+    pub batter_m: Option<f64>,
 }
 
 /// Validated parameters.
@@ -65,6 +79,9 @@ pub struct Params {
     pub height_m: f64,
     pub length_m: f64,
     pub surcharge_kpa: f64,
+    pub backfill_slope_deg: f64,
+    pub water_table_depth_m: Option<f64>,
+    pub batter_m: f64,
 }
 
 /// Standards values used by the model, typed. Built from a `StandardsSet`.
@@ -148,8 +165,35 @@ pub struct Derived {
     pub formwork_m2: f64,
     pub excavation_m3: f64,
     pub drain_m: f64,
+    /// Horizontal earth thrust including surcharge, kN per m of wall.
     pub earth_thrust_kn_per_m: f64,
+    /// Horizontal water thrust below the water table, kN per m of wall. Zero with no groundwater.
+    pub groundwater_thrust_kn_per_m: f64,
+    /// Horizontal earth-pressure coefficient actually used (sloping backfill applied).
+    pub ka_effective: f64,
+    /// Earth and water thrust times the earth load factor (the profile has no separate water
+    /// factor, so water uses the earth factor).
     pub ultimate_thrust_kn_per_m: f64,
+}
+
+/// Friction angle, radians, implied by a level-ground Rankine coefficient:
+/// Ka = (1 - sin phi) / (1 + sin phi).
+pub fn friction_angle_from_ka(ka: f64) -> f64 {
+    ((1.0 - ka) / (1.0 + ka)).asin()
+}
+
+/// Horizontal earth-pressure coefficient for a backfill sloping `slope_deg` above level (Rankine).
+/// The pressure acts parallel to the slope, so its horizontal part is Ka(beta) * cos(beta).
+/// Returns `ka` unchanged for level backfill, so the default results are exact.
+pub fn sloping_backfill_ka(ka: f64, slope_deg: f64) -> f64 {
+    if slope_deg == 0.0 {
+        return ka;
+    }
+    let cos_phi = friction_angle_from_ka(ka).cos();
+    let cos_b = slope_deg.to_radians().cos();
+    let root = (cos_b * cos_b - cos_phi * cos_phi).sqrt();
+    let k_slope = cos_b * (cos_b - root) / (cos_b + root);
+    k_slope * cos_b
 }
 
 /// The retaining wall domain model.
@@ -171,14 +215,19 @@ impl AssetModel for RetainingWall {
                 _ => WallType::Cantilever,
             },
         };
+        let height_m = check_range(
+            "height_m",
+            raw.height_m.unwrap_or(3.0),
+            HEIGHT_RANGE_M.0,
+            HEIGHT_RANGE_M.1,
+        )?;
+        let water_table_depth_m = match raw.water_table_depth_m {
+            None => None,
+            Some(d) => Some(check_range("water_table_depth_m", d, 0.0, height_m)?),
+        };
         Ok(Params {
             wall_type,
-            height_m: check_range(
-                "height_m",
-                raw.height_m.unwrap_or(3.0),
-                HEIGHT_RANGE_M.0,
-                HEIGHT_RANGE_M.1,
-            )?,
+            height_m,
             length_m: check_range(
                 "length_m",
                 raw.length_m.unwrap_or(30.0),
@@ -190,6 +239,19 @@ impl AssetModel for RetainingWall {
                 raw.surcharge_kpa.unwrap_or(10.0),
                 SURCHARGE_RANGE_KPA.0,
                 SURCHARGE_RANGE_KPA.1,
+            )?,
+            backfill_slope_deg: check_range(
+                "backfill_slope_deg",
+                raw.backfill_slope_deg.unwrap_or(0.0),
+                BACKFILL_SLOPE_RANGE_DEG.0,
+                BACKFILL_SLOPE_RANGE_DEG.1,
+            )?,
+            water_table_depth_m,
+            batter_m: check_range(
+                "batter_m",
+                raw.batter_m.unwrap_or(0.0),
+                0.0,
+                BATTER_MAX_RATIO * height_m,
             )?,
         })
     }
@@ -209,9 +271,11 @@ impl AssetModel for RetainingWall {
         let cantilever = p.wall_type == WallType::Cantilever;
         let total_height = if cantilever { h + base_thk } else { h };
 
-        // Stem as a rectangle (cantilever) or a trapezoid from base to top width (gravity).
+        // Stem as a trapezoid: a rectangle when there is no batter (cantilever), or from the
+        // top width to the base (gravity). The batter only applies to cantilever stems.
+        let batter = if cantilever { p.batter_m } else { 0.0 };
         let stem_area = if cantilever {
-            stem * h
+            ((stem + (stem + batter)) / 2.0) * h
         } else {
             ((base + stem) / 2.0) * h
         };
@@ -219,9 +283,23 @@ impl AssetModel for RetainingWall {
         let concrete_m3 = (stem_area + base_area) * l;
         let face_area_m2 = total_height * l;
 
-        let ka = s.active_earth_coefficient_ka;
+        let ka = sloping_backfill_ka(s.active_earth_coefficient_ka, p.backfill_slope_deg);
         let gamma = s.soil_unit_weight_kn_m3;
-        let earth_thrust = 0.5 * ka * gamma * h * h + ka * p.surcharge_kpa * h;
+        // Without groundwater the soil-only expression is used unchanged, so default results
+        // are exact. With a water table at depth d: soil above it (dry), soil below it
+        // (submerged, gamma - gamma_w) plus water thrust on the submerged height w = h - d.
+        let (earth_thrust, groundwater_thrust) = match p.water_table_depth_m {
+            None => (0.5 * ka * gamma * h * h + ka * p.surcharge_kpa * h, 0.0),
+            Some(d) => {
+                let w = h - d;
+                let submerged = gamma - UNIT_WEIGHT_WATER_KN_M3;
+                let soil = 0.5 * ka * gamma * d * d
+                    + ka * gamma * d * w
+                    + 0.5 * ka * submerged * w * w
+                    + ka * p.surcharge_kpa * h;
+                (soil, 0.5 * UNIT_WEIGHT_WATER_KN_M3 * w * w)
+            }
+        };
 
         Derived {
             wall_type: p.wall_type,
@@ -244,7 +322,9 @@ impl AssetModel for RetainingWall {
                 * l,
             drain_m: l,
             earth_thrust_kn_per_m: earth_thrust,
-            ultimate_thrust_kn_per_m: earth_thrust * s.load_factor_earth,
+            groundwater_thrust_kn_per_m: groundwater_thrust,
+            ka_effective: ka,
+            ultimate_thrust_kn_per_m: (earth_thrust + groundwater_thrust) * s.load_factor_earth,
         }
     }
 }
@@ -292,6 +372,10 @@ pub fn derive_from_raw(
     s: &Standards,
 ) -> Result<(Params, Derived), ValidationError> {
     let p = RetainingWall::validate(raw)?;
+    // The slope must stay below the friction angle the coefficient implies; the standards
+    // decide that limit, so this check cannot live in `validate`.
+    let phi_deg = friction_angle_from_ka(s.active_earth_coefficient_ka).to_degrees();
+    check_range("backfill_slope_deg", p.backfill_slope_deg, 0.0, phi_deg)?;
     let d = RetainingWall::derive(&p, s);
     Ok((p, d))
 }
@@ -310,6 +394,9 @@ mod tests {
             height_m: Some(h),
             length_m: Some(l),
             surcharge_kpa: Some(0.0),
+            backfill_slope_deg: None,
+            water_table_depth_m: None,
+            batter_m: None,
         };
         derive_from_raw(raw, &std_()).unwrap().1
     }
@@ -320,6 +407,9 @@ mod tests {
             height_m: Some(h),
             length_m: Some(l),
             surcharge_kpa: Some(0.0),
+            backfill_slope_deg: None,
+            water_table_depth_m: None,
+            batter_m: None,
         };
         derive_from_raw(raw, &std_()).unwrap().1
     }
@@ -360,6 +450,9 @@ mod tests {
         ));
         let surcharge = RawParams {
             surcharge_kpa: Some(51.0),
+            backfill_slope_deg: None,
+            water_table_depth_m: None,
+            batter_m: None,
             ..Default::default()
         };
         assert!(RetainingWall::validate(surcharge).is_err());
@@ -394,6 +487,9 @@ mod tests {
             height_m: Some(12.0),
             length_m: Some(1.0),
             surcharge_kpa: Some(50.0),
+            backfill_slope_deg: None,
+            water_table_depth_m: None,
+            batter_m: None,
             ..Default::default()
         };
         assert!(RetainingWall::validate(raw).is_ok());
@@ -443,6 +539,9 @@ mod tests {
         let raw = RawParams {
             height_m: Some(3.0),
             surcharge_kpa: Some(10.0),
+            backfill_slope_deg: None,
+            water_table_depth_m: None,
+            batter_m: None,
             ..Default::default()
         };
         let d = derive_from_raw(raw, &std_()).unwrap().1;
@@ -471,6 +570,9 @@ mod tests {
                 RawParams {
                     height_m: Some(h),
                     surcharge_kpa: Some(q),
+                    backfill_slope_deg: None,
+                    water_table_depth_m: None,
+                    batter_m: None,
                     ..Default::default()
                 },
                 &s,
@@ -510,5 +612,200 @@ mod tests {
         assert_eq!(s.rates.len(), 5);
         assert_eq!(s.unit_rate("rate_concrete_nzd_per_m3"), Some(450.0));
         assert_eq!(s.unit_rate("rate_unknown"), None);
+    }
+}
+
+#[cfg(test)]
+mod sloping_water_batter_tests {
+    use super::*;
+
+    fn std_() -> Standards {
+        Standards::from_set(&reference_standards().unwrap()).unwrap()
+    }
+
+    fn raw(h: f64) -> RawParams {
+        RawParams {
+            wall_type: Some("cantilever".into()),
+            height_m: Some(h),
+            length_m: Some(30.0),
+            surcharge_kpa: Some(0.0),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn level_backfill_gives_the_standards_coefficient_exactly() {
+        let s = std_();
+        assert_eq!(
+            sloping_backfill_ka(s.active_earth_coefficient_ka, 0.0),
+            s.active_earth_coefficient_ka
+        );
+    }
+
+    #[test]
+    fn sloping_backfill_matches_a_hand_check_at_10_degrees() {
+        // Rankine, phi = 30 deg (implied by Ka = 1/3): Ka(10 deg) * cos(10 deg) = 0.344210.
+        let s = std_();
+        let ka = sloping_backfill_ka(s.active_earth_coefficient_ka, 10.0);
+        assert!((ka - 0.344210).abs() < 1e-5, "got {ka}");
+    }
+
+    #[test]
+    fn a_steeper_slope_raises_the_thrust() {
+        let s = std_();
+        let flat = derive_from_raw(raw(3.0), &s).unwrap().1;
+        let sloped = derive_from_raw(
+            RawParams {
+                backfill_slope_deg: Some(15.0),
+                ..raw(3.0)
+            },
+            &s,
+        )
+        .unwrap()
+        .1;
+        assert!(sloped.earth_thrust_kn_per_m > flat.earth_thrust_kn_per_m);
+        assert!(sloped.ka_effective > flat.ka_effective);
+    }
+
+    #[test]
+    fn slope_at_or_above_the_friction_angle_is_rejected() {
+        let mut s = std_();
+        // Ka = 0.5 implies phi of about 19.5 deg, so a 20 deg slope is outside the limit.
+        s.active_earth_coefficient_ka = 0.5;
+        let err = derive_from_raw(
+            RawParams {
+                backfill_slope_deg: Some(20.0),
+                ..raw(3.0)
+            },
+            &s,
+        )
+        .unwrap_err();
+        assert!(err.to_string().contains("backfill_slope_deg"), "{err}");
+    }
+
+    #[test]
+    fn water_at_the_base_gives_the_dry_thrust_and_no_water_load() {
+        let s = std_();
+        let dry = derive_from_raw(raw(3.0), &s).unwrap().1;
+        let at_base = derive_from_raw(
+            RawParams {
+                water_table_depth_m: Some(3.0),
+                ..raw(3.0)
+            },
+            &s,
+        )
+        .unwrap()
+        .1;
+        assert!((at_base.earth_thrust_kn_per_m - dry.earth_thrust_kn_per_m).abs() < 1e-9);
+        assert_eq!(at_base.groundwater_thrust_kn_per_m, 0.0);
+    }
+
+    #[test]
+    fn fully_submerged_wall_carries_submerged_soil_and_water() {
+        let s = std_();
+        let h = 3.0;
+        let d = derive_from_raw(
+            RawParams {
+                water_table_depth_m: Some(0.0),
+                ..raw(h)
+            },
+            &s,
+        )
+        .unwrap()
+        .1;
+        let ka = s.active_earth_coefficient_ka;
+        let gamma = s.soil_unit_weight_kn_m3;
+        let expect_soil = 0.5 * ka * (gamma - UNIT_WEIGHT_WATER_KN_M3) * h * h;
+        let expect_water = 0.5 * UNIT_WEIGHT_WATER_KN_M3 * h * h;
+        assert!(
+            (d.earth_thrust_kn_per_m - expect_soil).abs() < 1e-9,
+            "{}",
+            d.earth_thrust_kn_per_m
+        );
+        assert!((d.groundwater_thrust_kn_per_m - expect_water).abs() < 1e-9);
+        assert!(
+            (d.ultimate_thrust_kn_per_m - (expect_soil + expect_water) * s.load_factor_earth).abs()
+                < 1e-9
+        );
+    }
+
+    #[test]
+    fn water_depth_outside_the_wall_height_is_rejected() {
+        let s = std_();
+        assert!(derive_from_raw(
+            RawParams {
+                water_table_depth_m: Some(3.5),
+                ..raw(3.0)
+            },
+            &s
+        )
+        .is_err());
+        assert!(derive_from_raw(
+            RawParams {
+                water_table_depth_m: Some(-0.1),
+                ..raw(3.0)
+            },
+            &s
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn batter_adds_stem_concrete_to_a_cantilever() {
+        let s = std_();
+        let plain = derive_from_raw(raw(3.0), &s).unwrap().1;
+        let battered = derive_from_raw(
+            RawParams {
+                batter_m: Some(0.1),
+                ..raw(3.0)
+            },
+            &s,
+        )
+        .unwrap()
+        .1;
+        // Stem 0.3 m at top, 0.4 m at base, 3 m high, 30 m long: (0.3 + 0.4) / 2 * 3 * 30 minus 0.3 * 3 * 30.
+        let extra = battered.concrete_m3 - plain.concrete_m3;
+        assert!((extra - 0.15 * 30.0).abs() < 1e-9, "extra {extra}");
+    }
+
+    #[test]
+    fn batter_is_limited_to_a_tenth_of_the_height() {
+        let s = std_();
+        assert!(derive_from_raw(
+            RawParams {
+                batter_m: Some(0.31),
+                ..raw(3.0)
+            },
+            &s
+        )
+        .is_err());
+        assert!(derive_from_raw(
+            RawParams {
+                batter_m: Some(0.3),
+                ..raw(3.0)
+            },
+            &s
+        )
+        .is_ok());
+    }
+
+    #[test]
+    fn batter_on_a_gravity_wall_is_ignored_with_a_warning() {
+        let set = reference_standards().unwrap();
+        let today = civil_standards::Date::parse("2026-12-23").unwrap();
+        let r = crate::report::build_report(
+            RawParams {
+                wall_type: Some("gravity".into()),
+                batter_m: Some(0.1),
+                ..raw(3.0)
+            },
+            &set,
+            today,
+        )
+        .unwrap();
+        assert!(r
+            .warnings
+            .iter()
+            .any(|w| w.contains("batter applies to cantilever")));
     }
 }

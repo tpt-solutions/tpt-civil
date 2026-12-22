@@ -129,6 +129,9 @@ fn wall_raw(inputs: Option<&Value>) -> Result<retaining_wall::RawParams, String>
         height_m: num("height_m")?,
         length_m: num("length_m")?,
         surcharge_kpa: num("surcharge_kpa")?,
+        backfill_slope_deg: num("backfill_slope_deg")?,
+        water_table_depth_m: num("water_table_depth_m")?,
+        batter_m: num("batter_m")?,
     })
 }
 

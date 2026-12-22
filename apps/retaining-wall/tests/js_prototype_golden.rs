@@ -33,6 +33,9 @@ fn rust_port_matches_javascript_prototype_on_grid() {
             height_m: input["height_m"].as_f64(),
             length_m: input["length_m"].as_f64(),
             surcharge_kpa: input["surcharge_kpa"].as_f64(),
+            backfill_slope_deg: None,
+            water_table_depth_m: None,
+            batter_m: None,
         };
         let report = build_report(raw, &set, today).expect("grid inputs are in range");
         let label = format!("case {idx} {input}");
