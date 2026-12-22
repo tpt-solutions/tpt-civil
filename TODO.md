@@ -94,8 +94,8 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [ ] crates/civil-server: HTTP API (axum), JSON in and out
 - [ ] Web GUI for the server (decide framework; licence checked)
 - [ ] crates/civil-gis: optional site-context adapter (no network calls in core crates)
-- [ ] Versioned generic project file (JSON with schema)
-- [ ] Rate and standards update process (owner, sources, date_checked)
+- [x] Versioned generic project file (JSON with schema; crates/civil-project, format version 1)
+- [x] Rate and standards update process (docs/standards-update.md; owner names to be filled in)
 - [ ] Concept-level caveat text reviewed once per release
 - [ ] Optional: building designer consumes civil-core (low priority)
 
