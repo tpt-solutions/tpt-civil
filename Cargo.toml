@@ -17,6 +17,7 @@ members = [
     "apps/port",
     "crates/civil-network",
     "crates/civil-pavement",
+    "crates/civil-project",
 ]
 
 [workspace.package]

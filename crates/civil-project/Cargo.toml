@@ -1,0 +1,10 @@
+[package]
+name = "civil-project"
+description = "Versioned project file: a JSON envelope (schema, version, app, title, inputs) with checks on read"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+thiserror = "2.0.21"

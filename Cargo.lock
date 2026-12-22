@@ -74,6 +74,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "civil-project"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "civil-standards"
 version = "0.1.0"
 dependencies = [
