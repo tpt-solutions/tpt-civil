@@ -34,7 +34,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] PDF report with caveat and not-checked list on page 1. Dependency-free text writer in civil-output; no licence question arises.
 - [x] DXF cross-section of the wall profile (schematic, metres)
 - [ ] Review nz_retaining_wall values against NZS 3101, AS/NZS 1170, NZS 4203; set date_checked. Needs the codes and an engineer's review; not done here.
-- [ ] Replace placeholder rates with a dated source; set date_checked. Needs a rate source chosen (open question below).
+- [ ] Replace placeholder rates with a dated source; set date_checked. Source decided: escalate a dated base set with a public cost index (Stats NZ construction price index). Base rates still to be entered and checked.
 - [x] Stale-rate warning in report when date_checked is empty or over 12 months old
 - [ ] Optional later: sloping backfill and batter; groundwater load option
 
@@ -57,7 +57,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] Loading basis (NZTA Bridge Manual, AS 5100, Eurocode) as standards files: reference only, no values entered; loads do not yet drive quantities
 - [x] Composite asset: superstructure, substructure, bearings composed in dependency order (plain functions, spec 4.4)
 - [x] BOQ, report, golden output for a 3-span beam bridge (synthetic reference data)
-- [ ] Freeze civil-core API after this phase (owner decision: not frozen yet; civil-core is unchanged since Phase 0)
+- [x] Freeze civil-core API after this phase (owner decision, accepted): frozen at commit 17740fb; civil-core unchanged since Phase 0. Changes now need a release note.
 
 ## Phase 4: Stormwater, wastewater and water supply
 - [x] crates/civil-network: nodes, links, graph model (tree routing, upstream accumulation, cycle and fall checks)
@@ -97,15 +97,15 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] Versioned generic project file (JSON with schema; crates/civil-project, format version 1)
 - [x] Rate and standards update process (docs/standards-update.md; owner names to be filled in)
 - [x] Region-neutral: no app is tied to one country. Each app reads a standards profile (--standards FILE); currency and tax label come from the profile; reference-nz is one profile. See docs/regions.md
-- [ ] Region profiles for a second and third region: values need sources and an owner decision (see open questions); US customary units not supported (SI only)
-- [ ] Concept-level caveat text reviewed once per release
+- [ ] Region profiles for a second (Australia) and third (UK) region: decided; values still need sources. US customary units not supported (SI only)
+- [x] Concept-level caveat text reviewed once per release: process in docs/release-checklist.md (step 1). First review happens at the next release.
 - [ ] Optional: building designer consumes civil-core (low priority)
 
 ## Open questions (spec 12)
-- [x] Confirm licence reading (Apache-2.0-only excluded). Adopted in Phase 0 with two additions; owner to confirm.
-- [x] Units: uom or newtypes. Decided: plain f64 with unit suffixes (spec 4.3); owner to confirm.
-- [ ] NZ rates source
-- [ ] Second region: Australia or UK
-- [ ] CLI first or web GUI first
-- [ ] DXF only or also PDF drawing sheets
-- [ ] First user: designer, estimator or student
+- [x] Confirm licence reading (Apache-2.0-only excluded). Owner confirmed: keep Unicode-3.0 and BSL-1.0 and the Zlib allowance.
+- [x] Units: uom or newtypes. Decided: plain f64 with unit suffixes (spec 4.3). Owner confirmed.
+- [x] NZ rates source: public cost index (Stats NZ construction price index) for escalation of a dated base set. Base rates still to enter (Phase 1).
+- [x] Second region: Australia. Third region: UK (values still to source, see cross-cutting).
+- [x] CLI first: the CLI is the reference interface; the web GUI is a thin wrapper and gets no new features unless asked.
+- [x] DXF only for drawings; the PDF stays a text report.
+- [x] First user: estimator.
