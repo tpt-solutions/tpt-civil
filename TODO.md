@@ -83,10 +83,10 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] BOQ, report, golden output (synthetic reference)
 
 ## Phase 7: Ports, wharves and airfield pavements
-- [ ] apps/port: wharf deck, piles, fenders, dredging volume
-- [ ] apps/airfield: runway and taxiway pavement (reuse road pavement layers)
-- [ ] Airfield pavement design rules as a standards file
-- [ ] BOQ, report, golden output per app
+- [x] apps/port: wharf deck, pile grid, fender units, in-situ dredging (concept)
+- [x] apps/airfield: runway and taxiway pavement, layers from the shared civil-pavement crate (extracted from road)
+- [~] Airfield pavement design rules as a standards file: class thicknesses are PLACEHOLDERS, no CBR, traffic or cited design method yet
+- [x] BOQ, report, golden output per app (synthetic reference)
 
 ## Cross-cutting (any phase)
 - [x] crates/civil-output: PDF report writer (licence checked: no dependency). Text only, no images or tables yet.
