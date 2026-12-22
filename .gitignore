@@ -1,4 +1,29 @@
-node_modules/
-output/
-coverage/
+# Rust build output
 target/
+**/*.rs.bk
+
+# Generated output from the CLIs
+output/
+
+# Test coverage
+coverage/
+
+# Node (if any tooling is added)
+node_modules/
+
+# Local environment and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
