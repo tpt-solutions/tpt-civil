@@ -1,0 +1,86 @@
+{
+  "airfield": "Reference airfield pavement (synthetic)",
+  "boq": {
+    "cost_per_m2_nzd": 84.55,
+    "lines": [
+      {
+        "cost_nzd": 2217600.0,
+        "item": "Asphalt surfacing",
+        "quantity": 7920.0,
+        "rate_nzd": 280.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 2178000.0,
+        "item": "Base course",
+        "quantity": 19800.0,
+        "rate_nzd": 110.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 1404000.0,
+        "item": "Subbase course",
+        "quantity": 23400.0,
+        "rate_nzd": 60.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 288000.0,
+        "item": "Subgrade preparation",
+        "quantity": 72000.0,
+        "rate_nzd": 4.0,
+        "unit": "m2"
+      }
+    ],
+    "total_nzd": 6087600.0
+  },
+  "notice": {
+    "caveat": "Concept-level airfield pavement estimate for option comparison and cost planning. Not a design. The layer thicknesses are placeholders by aircraft class, subgrade strength is not modelled, and rates are indicative. An airfield pavement engineer must design and check the pavement before use.",
+    "concept_level": true,
+    "not_checked": [
+      "Subgrade strength (CBR or modulus) and drainage: not measured or modelled",
+      "Aircraft loading, traffic forecast and design life: no design method is applied",
+      "Thickness is a placeholder class table, not a cited design procedure",
+      "Runway strip, shoulders, blast protection and taxiway shoulders",
+      "Grading, drainage, ground lighting, markings and navaids",
+      "Joint layout, surface friction, rubber removal and pavement condition",
+      "Aerodrome certification and obstacle limitation surfaces",
+      "Rates are placeholders and are not a tender price",
+      "Consents and land requirements"
+    ]
+  },
+  "standards": "nz_airfield",
+  "surfaces": [
+    {
+      "area_m2": 54000.0,
+      "asphalt_m3": 6480.0,
+      "asphalt_mm": 120.0,
+      "base_m3": 16200.0,
+      "base_mm": 300.0,
+      "class": "medium",
+      "name": "Runway",
+      "subbase_m3": 18900.0,
+      "subbase_mm": 350.0,
+      "total_mm": 770.0
+    },
+    {
+      "area_m2": 18000.0,
+      "asphalt_m3": 1440.0,
+      "asphalt_mm": 80.0,
+      "base_m3": 3600.0,
+      "base_mm": 200.0,
+      "class": "light",
+      "name": "Taxiway",
+      "subbase_m3": 4500.0,
+      "subbase_mm": 250.0,
+      "total_mm": 530.0
+    }
+  ],
+  "total_area_m2": 72000.0,
+  "warnings": [
+    "rate_airfield_asphalt_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_airfield_base_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_airfield_subbase_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_subgrade_nzd_per_m2: not yet reviewed (date_checked is empty)"
+  ]
+}

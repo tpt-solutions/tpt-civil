@@ -1,0 +1,81 @@
+{
+  "boq": {
+    "cost_per_m2_nzd": 3946.0,
+    "lines": [
+      {
+        "cost_nzd": 13530000.0,
+        "item": "Marine piles (length)",
+        "quantity": 6150.0,
+        "rate_nzd": 2200.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 3000000.0,
+        "item": "Deck concrete",
+        "quantity": 3000.0,
+        "rate_nzd": 1000.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 1445000.0,
+        "item": "Fender units",
+        "quantity": 17.0,
+        "rate_nzd": 85000.0,
+        "unit": "each"
+      },
+      {
+        "cost_nzd": 1755000.0,
+        "item": "Dredging, in situ (incl. overdredge)",
+        "quantity": 70200.0,
+        "rate_nzd": 25.0,
+        "unit": "m3"
+      }
+    ],
+    "total_nzd": 19730000.0
+  },
+  "deck": {
+    "area_m2": 5000.0,
+    "length_m": 200.0,
+    "thickness_m": 0.6,
+    "volume_m3": 3000.0,
+    "width_m": 25.0
+  },
+  "dredging": {
+    "area_m2": 15600.0,
+    "depth_with_overdredge_m": 4.5,
+    "design_depth_m": 8.0,
+    "volume_m3": 70200.0
+  },
+  "fenders": 17,
+  "notice": {
+    "caveat": "Concept-level wharf estimate for option comparison and cost planning. Not a design. Pile spacing, pile length, fender spacing and dredge depth are project inputs, no marine or geotechnical loads are applied, and rates are indicative. A qualified marine and geotechnical engineer must design and check the wharf before use.",
+    "concept_level": true,
+    "not_checked": [
+      "Berthing energy, vessel size, mooring loads and fender energy absorption",
+      "Wave, current, tide and storm loads on the piles and deck",
+      "Geotechnical design: pile capacity, lateral load, embedment and settlement",
+      "Pile material, corrosion protection and durability in marine exposure",
+      "Deck structural design, reinforcement and crane or container loads",
+      "Dredge side slopes, sediment quality, disposal and the dredge method",
+      "Navigation channel, turning basin and under-keel clearance",
+      "Consents (coastal permits, marine works) and environmental effects",
+      "Rates are placeholders and are not a tender price",
+      "Land-side works, services and utilities"
+    ]
+  },
+  "piles": {
+    "count": 246,
+    "grid_across": 6,
+    "grid_long": 41,
+    "length_m": 25.0,
+    "total_length_m": 6150.0
+  },
+  "standards": "nz_port",
+  "warnings": [
+    "rate_deck_concrete_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_dredging_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_fender_nzd_each: not yet reviewed (date_checked is empty)",
+    "rate_pile_nzd_per_m: not yet reviewed (date_checked is empty)"
+  ],
+  "wharf": "Reference wharf (synthetic)"
+}

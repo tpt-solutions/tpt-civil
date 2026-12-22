@@ -1,0 +1,102 @@
+# Airfield pavement design rules (spec Phase 7). PLACEHOLDER THICKNESSES. The class table below is
+# NOT a pavement design: it has no subgrade strength, traffic, or aircraft loading input. Replace it
+# with the thicknesses from a cited design method (for example a CAA NZ or ICAO-based procedure, or
+# an FAA method) chosen by an airfield pavement engineer, and record the reference and date here.
+# Rates are NZD ex GST placeholders.
+
+[meta]
+name = "nz_airfield"
+region = "NZ"
+currency = "NZD ex GST"
+design_basis = "PLACEHOLDER class thicknesses; no CBR, traffic or aircraft loading method applied"
+
+[values.light_asphalt_mm]
+value = 80.0
+unit = "mm"
+source = "project assumption"
+clause = "placeholder thickness, light aircraft class, asphalt surfacing"
+date_checked = ""
+
+[values.light_base_mm]
+value = 200.0
+unit = "mm"
+source = "project assumption"
+clause = "placeholder thickness, light aircraft class, base course"
+date_checked = ""
+
+[values.light_subbase_mm]
+value = 250.0
+unit = "mm"
+source = "project assumption"
+clause = "placeholder thickness, light aircraft class, subbase"
+date_checked = ""
+
+[values.medium_asphalt_mm]
+value = 120.0
+unit = "mm"
+source = "project assumption"
+clause = "placeholder thickness, medium aircraft class, asphalt surfacing"
+date_checked = ""
+
+[values.medium_base_mm]
+value = 300.0
+unit = "mm"
+source = "project assumption"
+clause = "placeholder thickness, medium aircraft class, base course"
+date_checked = ""
+
+[values.medium_subbase_mm]
+value = 350.0
+unit = "mm"
+source = "project assumption"
+clause = "placeholder thickness, medium aircraft class, subbase"
+date_checked = ""
+
+[values.heavy_asphalt_mm]
+value = 150.0
+unit = "mm"
+source = "project assumption"
+clause = "placeholder thickness, heavy aircraft class, asphalt surfacing"
+date_checked = ""
+
+[values.heavy_base_mm]
+value = 350.0
+unit = "mm"
+source = "project assumption"
+clause = "placeholder thickness, heavy aircraft class, base course"
+date_checked = ""
+
+[values.heavy_subbase_mm]
+value = 450.0
+unit = "mm"
+source = "project assumption"
+clause = "placeholder thickness, heavy aircraft class, subbase"
+date_checked = ""
+
+[values.rate_airfield_asphalt_nzd_per_m3]
+value = 280.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: asphalt surfacing, laid"
+date_checked = ""
+
+[values.rate_airfield_base_nzd_per_m3]
+value = 110.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: crushed base course, placed and compacted"
+date_checked = ""
+
+[values.rate_airfield_subbase_nzd_per_m3]
+value = 60.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: subbase course, placed and compacted"
+date_checked = ""
+
+[values.rate_subgrade_nzd_per_m2]
+value = 4.0
+unit = "NZD/m2"
+source = "project assumption"
+clause = "2026 placeholder: subgrade proof-rolling and preparation"
+date_checked = ""

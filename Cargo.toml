@@ -13,6 +13,8 @@ members = [
     "apps/water-supply",
     "apps/dam-culvert",
     "apps/tunnel",
+    "apps/airfield",
+    "apps/port",
     "crates/civil-network",
     "crates/civil-pavement",
 ]
