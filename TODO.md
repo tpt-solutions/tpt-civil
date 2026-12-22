@@ -69,11 +69,11 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [ ] Water supply: real pump curve and selection, pressure zones, fire flow, peak factor and demand from site data (placeholders now)
 
 ## Phase 5: Culverts, weirs and dams
-- [ ] apps/dam-culvert: culvert (linear, sized by flow and headwater)
-- [ ] apps/dam-culvert: weir (crest length, height, freeboard)
-- [ ] apps/dam-culvert: dam (lumped volume, embankment profile, spillway)
-- [ ] Flow and headwater rules as standards files with references
-- [ ] BOQ, report, golden output per asset
+- [x] apps/dam-culvert: culvert (single barrel sized by inlet and outlet control headwater)
+- [x] apps/dam-culvert: weir (Francis crest length at design head)
+- [x] apps/dam-culvert: dam (lumped volume, trapezoidal embankment, spillway head from design flood)
+- [~] Flow and headwater rules as standards files with references: coefficients are in the file but flagged as project assumptions; check against HDS-5, Francis and NZ dam guidelines
+- [x] BOQ, report, golden output per asset (synthetic reference)
 
 ## Phase 6: Tunnels
 - [ ] apps/tunnel: alignment on civil-linear
