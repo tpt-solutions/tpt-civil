@@ -1,0 +1,7 @@
+item,quantity,unit,rate_nzd,cost_nzd
+Excavation,248.40,m3,40.00,9936.00
+Concrete N32 (f'c = 32 MPa),43.20,m3,450.00,19440.00
+Formwork,198.00,m2,65.00,12870.00
+Reinforcement,4.75,t,2600.00,12355.20
+Subsoil drain,30.00,m,90.00,2700.00
+Total (NZD ex GST),,,,57301.20
