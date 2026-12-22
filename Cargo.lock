@@ -314,6 +314,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
+name = "tunnel"
+version = "0.1.0"
+dependencies = [
+ "civil-boq",
+ "civil-core",
+ "civil-linear",
+ "civil-output",
+ "civil-standards",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"

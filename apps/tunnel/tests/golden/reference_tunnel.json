@@ -1,0 +1,151 @@
+{
+  "design": {
+    "boq": {
+      "lines": [
+        {
+          "cost_nzd": 49592680.81,
+          "item": "Bored excavation (TBM)",
+          "quantity": 41327.23,
+          "rate_nzd": 1200.0,
+          "unit": "m3"
+        },
+        {
+          "cost_nzd": 18565137.21,
+          "item": "Precast segmental lining",
+          "quantity": 7426.05,
+          "rate_nzd": 2500.0,
+          "unit": "m3"
+        },
+        {
+          "cost_nzd": 1136597.04,
+          "item": "Cut-and-cover excavation",
+          "quantity": 28414.93,
+          "rate_nzd": 40.0,
+          "unit": "m3"
+        },
+        {
+          "cost_nzd": 2449656.31,
+          "item": "Cut-and-cover reinforced box",
+          "quantity": 2226.96,
+          "rate_nzd": 1100.0,
+          "unit": "m3"
+        },
+        {
+          "cost_nzd": 510620.69,
+          "item": "Backfill over cut-and-cover box",
+          "quantity": 17020.69,
+          "rate_nzd": 30.0,
+          "unit": "m3"
+        },
+        {
+          "cost_nzd": 500000.0,
+          "item": "Tunnel portals",
+          "quantity": 2.0,
+          "rate_nzd": 250000.0,
+          "unit": "each"
+        }
+      ],
+      "total_nzd": 72754692.06
+    },
+    "method_runs": [
+      {
+        "end_m": 130.0,
+        "method": "cut-and-cover",
+        "start_m": 0.0
+      },
+      {
+        "end_m": 1000.0,
+        "method": "bored",
+        "start_m": 130.0
+      },
+      {
+        "end_m": 1130.8996938995747,
+        "method": "cut-and-cover",
+        "start_m": 1000.0
+      }
+    ],
+    "min_cover_m": 1.583750000000002,
+    "option": "mixed by cover"
+  },
+  "end_xy_m": [
+    1071.4101615137756,
+    233.4936490538903
+  ],
+  "length_m": 1130.8996938995747,
+  "notice": {
+    "caveat": "Concept-level tunnel estimate for option comparison and cost planning. Not a design. Ground conditions are not modelled, the section and lining are rules of thumb, and rates are indicative. A qualified geotechnical and tunnelling engineer must check every value before use.",
+    "concept_level": true,
+    "not_checked": [
+      "Ground conditions, rock classes, groundwater and inflows: no geotechnical model",
+      "Lining design for ground and water loads, joints, segment ring design and grouting",
+      "Settlement, ground movement and effects on buildings or services above the tunnel",
+      "Tunnel boring machine selection, face support, mobilisation and launch or reception shafts",
+      "Ventilation, fire, egress, cross passages and drainage within the tunnel",
+      "Cut-and-cover support, dewatering and staging",
+      "Portal design, approach structures and slope stability",
+      "Alignment minimum radius and gradient limits against the design standard",
+      "Consents, land and third-party utilities"
+    ]
+  },
+  "options": [
+    {
+      "backfill_m3": 0.0,
+      "bored_excavation_m3": 53720.63941357971,
+      "bored_m": 1130.8996938995747,
+      "box_concrete_m3": 0.0,
+      "cost_per_m_nzd": 78784.45,
+      "cut_and_cover_m": 0.0,
+      "open_excavation_m3": 0.0,
+      "option": "all bored",
+      "segment_lining_m3": 9653.015167870313,
+      "total_nzd": 89097305.22
+    },
+    {
+      "backfill_m3": 197587.71671266688,
+      "bored_excavation_m3": 0.0,
+      "bored_m": 0.0,
+      "box_concrete_m3": 9653.015167870313,
+      "cost_per_m_nzd": 23808.51,
+      "cut_and_cover_m": 1130.8996938995747,
+      "open_excavation_m3": 246977.3432187866,
+      "option": "all cut-and-cover",
+      "segment_lining_m3": 0.0,
+      "total_nzd": 26925041.91
+    },
+    {
+      "backfill_m3": 17020.689571847895,
+      "bored_excavation_m3": 41327.234008398846,
+      "bored_m": 870.0,
+      "box_concrete_m3": 2226.9602831185894,
+      "cost_per_m_nzd": 64333.46,
+      "cut_and_cover_m": 260.8996938995747,
+      "open_excavation_m3": 28414.92595441184,
+      "option": "mixed by cover",
+      "segment_lining_m3": 7426.054884751735,
+      "total_nzd": 72754692.06
+    }
+  ],
+  "section": {
+    "bored_excavation_area_m2": 47.5025678257458,
+    "internal_area_m2": 35.13716694115407,
+    "lining_area_m2": 8.535695269829596,
+    "lining_m": 0.36
+  },
+  "shape": {
+    "height_m": 6.5,
+    "type": "horseshoe",
+    "width_m": 6.0
+  },
+  "standards": "nz_tunnel",
+  "tunnel": "Reference 1.1 km tunnel (synthetic)",
+  "warnings": [
+    "rate_backfill_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_box_concrete_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_open_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_portal_nzd_each: not yet reviewed (date_checked is empty)",
+    "rate_segment_lining_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_tbm_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "all cut-and-cover: chainage 130-140 m: open cut depth 15.2 m exceeds 15 m",
+    "mixed by cover: chainage 1000-1010 m: open cut depth 15.0 m exceeds 15 m"
+  ]
+}
