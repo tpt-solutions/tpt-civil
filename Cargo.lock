@@ -54,6 +54,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "civil-pavement"
+version = "0.1.0"
+dependencies = [
+ "civil-core",
+]
+
+[[package]]
 name = "civil-standards"
 version = "0.1.0"
 dependencies = [
@@ -180,6 +187,7 @@ dependencies = [
  "civil-core",
  "civil-linear",
  "civil-output",
+ "civil-pavement",
  "civil-standards",
  "serde_json",
  "thiserror",

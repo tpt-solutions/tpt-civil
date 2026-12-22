@@ -10,6 +10,7 @@ use civil_linear::{
     earthworks, Alignment, Element, GroundProfile, Point, Pvi, Quantities, SectionTemplate,
     TemplateSchedule, VerticalProfile,
 };
+pub use civil_pavement::{Layers, LAYER_RANGE_MM};
 use civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
 use serde_json::{json, Value};
 use thiserror::Error;
@@ -20,9 +21,6 @@ pub const NZ_ROAD_TOML: &str = include_str!("../data/nz_road.toml");
 pub fn nz_road_standards() -> Result<StandardsSet, StandardsError> {
     StandardsSet::from_toml_str(NZ_ROAD_TOML)
 }
-
-/// Spec-style ranges for pavement layer thicknesses, in millimetres.
-pub const LAYER_RANGE_MM: (f64, f64) = (50.0, 1000.0);
 
 pub const NOT_CHECKED: [&str; 8] = [
     "Pavement structural design (traffic loading, subgrade CBR, structural number)",
@@ -51,27 +49,6 @@ pub enum RoadError {
     Boq(#[from] BoqError),
     #[error("{0}")]
     Inconsistent(String),
-}
-
-/// Pavement layer thicknesses, in millimetres, from the top down.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Layers {
-    pub asphalt_mm: f64,
-    pub base_mm: f64,
-    pub subbase_mm: f64,
-}
-
-impl Layers {
-    pub fn new(asphalt_mm: f64, base_mm: f64, subbase_mm: f64) -> Result<Self, RoadError> {
-        check_range("asphalt_mm", asphalt_mm, LAYER_RANGE_MM.0, LAYER_RANGE_MM.1)?;
-        check_range("base_mm", base_mm, LAYER_RANGE_MM.0, LAYER_RANGE_MM.1)?;
-        check_range("subbase_mm", subbase_mm, LAYER_RANGE_MM.0, LAYER_RANGE_MM.1)?;
-        Ok(Layers {
-            asphalt_mm,
-            base_mm,
-            subbase_mm,
-        })
-    }
 }
 
 /// Everything that defines the road. Built once; derivation is pure.
@@ -484,10 +461,7 @@ mod tests {
 
     #[test]
     fn rejects_bad_layers_and_inconsistent_inputs() {
-        assert!(matches!(
-            Layers::new(10.0, 250.0, 300.0),
-            Err(RoadError::Validation(_))
-        ));
+        assert!(Layers::new(10.0, 250.0, 300.0).is_err());
         let road = RoadInputs::reference_rural_2km().unwrap();
         let short = Alignment::new(
             Point { x_m: 0.0, y_m: 0.0 },

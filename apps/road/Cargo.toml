@@ -18,6 +18,7 @@ civil-core = { path = "../../crates/civil-core" }
 civil-standards = { path = "../../crates/civil-standards" }
 civil-boq = { path = "../../crates/civil-boq" }
 civil-linear = { path = "../../crates/civil-linear" }
+civil-pavement = { path = "../../crates/civil-pavement" }
 civil-output = { path = "../../crates/civil-output" }
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 thiserror = "2.0.21"
