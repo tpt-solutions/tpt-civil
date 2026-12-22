@@ -61,11 +61,12 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 
 ## Phase 4: Stormwater, wastewater and water supply
 - [x] crates/civil-network: nodes, links, graph model (tree routing, upstream accumulation, cycle and fall checks)
-- [~] Pipe sizing: Manning full-bore for gravity done; Hazen-Williams (pressure) not started (water-supply)
+- [x] Pipe sizing: Manning full-bore for gravity; Hazen-Williams headloss, velocity and gradient for pressure mains (civil-network hydraulics)
 - [x] apps/drainage: catchment area, runoff (rational method), pipe network, detention pond (rational storage method)
-- [ ] apps/water-supply: pipelines, reservoir, pump station
-- [~] Share the network model between drainage and water supply: civil-network is shared; water supply not yet built
-- [~] BOQ, report, golden output for each app: drainage done (synthetic reference); water supply not started
+- [x] apps/water-supply: pipelines (tree from reservoir), reservoir storage, pump station (head from largest downstream deficit, power)
+- [x] Share the network model between drainage and water supply: civil-network holds the converging Network (drainage) and the outward Tree (water)
+- [x] BOQ, report, golden output for each app: drainage and water supply done (synthetic reference)
+- [ ] Water supply: real pump curve and selection, pressure zones, fire flow, peak factor and demand from site data (placeholders now)
 
 ## Phase 5: Culverts, weirs and dams
 - [ ] apps/dam-culvert: culvert (linear, sized by flow and headwater)
