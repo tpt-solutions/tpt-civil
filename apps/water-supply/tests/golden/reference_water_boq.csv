@@ -1,0 +1,9 @@
+item,quantity,unit,rate_nzd,cost_nzd
+Water main DN100,800.00,m,160.00,128000.00
+Water main DN150,750.00,m,210.00,157500.00
+Water main DN200,300.00,m,280.00,84000.00
+Trench excavation,1635.00,m3,40.00,65400.00
+Reservoir storage,1209.60,m3,600.00,725760.00
+Pump station,1.00,each,45000.00,45000.00
+Pump duty,7.44,kW,2500.00,18588.07
+Total (NZD ex GST),,,,1224248.07

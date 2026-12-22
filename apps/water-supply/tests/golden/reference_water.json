@@ -1,0 +1,217 @@
+{
+  "boq": {
+    "cost_per_km_nzd": 661760.0,
+    "lines": [
+      {
+        "cost_nzd": 128000.0,
+        "item": "Water main DN100",
+        "quantity": 800.0,
+        "rate_nzd": 160.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 157500.0,
+        "item": "Water main DN150",
+        "quantity": 750.0,
+        "rate_nzd": 210.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 84000.0,
+        "item": "Water main DN200",
+        "quantity": 300.0,
+        "rate_nzd": 280.0,
+        "unit": "m"
+      },
+      {
+        "cost_nzd": 65400.0,
+        "item": "Trench excavation",
+        "quantity": 1635.0,
+        "rate_nzd": 40.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 725760.0,
+        "item": "Reservoir storage",
+        "quantity": 1209.6,
+        "rate_nzd": 600.0,
+        "unit": "m3"
+      },
+      {
+        "cost_nzd": 45000.0,
+        "item": "Pump station",
+        "quantity": 1.0,
+        "rate_nzd": 45000.0,
+        "unit": "each"
+      },
+      {
+        "cost_nzd": 18588.07,
+        "item": "Pump duty",
+        "quantity": 7.44,
+        "rate_nzd": 2500.0,
+        "unit": "kW"
+      }
+    ],
+    "total_nzd": 1224248.07
+  },
+  "demand": {
+    "total_avg_lps": 14.0,
+    "total_peak_lps": 28.0
+  },
+  "network": "Reference water supply network (synthetic)",
+  "nodes": [
+    {
+      "avg_lps": 0.0,
+      "ground_m": 70.0,
+      "hgl_m": 90.0,
+      "id": "R",
+      "peak_lps": 0.0,
+      "pressure_m": 20.0
+    },
+    {
+      "avg_lps": 0.0,
+      "ground_m": 66.0,
+      "hgl_m": 88.47678011143834,
+      "id": "J1",
+      "peak_lps": 0.0,
+      "pressure_m": 22.476780111438345
+    },
+    {
+      "avg_lps": 5.0,
+      "ground_m": 60.0,
+      "hgl_m": 104.50039682280551,
+      "id": "N1",
+      "peak_lps": 10.0,
+      "pressure_m": 44.50039682280551
+    },
+    {
+      "avg_lps": 4.0,
+      "ground_m": 58.0,
+      "hgl_m": 106.71602439019598,
+      "id": "N2",
+      "peak_lps": 8.0,
+      "pressure_m": 48.71602439019598
+    },
+    {
+      "avg_lps": 2.0,
+      "ground_m": 85.0,
+      "hgl_m": 105.0,
+      "id": "H1",
+      "peak_lps": 4.0,
+      "pressure_m": 20.0
+    },
+    {
+      "avg_lps": 3.0,
+      "ground_m": 62.0,
+      "hgl_m": 102.78767487477472,
+      "id": "N3",
+      "peak_lps": 6.0,
+      "pressure_m": 40.78767487477472
+    }
+  ],
+  "notice": {
+    "caveat": "Concept-level water supply estimate for option comparison and cost planning. Not a design. Demands, pressure limits and rates are placeholders, Hazen-Williams C is one value for all pipe, and pump head is the largest downstream deficit. A qualified engineer must check hydraulics, pressures and every quantity before use.",
+    "concept_level": true,
+    "not_checked": [
+      "Demand: average-day demand per node is a placeholder input; no population or diurnal pattern",
+      "Peak factor, fire flow and firefighting storage",
+      "Pipe material, pressure class, bedding and cover loads",
+      "Water hammer, surge and pump start-up transients",
+      "Pump curve, pump selection, NPSH, duty point and pump station hydraulics",
+      "Pressure management, valves, air valves, hydrants and scour",
+      "Water quality, chlorine decay and reservoir mixing",
+      "Reservoir siting, geotechnical design, roof and overflow",
+      "Consents and land requirements"
+    ]
+  },
+  "pipes": [
+    {
+      "dn_mm": 200,
+      "from": "R",
+      "gradient_m_per_km": 5.077399628538841,
+      "headloss_m": 1.5232198885616524,
+      "id": "R-J1",
+      "length_m": 300.0,
+      "peak_flow_m3s": 0.028,
+      "to": "J1",
+      "trench_m3": 288.0000000000007,
+      "velocity_ms": 0.8912676813146139
+    },
+    {
+      "dn_mm": 150,
+      "from": "J1",
+      "gradient_m_per_km": 7.311164036259051,
+      "headloss_m": 2.92446561450362,
+      "id": "J1-N1",
+      "length_m": 400.0,
+      "peak_flow_m3s": 0.016,
+      "to": "N1",
+      "trench_m3": 360.00000000000085,
+      "velocity_ms": 0.9054147873672268
+    },
+    {
+      "dn_mm": 150,
+      "from": "J1",
+      "gradient_m_per_km": 2.025251563180431,
+      "headloss_m": 0.708838047113151,
+      "id": "J1-N2",
+      "length_m": 350.0,
+      "peak_flow_m3s": 0.008,
+      "to": "N2",
+      "trench_m3": 315.00000000000074,
+      "velocity_ms": 0.4527073936836134
+    },
+    {
+      "dn_mm": 100,
+      "from": "N1",
+      "gradient_m_per_km": 8.56360974015393,
+      "headloss_m": 1.712721948030786,
+      "id": "N1-N3",
+      "length_m": 200.0,
+      "peak_flow_m3s": 0.006,
+      "to": "N3",
+      "trench_m3": 168.0000000000004,
+      "velocity_ms": 0.7639437268410976
+    },
+    {
+      "dn_mm": 100,
+      "from": "J1",
+      "gradient_m_per_km": 4.041437395515206,
+      "headloss_m": 2.424862437309123,
+      "id": "J1-H1",
+      "length_m": 600.0,
+      "peak_flow_m3s": 0.004,
+      "to": "H1",
+      "trench_m3": 504.0000000000012,
+      "velocity_ms": 0.5092958178940651
+    }
+  ],
+  "pump": {
+    "flow_m3s": 0.028,
+    "head_m": 18.948082325870786,
+    "node": "J1",
+    "power_kw": 7.4352275046716985
+  },
+  "reservoir": {
+    "storage_m3": 1209.6000000000001
+  },
+  "source": {
+    "node": "R",
+    "twl_m": 90.0
+  },
+  "standards": "nz_water",
+  "warnings": [
+    "rate_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_pump_nzd_per_kw: not yet reviewed (date_checked is empty)",
+    "rate_pump_station_nzd_each: not yet reviewed (date_checked is empty)",
+    "rate_reservoir_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_water_main_nzd_per_m_100: not yet reviewed (date_checked is empty)",
+    "rate_water_main_nzd_per_m_150: not yet reviewed (date_checked is empty)",
+    "rate_water_main_nzd_per_m_200: not yet reviewed (date_checked is empty)",
+    "rate_water_main_nzd_per_m_250: not yet reviewed (date_checked is empty)",
+    "rate_water_main_nzd_per_m_300: not yet reviewed (date_checked is empty)",
+    "rate_water_main_nzd_per_m_375: not yet reviewed (date_checked is empty)",
+    "rate_water_main_nzd_per_m_450: not yet reviewed (date_checked is empty)",
+    "rate_water_main_nzd_per_m_600: not yet reviewed (date_checked is empty)"
+  ]
+}

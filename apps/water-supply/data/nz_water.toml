@@ -1,0 +1,157 @@
+# Concept standards for water supply (spec Phase 4). Every value has provenance.
+# Demand, peak factor, pressure limits, storage and rates are PLACEHOLDERS: replace them with the
+# supply authority's standard (NZ: council water supply code of practice, NZS 4404 where adopted)
+# and record the source and date. Nothing here is checked against a standard yet.
+
+[meta]
+name = "nz_water"
+region = "NZ"
+currency = "NZD ex GST"
+pressure_basis = "placeholder limits; replace with the council code of practice"
+
+[values.peak_factor]
+value = 2.0
+unit = "-"
+source = "project assumption"
+clause = "peak demand over average demand, applied to every node (placeholder)"
+date_checked = ""
+
+[values.hazen_williams_c]
+value = 120.0
+unit = "-"
+source = "project assumption"
+clause = "Hazen-Williams roughness for new pipe; a single value for all materials (simplification)"
+date_checked = ""
+
+[values.max_velocity_ms]
+value = 2.5
+unit = "m/s"
+source = "project assumption"
+clause = "maximum velocity at peak flow for pipe sizing (placeholder)"
+date_checked = ""
+
+[values.max_gradient_m_per_km]
+value = 10.0
+unit = "m/km"
+source = "project assumption"
+clause = "maximum headloss gradient at peak flow for pipe sizing (placeholder)"
+date_checked = ""
+
+[values.min_pressure_m]
+value = 20.0
+unit = "m"
+source = "project assumption"
+clause = "minimum pressure head at node (ground to HGL), placeholder"
+date_checked = ""
+
+[values.max_pressure_m]
+value = 75.0
+unit = "m"
+source = "project assumption"
+clause = "maximum pressure head at node before pressure management is needed, placeholder"
+date_checked = ""
+
+[values.pump_efficiency]
+value = 0.7
+unit = "-"
+source = "project assumption"
+clause = "wire-to-water pump efficiency, placeholder"
+date_checked = ""
+
+[values.storage_days]
+value = 1.0
+unit = "days"
+source = "project assumption"
+clause = "reservoir storage as days of average-day demand (placeholder)"
+date_checked = ""
+
+[values.trench_width_allowance_m]
+value = 0.6
+unit = "m"
+source = "project assumption"
+clause = "trench width added to the pipe diameter"
+date_checked = ""
+
+[values.rate_excavation_nzd_per_m3]
+value = 40.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: trench excavation"
+date_checked = ""
+
+[values.rate_reservoir_nzd_per_m3]
+value = 600.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "2026 placeholder: concrete reservoir storage, installed"
+date_checked = ""
+
+[values.rate_pump_station_nzd_each]
+value = 45000.0
+unit = "NZD/each"
+source = "project assumption"
+clause = "2026 placeholder: pump station building, controls and pipework, lump"
+date_checked = ""
+
+[values.rate_pump_nzd_per_kw]
+value = 2500.0
+unit = "NZD/kW"
+source = "project assumption"
+clause = "2026 placeholder: pump and motor, installed, per kW of duty"
+date_checked = ""
+
+[values.rate_water_main_nzd_per_m_100]
+value = 160.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: water main DN100, laid (material not yet chosen)"
+date_checked = ""
+
+[values.rate_water_main_nzd_per_m_150]
+value = 210.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: water main DN150, laid"
+date_checked = ""
+
+[values.rate_water_main_nzd_per_m_200]
+value = 280.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: water main DN200, laid"
+date_checked = ""
+
+[values.rate_water_main_nzd_per_m_250]
+value = 360.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: water main DN250, laid"
+date_checked = ""
+
+[values.rate_water_main_nzd_per_m_300]
+value = 450.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: water main DN300, laid"
+date_checked = ""
+
+[values.rate_water_main_nzd_per_m_375]
+value = 580.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: water main DN375, laid"
+date_checked = ""
+
+[values.rate_water_main_nzd_per_m_450]
+value = 720.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: water main DN450, laid"
+date_checked = ""
+
+[values.rate_water_main_nzd_per_m_600]
+value = 1000.0
+unit = "NZD/m"
+source = "project assumption"
+clause = "2026 placeholder: water main DN600, laid"
+date_checked = ""
