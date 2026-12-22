@@ -32,15 +32,15 @@ pub fn standards_from(path: Option<&std::path::Path>) -> Result<StandardsSet, St
 /// Standard concrete pipe sizes, mm, ascending. Each has a rate key in the standards file.
 pub const CATALOGUE_MM: [u32; 9] = [300, 375, 450, 525, 600, 750, 900, 1050, 1200];
 const RATE_KEYS: [&str; 9] = [
-    "rate_pipe_nzd_per_m_300",
-    "rate_pipe_nzd_per_m_375",
-    "rate_pipe_nzd_per_m_450",
-    "rate_pipe_nzd_per_m_525",
-    "rate_pipe_nzd_per_m_600",
-    "rate_pipe_nzd_per_m_750",
-    "rate_pipe_nzd_per_m_900",
-    "rate_pipe_nzd_per_m_1050",
-    "rate_pipe_nzd_per_m_1200",
+    "rate_pipe_per_m_300",
+    "rate_pipe_per_m_375",
+    "rate_pipe_per_m_450",
+    "rate_pipe_per_m_525",
+    "rate_pipe_per_m_600",
+    "rate_pipe_per_m_750",
+    "rate_pipe_per_m_900",
+    "rate_pipe_per_m_1050",
+    "rate_pipe_per_m_1200",
 ];
 
 pub const NOT_CHECKED: [&str; 9] = [
@@ -454,19 +454,19 @@ pub fn boq(d: &Design, std: &Std) -> Result<Boq, DrainageError> {
         item: "Trench excavation".into(),
         quantity: d.links.iter().map(|l| l.trench_m3).sum(),
         unit: "m3",
-        rate_key: "rate_excavation_nzd_per_m3",
+        rate_key: "rate_excavation_per_m3",
     });
     inputs.push(BoqInput {
         item: "Manholes".into(),
         quantity: d.manholes as f64,
         unit: "each",
-        rate_key: "rate_manhole_nzd_each",
+        rate_key: "rate_manhole_each",
     });
     inputs.push(BoqInput {
         item: "Detention pond excavation".into(),
         quantity: d.detention.map(|x| x.volume_m3).unwrap_or(0.0),
         unit: "m3",
-        rate_key: "rate_pond_excavation_nzd_per_m3",
+        rate_key: "rate_pond_excavation_per_m3",
     });
     Ok(build_boq(&inputs, std, d.total_area_ha, "ha")?)
 }

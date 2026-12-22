@@ -76,17 +76,17 @@
   },
   "standards": "nz_dam_culvert",
   "warnings": [
-    "rate_culvert_headwall_nzd_each: not yet reviewed (date_checked is empty)",
-    "rate_culvert_nzd_per_m_1050: not yet reviewed (date_checked is empty)",
-    "rate_culvert_nzd_per_m_1200: not yet reviewed (date_checked is empty)",
-    "rate_culvert_nzd_per_m_1350: not yet reviewed (date_checked is empty)",
-    "rate_culvert_nzd_per_m_1500: not yet reviewed (date_checked is empty)",
-    "rate_culvert_nzd_per_m_450: not yet reviewed (date_checked is empty)",
-    "rate_culvert_nzd_per_m_600: not yet reviewed (date_checked is empty)",
-    "rate_culvert_nzd_per_m_750: not yet reviewed (date_checked is empty)",
-    "rate_culvert_nzd_per_m_900: not yet reviewed (date_checked is empty)",
-    "rate_embankment_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_spillway_nzd_per_m: not yet reviewed (date_checked is empty)"
+    "rate_culvert_headwall_each: not yet reviewed (date_checked is empty)",
+    "rate_culvert_per_m_1050: not yet reviewed (date_checked is empty)",
+    "rate_culvert_per_m_1200: not yet reviewed (date_checked is empty)",
+    "rate_culvert_per_m_1350: not yet reviewed (date_checked is empty)",
+    "rate_culvert_per_m_1500: not yet reviewed (date_checked is empty)",
+    "rate_culvert_per_m_450: not yet reviewed (date_checked is empty)",
+    "rate_culvert_per_m_600: not yet reviewed (date_checked is empty)",
+    "rate_culvert_per_m_750: not yet reviewed (date_checked is empty)",
+    "rate_culvert_per_m_900: not yet reviewed (date_checked is empty)",
+    "rate_embankment_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_spillway_per_m: not yet reviewed (date_checked is empty)"
   ],
   "weir": {
     "design_head_m": 1.5,

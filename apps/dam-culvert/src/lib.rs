@@ -38,14 +38,14 @@ pub fn standards_from(path: Option<&std::path::Path>) -> Result<StandardsSet, St
 /// Standard concrete culvert barrel sizes, mm, ascending. Each has a rate key.
 pub const CULVERT_MM: [u32; 8] = [450, 600, 750, 900, 1050, 1200, 1350, 1500];
 const CULVERT_RATE_KEYS: [&str; 8] = [
-    "rate_culvert_nzd_per_m_450",
-    "rate_culvert_nzd_per_m_600",
-    "rate_culvert_nzd_per_m_750",
-    "rate_culvert_nzd_per_m_900",
-    "rate_culvert_nzd_per_m_1050",
-    "rate_culvert_nzd_per_m_1200",
-    "rate_culvert_nzd_per_m_1350",
-    "rate_culvert_nzd_per_m_1500",
+    "rate_culvert_per_m_450",
+    "rate_culvert_per_m_600",
+    "rate_culvert_per_m_750",
+    "rate_culvert_per_m_900",
+    "rate_culvert_per_m_1050",
+    "rate_culvert_per_m_1200",
+    "rate_culvert_per_m_1350",
+    "rate_culvert_per_m_1500",
 ];
 
 pub const NOT_CHECKED: [&str; 10] = [
@@ -215,25 +215,25 @@ pub fn boq(inputs: &AssetInputs, d: &Design, std: &Std) -> Result<Boq, DamCulver
             item: "Culvert headwalls and wingwalls".into(),
             quantity: 2.0,
             unit: "each",
-            rate_key: "rate_culvert_headwall_nzd_each",
+            rate_key: "rate_culvert_headwall_each",
         },
         BoqInput {
             item: "Weir crest".into(),
             quantity: d.weir.length_m,
             unit: "m",
-            rate_key: "rate_spillway_nzd_per_m",
+            rate_key: "rate_spillway_per_m",
         },
         BoqInput {
             item: "Dam spillway crest".into(),
             quantity: d.dam.spillway_length_m,
             unit: "m",
-            rate_key: "rate_spillway_nzd_per_m",
+            rate_key: "rate_spillway_per_m",
         },
         BoqInput {
             item: "Dam embankment fill".into(),
             quantity: d.dam.volume_m3,
             unit: "m3",
-            rate_key: "rate_embankment_nzd_per_m3",
+            rate_key: "rate_embankment_per_m3",
         },
     ];
     let main = inputs.culvert.length_m + d.weir.length_m + d.dam.spillway_length_m;

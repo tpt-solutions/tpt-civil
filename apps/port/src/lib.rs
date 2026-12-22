@@ -222,25 +222,25 @@ pub fn boq(d: &Design, std: &Std) -> Result<Boq, PortError> {
             item: "Marine piles (length)".into(),
             quantity: d.pile_total_length_m,
             unit: "m",
-            rate_key: "rate_pile_nzd_per_m",
+            rate_key: "rate_pile_per_m",
         },
         BoqInput {
             item: "Deck concrete".into(),
             quantity: d.deck_volume_m3,
             unit: "m3",
-            rate_key: "rate_deck_concrete_nzd_per_m3",
+            rate_key: "rate_deck_concrete_per_m3",
         },
         BoqInput {
             item: "Fender units".into(),
             quantity: d.fenders as f64,
             unit: "each",
-            rate_key: "rate_fender_nzd_each",
+            rate_key: "rate_fender_each",
         },
         BoqInput {
             item: "Dredging, in situ (incl. overdredge)".into(),
             quantity: d.dredge_volume_m3,
             unit: "m3",
-            rate_key: "rate_dredging_nzd_per_m3",
+            rate_key: "rate_dredging_per_m3",
         },
     ];
     Ok(build_boq(&inputs, std, d.deck_area_m2, "m2")?)

@@ -87,10 +87,10 @@
   },
   "standards": "nz_retaining_wall",
   "warnings": [
-    "rate_concrete_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_drain_nzd_per_m: not yet reviewed (date_checked is empty)",
-    "rate_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_formwork_nzd_per_m2: not yet reviewed (date_checked is empty)",
-    "rate_rebar_nzd_per_t: not yet reviewed (date_checked is empty)"
+    "rate_concrete_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_drain_per_m: not yet reviewed (date_checked is empty)",
+    "rate_excavation_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_formwork_per_m2: not yet reviewed (date_checked is empty)",
+    "rate_rebar_per_t: not yet reviewed (date_checked is empty)"
   ]
 }

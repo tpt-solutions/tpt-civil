@@ -95,79 +95,79 @@ source = "project assumption"
 clause = "freeboard above the design flood level (placeholder)"
 date_checked = ""
 
-[values.rate_culvert_nzd_per_m_450]
+[values.rate_culvert_per_m_450]
 value = 300.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete culvert DN450, laid"
 date_checked = ""
 
-[values.rate_culvert_nzd_per_m_600]
+[values.rate_culvert_per_m_600]
 value = 420.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete culvert DN600, laid"
 date_checked = ""
 
-[values.rate_culvert_nzd_per_m_750]
+[values.rate_culvert_per_m_750]
 value = 580.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete culvert DN750, laid"
 date_checked = ""
 
-[values.rate_culvert_nzd_per_m_900]
+[values.rate_culvert_per_m_900]
 value = 780.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete culvert DN900, laid"
 date_checked = ""
 
-[values.rate_culvert_nzd_per_m_1050]
+[values.rate_culvert_per_m_1050]
 value = 1000.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete culvert DN1050, laid"
 date_checked = ""
 
-[values.rate_culvert_nzd_per_m_1200]
+[values.rate_culvert_per_m_1200]
 value = 1250.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete culvert DN1200, laid"
 date_checked = ""
 
-[values.rate_culvert_nzd_per_m_1350]
+[values.rate_culvert_per_m_1350]
 value = 1550.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete culvert DN1350, laid"
 date_checked = ""
 
-[values.rate_culvert_nzd_per_m_1500]
+[values.rate_culvert_per_m_1500]
 value = 1900.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete culvert DN1500, laid"
 date_checked = ""
 
-[values.rate_culvert_headwall_nzd_each]
+[values.rate_culvert_headwall_each]
 value = 12000.0
-unit = "NZD/each"
+unit = "currency/each"
 source = "project assumption"
 clause = "2026 placeholder: culvert headwall and wingwalls, one end"
 date_checked = ""
 
-[values.rate_spillway_nzd_per_m]
+[values.rate_spillway_per_m]
 value = 9000.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete spillway crest, per m of crest length"
 date_checked = ""
 
-[values.rate_embankment_nzd_per_m3]
+[values.rate_embankment_per_m3]
 value = 18.0
-unit = "NZD/m3"
+unit = "currency/m3"
 source = "project assumption"
 clause = "2026 placeholder: compacted earth embankment, placed"
 date_checked = ""

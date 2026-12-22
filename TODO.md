@@ -97,6 +97,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] Versioned generic project file (JSON with schema; crates/civil-project, format version 1)
 - [x] Rate and standards update process (docs/standards-update.md; owner names to be filled in)
 - [x] Region-neutral: no app is tied to one country. Each app reads a standards profile (--standards FILE); currency and tax label come from the profile; reference-nz is one profile. See docs/regions.md
+- [x] Generic placeholder profile per app (region GEN, currency CUR): apps/<app>/data/generic-si.toml, same keys as the reference. Labelled not a design basis or price. Rate keys are now currency-neutral (rate_*_per_m3, no _nzd). Covered by a test that runs every app with its generic profile.
 - [ ] Region profiles for a second (Australia) and third (UK) region: decided; values still need sources. US customary units not supported (SI only)
 - [x] Concept-level caveat text reviewed once per release: process in docs/release-checklist.md (step 1). First review happens at the next release.
 - [ ] Optional: building designer consumes civil-core (low priority)

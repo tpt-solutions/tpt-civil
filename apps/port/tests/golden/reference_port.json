@@ -73,10 +73,10 @@
   },
   "standards": "nz_port",
   "warnings": [
-    "rate_deck_concrete_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_dredging_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_fender_nzd_each: not yet reviewed (date_checked is empty)",
-    "rate_pile_nzd_per_m: not yet reviewed (date_checked is empty)"
+    "rate_deck_concrete_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_dredging_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_fender_each: not yet reviewed (date_checked is empty)",
+    "rate_pile_per_m: not yet reviewed (date_checked is empty)"
   ],
   "wharf": "Reference wharf (synthetic)"
 }

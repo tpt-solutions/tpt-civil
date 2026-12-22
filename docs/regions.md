@@ -4,9 +4,13 @@ tpt-civil is not tied to one country. Every number that depends on a place (desi
 coefficients, rates, currency) lives in a **standards profile**: a TOML file read at run time. The
 code is the same everywhere; the profile is what changes.
 
-The repository ships one profile, `reference-nz.toml` in each app's `data/` folder. It holds
-New Zealand **placeholder** values so the apps run end to end. It is a reference, not a design
-basis, and it does not make the software New Zealand-specific.
+Each app ships two profiles in its `data/` folder:
+
+- `reference-nz.toml`: New Zealand **placeholder** values so the apps run end to end. It is a
+  reference, not a design basis, and it does not make the software New Zealand-specific.
+- `generic-si.toml`: the same placeholder values with region `GEN` and currency `CUR`, for running
+  the tools in any region. Its rates are relative placeholders, not prices. It is not a design basis.
+  Copy it as the starting point for a real region (see below).
 
 ## Using a profile
 
@@ -47,9 +51,15 @@ produced it (`standards` in JSON, the currency heading in text and CSV).
 5. For the bridge, choose the loading basis for your region (`loading_*.toml`). Those files are
    reference only: no load values are entered yet.
 
+## Rate keys
+
+Rate keys are named by the work item and unit, for example `rate_concrete_per_m3`, with no currency
+in the name. The currency comes from `[meta]`, so the same key works in any currency. Renamed from
+the `_nzd` names in this release: a profile written before then must rename its rate keys.
+
 ## Limits to know about
 
-- **Units are SI only** (metres, m³/s, kPa, kW, NZD-style money as plain numbers). A profile
+- **Units are SI only** (metres, m³/s, kPa, kW, money as plain numbers). A profile
   cannot switch to imperial units. Doing so needs a unit layer and is a decision for the owner.
 - **Number formatting uses a full stop as the decimal point** in text and CSV output, whatever the
   region. Spreadsheets in some locales will need a locale-aware import.

@@ -88,86 +88,86 @@ source = "project assumption"
 clause = "longest storm duration tested for detention storage"
 date_checked = ""
 
-[values.rate_excavation_nzd_per_m3]
+[values.rate_excavation_per_m3]
 value = 40.0
-unit = "NZD/m3"
+unit = "currency/m3"
 source = "project assumption"
 clause = "2026 placeholder: trench excavation"
 date_checked = ""
 
-[values.rate_manhole_nzd_each]
+[values.rate_manhole_each]
 value = 6500.0
-unit = "NZD/each"
+unit = "currency/each"
 source = "project assumption"
 clause = "2026 placeholder: precast manhole, installed"
 date_checked = ""
 
-[values.rate_pond_excavation_nzd_per_m3]
+[values.rate_pond_excavation_per_m3]
 value = 28.0
-unit = "NZD/m3"
+unit = "currency/m3"
 source = "project assumption"
 clause = "2026 placeholder: detention pond excavation, cut to waste"
 date_checked = ""
 
-[values.rate_pipe_nzd_per_m_300]
+[values.rate_pipe_per_m_300]
 value = 180.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete pipe DN300, laid"
 date_checked = ""
 
-[values.rate_pipe_nzd_per_m_375]
+[values.rate_pipe_per_m_375]
 value = 230.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete pipe DN375, laid"
 date_checked = ""
 
-[values.rate_pipe_nzd_per_m_450]
+[values.rate_pipe_per_m_450]
 value = 290.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete pipe DN450, laid"
 date_checked = ""
 
-[values.rate_pipe_nzd_per_m_525]
+[values.rate_pipe_per_m_525]
 value = 360.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete pipe DN525, laid"
 date_checked = ""
 
-[values.rate_pipe_nzd_per_m_600]
+[values.rate_pipe_per_m_600]
 value = 450.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete pipe DN600, laid"
 date_checked = ""
 
-[values.rate_pipe_nzd_per_m_750]
+[values.rate_pipe_per_m_750]
 value = 650.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete pipe DN750, laid"
 date_checked = ""
 
-[values.rate_pipe_nzd_per_m_900]
+[values.rate_pipe_per_m_900]
 value = 900.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete pipe DN900, laid"
 date_checked = ""
 
-[values.rate_pipe_nzd_per_m_1050]
+[values.rate_pipe_per_m_1050]
 value = 1150.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete pipe DN1050, laid"
 date_checked = ""
 
-[values.rate_pipe_nzd_per_m_1200]
+[values.rate_pipe_per_m_1200]
 value = 1400.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: concrete pipe DN1200, laid"
 date_checked = ""

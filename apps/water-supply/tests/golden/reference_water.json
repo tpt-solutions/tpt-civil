@@ -202,17 +202,17 @@
   },
   "standards": "nz_water",
   "warnings": [
-    "rate_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_pump_nzd_per_kw: not yet reviewed (date_checked is empty)",
-    "rate_pump_station_nzd_each: not yet reviewed (date_checked is empty)",
-    "rate_reservoir_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_water_main_nzd_per_m_100: not yet reviewed (date_checked is empty)",
-    "rate_water_main_nzd_per_m_150: not yet reviewed (date_checked is empty)",
-    "rate_water_main_nzd_per_m_200: not yet reviewed (date_checked is empty)",
-    "rate_water_main_nzd_per_m_250: not yet reviewed (date_checked is empty)",
-    "rate_water_main_nzd_per_m_300: not yet reviewed (date_checked is empty)",
-    "rate_water_main_nzd_per_m_375: not yet reviewed (date_checked is empty)",
-    "rate_water_main_nzd_per_m_450: not yet reviewed (date_checked is empty)",
-    "rate_water_main_nzd_per_m_600: not yet reviewed (date_checked is empty)"
+    "rate_excavation_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_pump_per_kw: not yet reviewed (date_checked is empty)",
+    "rate_pump_station_each: not yet reviewed (date_checked is empty)",
+    "rate_reservoir_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_water_main_per_m_100: not yet reviewed (date_checked is empty)",
+    "rate_water_main_per_m_150: not yet reviewed (date_checked is empty)",
+    "rate_water_main_per_m_200: not yet reviewed (date_checked is empty)",
+    "rate_water_main_per_m_250: not yet reviewed (date_checked is empty)",
+    "rate_water_main_per_m_300: not yet reviewed (date_checked is empty)",
+    "rate_water_main_per_m_375: not yet reviewed (date_checked is empty)",
+    "rate_water_main_per_m_450: not yet reviewed (date_checked is empty)",
+    "rate_water_main_per_m_600: not yet reviewed (date_checked is empty)"
   ]
 }

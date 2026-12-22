@@ -129,17 +129,17 @@
   ],
   "standards": "nz_drainage",
   "warnings": [
-    "rate_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_manhole_nzd_each: not yet reviewed (date_checked is empty)",
-    "rate_pipe_nzd_per_m_1050: not yet reviewed (date_checked is empty)",
-    "rate_pipe_nzd_per_m_1200: not yet reviewed (date_checked is empty)",
-    "rate_pipe_nzd_per_m_300: not yet reviewed (date_checked is empty)",
-    "rate_pipe_nzd_per_m_375: not yet reviewed (date_checked is empty)",
-    "rate_pipe_nzd_per_m_450: not yet reviewed (date_checked is empty)",
-    "rate_pipe_nzd_per_m_525: not yet reviewed (date_checked is empty)",
-    "rate_pipe_nzd_per_m_600: not yet reviewed (date_checked is empty)",
-    "rate_pipe_nzd_per_m_750: not yet reviewed (date_checked is empty)",
-    "rate_pipe_nzd_per_m_900: not yet reviewed (date_checked is empty)",
-    "rate_pond_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)"
+    "rate_excavation_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_manhole_each: not yet reviewed (date_checked is empty)",
+    "rate_pipe_per_m_1050: not yet reviewed (date_checked is empty)",
+    "rate_pipe_per_m_1200: not yet reviewed (date_checked is empty)",
+    "rate_pipe_per_m_300: not yet reviewed (date_checked is empty)",
+    "rate_pipe_per_m_375: not yet reviewed (date_checked is empty)",
+    "rate_pipe_per_m_450: not yet reviewed (date_checked is empty)",
+    "rate_pipe_per_m_525: not yet reviewed (date_checked is empty)",
+    "rate_pipe_per_m_600: not yet reviewed (date_checked is empty)",
+    "rate_pipe_per_m_750: not yet reviewed (date_checked is empty)",
+    "rate_pipe_per_m_900: not yet reviewed (date_checked is empty)",
+    "rate_pond_excavation_per_m3: not yet reviewed (date_checked is empty)"
   ]
 }

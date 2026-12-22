@@ -253,43 +253,43 @@ pub fn boq(d: &RoadDerived, standards: &StandardsSet) -> Result<Boq, RoadError> 
             item: "Excavation (cut to waste)".into(),
             quantity: d.cut_m3,
             unit: "m3",
-            rate_key: "rate_excavation_nzd_per_m3",
+            rate_key: "rate_excavation_per_m3",
         },
         BoqInput {
             item: "Fill (embankment)".into(),
             quantity: d.fill_m3,
             unit: "m3",
-            rate_key: "rate_fill_nzd_per_m3",
+            rate_key: "rate_fill_per_m3",
         },
         BoqInput {
             item: "Subbase".into(),
             quantity: d.subbase_m3,
             unit: "m3",
-            rate_key: "rate_subbase_nzd_per_m3",
+            rate_key: "rate_subbase_per_m3",
         },
         BoqInput {
             item: "Base course".into(),
             quantity: d.base_m3,
             unit: "m3",
-            rate_key: "rate_base_nzd_per_m3",
+            rate_key: "rate_base_per_m3",
         },
         BoqInput {
             item: "Asphalt".into(),
             quantity: d.asphalt_m3,
             unit: "m3",
-            rate_key: "rate_asphalt_nzd_per_m3",
+            rate_key: "rate_asphalt_per_m3",
         },
         BoqInput {
             item: "Table drains (both sides)".into(),
             quantity: d.table_drain_m,
             unit: "m",
-            rate_key: "rate_table_drain_nzd_per_m",
+            rate_key: "rate_table_drain_per_m",
         },
         BoqInput {
             item: "Subsoil drains".into(),
             quantity: d.subsoil_drain_m,
             unit: "m",
-            rate_key: "rate_subsoil_drain_nzd_per_m",
+            rate_key: "rate_subsoil_drain_per_m",
         },
     ];
     Ok(build_boq(&inputs, &Rates(standards), d.length_m, "m")?)
@@ -468,7 +468,7 @@ mod tests {
         assert!(r
             .warnings
             .iter()
-            .any(|w| w.starts_with("rate_asphalt_nzd_per_m3") && w.contains("not yet reviewed")));
+            .any(|w| w.starts_with("rate_asphalt_per_m3") && w.contains("not yet reviewed")));
     }
 
     #[test]

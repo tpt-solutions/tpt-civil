@@ -1057,12 +1057,12 @@
   "standards": "nz_tunnel",
   "tunnel": "Reference 1.1 km tunnel (synthetic)",
   "warnings": [
-    "rate_backfill_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_box_concrete_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_open_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_portal_nzd_each: not yet reviewed (date_checked is empty)",
-    "rate_segment_lining_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_tbm_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_backfill_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_box_concrete_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_open_excavation_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_portal_each: not yet reviewed (date_checked is empty)",
+    "rate_segment_lining_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_tbm_excavation_per_m3: not yet reviewed (date_checked is empty)",
     "all cut-and-cover: chainage 130-140 m: open cut depth 15.2 m exceeds 15 m",
     "mixed by cover: chainage 1000-1010 m: open cut depth 15.0 m exceeds 15 m"
   ]

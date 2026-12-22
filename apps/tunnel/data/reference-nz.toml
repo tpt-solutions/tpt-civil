@@ -58,44 +58,44 @@ source = "project assumption"
 clause = "open cut depth above which a warning is raised (support and dewatering cost rise sharply)"
 date_checked = ""
 
-[values.rate_tbm_excavation_nzd_per_m3]
+[values.rate_tbm_excavation_per_m3]
 value = 1200.0
-unit = "NZD/m3"
+unit = "currency/m3"
 source = "project assumption"
 clause = "2026 placeholder: tunnel boring machine excavation, per m3 of bore, incl. amortised TBM"
 date_checked = ""
 
-[values.rate_segment_lining_nzd_per_m3]
+[values.rate_segment_lining_per_m3]
 value = 2500.0
-unit = "NZD/m3"
+unit = "currency/m3"
 source = "project assumption"
 clause = "2026 placeholder: precast segmental lining, installed"
 date_checked = ""
 
-[values.rate_open_excavation_nzd_per_m3]
+[values.rate_open_excavation_per_m3]
 value = 40.0
-unit = "NZD/m3"
+unit = "currency/m3"
 source = "project assumption"
 clause = "2026 placeholder: open cut excavation with support"
 date_checked = ""
 
-[values.rate_box_concrete_nzd_per_m3]
+[values.rate_box_concrete_per_m3]
 value = 1100.0
-unit = "NZD/m3"
+unit = "currency/m3"
 source = "project assumption"
 clause = "2026 placeholder: reinforced cast-in-place box, placed"
 date_checked = ""
 
-[values.rate_backfill_nzd_per_m3]
+[values.rate_backfill_per_m3]
 value = 30.0
-unit = "NZD/m3"
+unit = "currency/m3"
 source = "project assumption"
 clause = "2026 placeholder: compacted backfill to a cut-and-cover box"
 date_checked = ""
 
-[values.rate_portal_nzd_each]
+[values.rate_portal_each]
 value = 250000.0
-unit = "NZD/each"
+unit = "currency/each"
 source = "project assumption"
 clause = "2026 placeholder: tunnel portal structure, one end"
 date_checked = ""

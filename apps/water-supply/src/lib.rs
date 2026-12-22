@@ -39,14 +39,14 @@ pub fn standards_from(path: Option<&std::path::Path>) -> Result<StandardsSet, St
 /// Standard water main sizes, mm, ascending. Each has a rate key in the standards file.
 pub const CATALOGUE_MM: [u32; 8] = [100, 150, 200, 250, 300, 375, 450, 600];
 const RATE_KEYS: [&str; 8] = [
-    "rate_water_main_nzd_per_m_100",
-    "rate_water_main_nzd_per_m_150",
-    "rate_water_main_nzd_per_m_200",
-    "rate_water_main_nzd_per_m_250",
-    "rate_water_main_nzd_per_m_300",
-    "rate_water_main_nzd_per_m_375",
-    "rate_water_main_nzd_per_m_450",
-    "rate_water_main_nzd_per_m_600",
+    "rate_water_main_per_m_100",
+    "rate_water_main_per_m_150",
+    "rate_water_main_per_m_200",
+    "rate_water_main_per_m_250",
+    "rate_water_main_per_m_300",
+    "rate_water_main_per_m_375",
+    "rate_water_main_per_m_450",
+    "rate_water_main_per_m_600",
 ];
 
 /// Hydraulic power constant: ρ·g with ρ = 1000 kg/m³ gives 9.81 kW per (m³/s · m).
@@ -448,26 +448,26 @@ pub fn boq(d: &Design, std: &Std) -> Result<Boq, WaterError> {
         item: "Trench excavation".into(),
         quantity: d.pipes.iter().map(|p| p.trench_m3).sum(),
         unit: "m3",
-        rate_key: "rate_excavation_nzd_per_m3",
+        rate_key: "rate_excavation_per_m3",
     });
     inputs.push(BoqInput {
         item: "Reservoir storage".into(),
         quantity: d.reservoir_volume_m3,
         unit: "m3",
-        rate_key: "rate_reservoir_nzd_per_m3",
+        rate_key: "rate_reservoir_per_m3",
     });
     if let Some(p) = d.pump.as_ref().filter(|p| p.head_m > 0.0) {
         inputs.push(BoqInput {
             item: "Pump station".into(),
             quantity: 1.0,
             unit: "each",
-            rate_key: "rate_pump_station_nzd_each",
+            rate_key: "rate_pump_station_each",
         });
         inputs.push(BoqInput {
             item: "Pump duty".into(),
             quantity: p.power_kw,
             unit: "kW",
-            rate_key: "rate_pump_nzd_per_kw",
+            rate_key: "rate_pump_per_kw",
         });
     }
     let total_pipe_m: f64 = d.pipes.iter().map(|p| p.length_m).sum();

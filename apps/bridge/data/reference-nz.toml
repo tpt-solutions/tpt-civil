@@ -345,51 +345,51 @@ clause = "typical reinforced bridge concrete density, indicative"
 date_checked = ""
 
 # Indicative NZD rates, ex GST. Placeholders: replace with dated sources.
-[values.rate_concrete_nzd_per_m3]
+[values.rate_concrete_per_m3]
 value = 520.0
-unit = "NZD/m3"
+unit = "currency/m3"
 source = "project assumption"
 clause = "2026 placeholder for N40; replace with dated supplier data"
 date_checked = ""
 
-[values.rate_reinforcing_nzd_per_t]
+[values.rate_reinforcing_per_t]
 value = 2600.0
-unit = "NZD/t"
+unit = "currency/t"
 source = "project assumption"
 clause = "2026 placeholder"
 date_checked = ""
 
-[values.rate_structural_steel_nzd_per_t]
+[values.rate_structural_steel_per_t]
 value = 5500.0
-unit = "NZD/t"
+unit = "currency/t"
 source = "project assumption"
 clause = "2026 placeholder, fabricated and erected"
 date_checked = ""
 
-[values.rate_formwork_nzd_per_m2]
+[values.rate_formwork_per_m2]
 value = 95.0
-unit = "NZD/m2"
+unit = "currency/m2"
 source = "project assumption"
 clause = "2026 placeholder"
 date_checked = ""
 
-[values.rate_pile_nzd_per_m]
+[values.rate_pile_per_m]
 value = 420.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder, bored pile installed"
 date_checked = ""
 
-[values.rate_bearing_nzd_each]
+[values.rate_bearing_each]
 value = 4500.0
-unit = "NZD/each"
+unit = "currency/each"
 source = "project assumption"
 clause = "2026 placeholder, elastomeric bearing supplied and fixed"
 date_checked = ""
 
-[values.rate_expansion_joint_nzd_per_m]
+[values.rate_expansion_joint_per_m]
 value = 1800.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder, finger or strip joint"
 date_checked = ""

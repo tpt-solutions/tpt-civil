@@ -1,0 +1,137 @@
+# Generic placeholder profile for the retaining-wall model (region GEN, currency CUR).
+#
+# The values are the reference placeholders, relabelled. They come from no design code and no
+# rate source, so they are NOT a design basis or a price. Their only use is to run the tool for
+# any region and see the shape of its output. For a real region, copy this file and replace every
+# value with one from that region's design code or dated rate source (see docs/regions.md).
+#
+# Rates are in unit currency CUR. They are relative placeholders for comparing options.
+[meta]
+name = "generic_retaining_wall"
+region = "GEN"
+currency = "CUR"
+tax_label = "placeholder"
+concrete_grade = "C32 (f'c = 32 MPa)"
+
+# Material and loads
+[values.soil_unit_weight_kn_m3]
+value = 18.0
+unit = "kN/m3"
+source = "generic placeholder"
+clause = "typical granular backfill, bulk density"
+date_checked = ""
+
+[values.active_earth_coefficient_ka]
+value = 0.3333333333333333
+unit = "-"
+source = "generic placeholder"
+clause = "Rankine active coefficient for level backfill, phi' about 30 deg (indicative)"
+date_checked = ""
+
+[values.load_factor_earth]
+value = 1.35
+unit = "-"
+source = "generic placeholder"
+clause = "ULS earth pressure factor, indicative; check against the applicable loading standard"
+date_checked = ""
+
+[values.rebar_kg_per_m3]
+value = 110.0
+unit = "kg/m3"
+source = "generic placeholder"
+clause = "typical reinforced wall density (indicative)"
+date_checked = ""
+
+# Preliminary proportions (spec 5.3)
+[values.min_stem_thickness_m]
+value = 0.2
+unit = "m"
+source = "generic placeholder"
+clause = "preliminary minimum stem thickness"
+date_checked = ""
+
+[values.min_base_thickness_m]
+value = 0.3
+unit = "m"
+source = "generic placeholder"
+clause = "preliminary minimum base thickness"
+date_checked = ""
+
+[values.wall_thickness_ratio]
+value = 0.1
+unit = "-"
+source = "generic placeholder"
+clause = "stem and base thickness = H/10, rule of thumb, not a code requirement"
+date_checked = ""
+
+[values.cantilever_base_ratio]
+value = 0.6
+unit = "-"
+source = "generic placeholder"
+clause = "cantilever base width = 0.6 H, rule of thumb, not a code requirement"
+date_checked = ""
+
+[values.gravity_base_ratio]
+value = 0.55
+unit = "-"
+source = "generic placeholder"
+clause = "gravity base width = 0.55 H, rule of thumb, not a code requirement"
+date_checked = ""
+
+[values.gravity_top_width_m]
+value = 0.3
+unit = "m"
+source = "generic placeholder"
+clause = "gravity wall top width"
+date_checked = ""
+
+# Excavation allowances (spec 5.8)
+[values.excavation_width_allowance_m]
+value = 0.5
+unit = "m"
+source = "generic placeholder"
+clause = "working space added to the base width"
+date_checked = ""
+
+[values.excavation_depth_allowance_m]
+value = 0.3
+unit = "m"
+source = "generic placeholder"
+clause = "over-excavation added to the wall height"
+date_checked = ""
+
+# Indicative rates in unit currency CUR (spec 5.5). Placeholders: replace with a dated source.
+[values.rate_concrete_per_m3]
+value = 450.0
+unit = "currency/m3"
+source = "generic placeholder"
+clause = "2026 placeholder; replace with dated supplier or BCI data"
+date_checked = ""
+
+[values.rate_rebar_per_t]
+value = 2600.0
+unit = "currency/t"
+source = "generic placeholder"
+clause = "2026 placeholder; replace with dated supplier or BCI data"
+date_checked = ""
+
+[values.rate_excavation_per_m3]
+value = 40.0
+unit = "currency/m3"
+source = "generic placeholder"
+clause = "2026 placeholder; replace with dated supplier or BCI data"
+date_checked = ""
+
+[values.rate_drain_per_m]
+value = 90.0
+unit = "currency/m"
+source = "generic placeholder"
+clause = "2026 placeholder; replace with dated supplier or BCI data"
+date_checked = ""
+
+[values.rate_formwork_per_m2]
+value = 65.0
+unit = "currency/m2"
+source = "generic placeholder"
+clause = "2026 placeholder; replace with dated supplier or BCI data"
+date_checked = ""

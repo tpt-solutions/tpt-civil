@@ -31,30 +31,30 @@ source = "project assumption"
 clause = "spacing of fender units along the berth face (placeholder)"
 date_checked = ""
 
-[values.rate_pile_nzd_per_m]
+[values.rate_pile_per_m]
 value = 2200.0
-unit = "NZD/m"
+unit = "currency/m"
 source = "project assumption"
 clause = "2026 placeholder: marine pile, supplied, driven and cut off, per m of pile length"
 date_checked = ""
 
-[values.rate_deck_concrete_nzd_per_m3]
+[values.rate_deck_concrete_per_m3]
 value = 1000.0
-unit = "NZD/m3"
+unit = "currency/m3"
 source = "project assumption"
 clause = "2026 placeholder: reinforced deck concrete, placed"
 date_checked = ""
 
-[values.rate_fender_nzd_each]
+[values.rate_fender_each]
 value = 85000.0
-unit = "NZD/each"
+unit = "currency/each"
 source = "project assumption"
 clause = "2026 placeholder: fender unit, supplied and installed"
 date_checked = ""
 
-[values.rate_dredging_nzd_per_m3]
+[values.rate_dredging_per_m3]
 value = 25.0
-unit = "NZD/m3"
+unit = "currency/m3"
 source = "project assumption"
 clause = "2026 placeholder: capital dredging, in situ, disposal included"
 date_checked = ""

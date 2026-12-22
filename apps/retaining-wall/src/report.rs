@@ -426,7 +426,7 @@ mod tests {
         assert!(r
             .warnings
             .iter()
-            .any(|w| w.contains("rate_concrete_nzd_per_m3") && w.contains("not yet reviewed")));
+            .any(|w| w.contains("rate_concrete_per_m3") && w.contains("not yet reviewed")));
     }
 
     #[test]

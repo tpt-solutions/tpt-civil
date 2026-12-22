@@ -627,3 +627,68 @@ mod tests {
         assert!(exchange(huge_head.as_bytes()).starts_with("HTTP/1.1 431"));
     }
 }
+
+#[cfg(test)]
+mod generic_profile_tests {
+    use super::*;
+
+    /// Every app runs with its generic placeholder profile, and the output names the generic
+    /// currency. A missing key or bad [meta] in any generic profile fails here.
+    #[test]
+    fn every_app_runs_with_its_generic_profile() {
+        let generic: [(&str, &str); 9] = [
+            (
+                "retaining-wall",
+                include_str!("../../../apps/retaining-wall/data/generic-si.toml"),
+            ),
+            (
+                "road",
+                include_str!("../../../apps/road/data/generic-si.toml"),
+            ),
+            (
+                "bridge",
+                include_str!("../../../apps/bridge/data/generic-si.toml"),
+            ),
+            (
+                "drainage",
+                include_str!("../../../apps/drainage/data/generic-si.toml"),
+            ),
+            (
+                "water-supply",
+                include_str!("../../../apps/water-supply/data/generic-si.toml"),
+            ),
+            (
+                "dam-culvert",
+                include_str!("../../../apps/dam-culvert/data/generic-si.toml"),
+            ),
+            (
+                "tunnel",
+                include_str!("../../../apps/tunnel/data/generic-si.toml"),
+            ),
+            (
+                "airfield",
+                include_str!("../../../apps/airfield/data/generic-si.toml"),
+            ),
+            (
+                "port",
+                include_str!("../../../apps/port/data/generic-si.toml"),
+            ),
+        ];
+        let today = Date::parse("2026-12-23").unwrap();
+        for (app, text) in generic {
+            let req = Request {
+                app: app.into(),
+                format: Format::Text,
+                standards: Some(text.into()),
+                inputs: None,
+            };
+            let out =
+                run(&req, today).unwrap_or_else(|e| panic!("{app} with generic profile: {e}"));
+            assert!(
+                out.body.contains("CUR placeholder"),
+                "{app} does not show the generic currency"
+            );
+            assert!(!out.body.contains("NZD"), "{app} output still mentions NZD");
+        }
+    }
+}

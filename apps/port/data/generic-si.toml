@@ -1,0 +1,63 @@
+# Generic placeholder profile for the port model (region GEN, currency CUR).
+#
+# The values are the reference placeholders, relabelled. They come from no design code and no
+# rate source, so they are NOT a design basis or a price. Their only use is to run the tool for
+# any region and see the shape of its output. For a real region, copy this file and replace every
+# value with one from that region's design code or dated rate source (see docs/regions.md).
+#
+# Rates are in unit currency CUR. They are relative placeholders for comparing options.
+[meta]
+name = "generic_port"
+region = "GEN"
+currency = "CUR"
+tax_label = "placeholder"
+basis = "project assumptions; no berthing energy, vessel, wave, or geotechnical design is applied"
+
+[values.dredge_overdredge_m]
+value = 0.5
+unit = "m"
+source = "generic placeholder"
+clause = "allowance dredged below design depth (overdredge)"
+date_checked = ""
+
+[values.dredge_apron_margin_m]
+value = 20.0
+unit = "m"
+source = "generic placeholder"
+clause = "dredged margin beyond the deck footprint on each side"
+date_checked = ""
+
+[values.fender_spacing_m]
+value = 12.0
+unit = "m"
+source = "generic placeholder"
+clause = "spacing of fender units along the berth face (placeholder)"
+date_checked = ""
+
+[values.rate_pile_per_m]
+value = 2200.0
+unit = "currency/m"
+source = "generic placeholder"
+clause = "2026 placeholder: marine pile, supplied, driven and cut off, per m of pile length"
+date_checked = ""
+
+[values.rate_deck_concrete_per_m3]
+value = 1000.0
+unit = "currency/m3"
+source = "generic placeholder"
+clause = "2026 placeholder: reinforced deck concrete, placed"
+date_checked = ""
+
+[values.rate_fender_each]
+value = 85000.0
+unit = "currency/each"
+source = "generic placeholder"
+clause = "2026 placeholder: fender unit, supplied and installed"
+date_checked = ""
+
+[values.rate_dredging_per_m3]
+value = 25.0
+unit = "currency/m3"
+source = "generic placeholder"
+clause = "2026 placeholder: capital dredging, in situ, disposal included"
+date_checked = ""

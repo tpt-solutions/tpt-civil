@@ -336,31 +336,31 @@ pub fn boq(d: &Derived, s: &Standards) -> Result<Boq, BoqError> {
             item: "Excavation".into(),
             quantity: d.excavation_m3,
             unit: "m3",
-            rate_key: "rate_excavation_nzd_per_m3",
+            rate_key: "rate_excavation_per_m3",
         },
         BoqInput {
             item: format!("Concrete {}", s.concrete_label),
             quantity: d.concrete_m3,
             unit: "m3",
-            rate_key: "rate_concrete_nzd_per_m3",
+            rate_key: "rate_concrete_per_m3",
         },
         BoqInput {
             item: "Formwork".into(),
             quantity: d.formwork_m2,
             unit: "m2",
-            rate_key: "rate_formwork_nzd_per_m2",
+            rate_key: "rate_formwork_per_m2",
         },
         BoqInput {
             item: "Reinforcement".into(),
             quantity: d.rebar_t,
             unit: "t",
-            rate_key: "rate_rebar_nzd_per_t",
+            rate_key: "rate_rebar_per_t",
         },
         BoqInput {
             item: "Subsoil drain".into(),
             quantity: d.drain_m,
             unit: "m",
-            rate_key: "rate_drain_nzd_per_m",
+            rate_key: "rate_drain_per_m",
         },
     ];
     build_boq(&inputs, s, d.face_area_m2, "m2")
@@ -610,7 +610,7 @@ mod tests {
     fn standards_are_typed_and_cover_every_rate() {
         let s = std_();
         assert_eq!(s.rates.len(), 5);
-        assert_eq!(s.unit_rate("rate_concrete_nzd_per_m3"), Some(450.0));
+        assert_eq!(s.unit_rate("rate_concrete_per_m3"), Some(450.0));
         assert_eq!(s.unit_rate("rate_unknown"), None);
     }
 }

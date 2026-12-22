@@ -1,0 +1,105 @@
+# Generic placeholder profile for the tunnel model (region GEN, currency CUR).
+#
+# The values are the reference placeholders, relabelled. They come from no design code and no
+# rate source, so they are NOT a design basis or a price. Their only use is to run the tool for
+# any region and see the shape of its output. For a real region, copy this file and replace every
+# value with one from that region's design code or dated rate source (see docs/regions.md).
+#
+# Rates are in unit currency CUR. They are relative placeholders for comparing options.
+[meta]
+name = "generic_tunnel"
+region = "GEN"
+currency = "CUR"
+tax_label = "placeholder"
+basis = "project assumptions; no geotechnical model or ground classes are included"
+
+[values.lining_min_m]
+value = 0.25
+unit = "m"
+source = "generic placeholder"
+clause = "minimum final lining thickness"
+date_checked = ""
+
+[values.lining_span_ratio]
+value = 0.06
+unit = "-"
+source = "generic placeholder"
+clause = "lining thickness as a fraction of the internal span (width or diameter); placeholder rule"
+date_checked = ""
+
+[values.excavation_overbreak_m]
+value = 0.15
+unit = "m"
+source = "generic placeholder"
+clause = "radial overbreak beyond the outer lining line for bored excavation"
+date_checked = ""
+
+[values.bored_min_cover_m]
+value = 8.0
+unit = "m"
+source = "generic placeholder"
+clause = "cover from ground to crown at or above which the mixed option is bored; below it, cut-and-cover"
+date_checked = ""
+
+[values.cut_cover_working_space_m]
+value = 1.0
+unit = "m"
+source = "generic placeholder"
+clause = "working space each side of the outer lining in an open cut"
+date_checked = ""
+
+[values.cut_cover_base_m]
+value = 0.3
+unit = "m"
+source = "generic placeholder"
+clause = "base slab or blinding below the outer invert of a cut-and-cover box"
+date_checked = ""
+
+[values.max_open_cut_depth_m]
+value = 15.0
+unit = "m"
+source = "generic placeholder"
+clause = "open cut depth above which a warning is raised (support and dewatering cost rise sharply)"
+date_checked = ""
+
+[values.rate_tbm_excavation_per_m3]
+value = 1200.0
+unit = "currency/m3"
+source = "generic placeholder"
+clause = "2026 placeholder: tunnel boring machine excavation, per m3 of bore, incl. amortised TBM"
+date_checked = ""
+
+[values.rate_segment_lining_per_m3]
+value = 2500.0
+unit = "currency/m3"
+source = "generic placeholder"
+clause = "2026 placeholder: precast segmental lining, installed"
+date_checked = ""
+
+[values.rate_open_excavation_per_m3]
+value = 40.0
+unit = "currency/m3"
+source = "generic placeholder"
+clause = "2026 placeholder: open cut excavation with support"
+date_checked = ""
+
+[values.rate_box_concrete_per_m3]
+value = 1100.0
+unit = "currency/m3"
+source = "generic placeholder"
+clause = "2026 placeholder: reinforced cast-in-place box, placed"
+date_checked = ""
+
+[values.rate_backfill_per_m3]
+value = 30.0
+unit = "currency/m3"
+source = "generic placeholder"
+clause = "2026 placeholder: compacted backfill to a cut-and-cover box"
+date_checked = ""
+
+[values.rate_portal_each]
+value = 250000.0
+unit = "currency/each"
+source = "generic placeholder"
+clause = "2026 placeholder: tunnel portal structure, one end"
+date_checked = ""

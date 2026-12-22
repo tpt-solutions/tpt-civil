@@ -1,0 +1,175 @@
+# Generic placeholder profile for the dam-culvert model (region GEN, currency CUR).
+#
+# The values are the reference placeholders, relabelled. They come from no design code and no
+# rate source, so they are NOT a design basis or a price. Their only use is to run the tool for
+# any region and see the shape of its output. For a real region, copy this file and replace every
+# value with one from that region's design code or dated rate source (see docs/regions.md).
+#
+# Rates are in unit currency CUR. They are relative placeholders for comparing options.
+[meta]
+name = "generic_dam_culvert"
+region = "GEN"
+currency = "CUR"
+tax_label = "placeholder"
+coefficient_basis = "project assumptions; verify against the applicable culvert and dam safety references"
+
+[values.culvert_orifice_cd]
+value = 0.6
+unit = "-"
+source = "generic placeholder"
+clause = "inlet-control orifice discharge coefficient, submerged inlet; check HDS-5"
+date_checked = ""
+
+[values.culvert_weir_cw]
+value = 1.7
+unit = "-"
+source = "generic placeholder"
+clause = "inlet-control weir coefficient for a circular barrel, Q = Cw D H^1.5; check HDS-5"
+date_checked = ""
+
+[values.culvert_transition_hd]
+value = 1.2
+unit = "-"
+source = "generic placeholder"
+clause = "headwater to diameter ratio where inlet control changes from weir to orifice flow"
+date_checked = ""
+
+[values.culvert_entrance_ke]
+value = 0.5
+unit = "-"
+source = "generic placeholder"
+clause = "entrance loss coefficient for outlet control (conservative typical value)"
+date_checked = ""
+
+[values.culvert_manning_n]
+value = 0.013
+unit = "-"
+source = "generic placeholder"
+clause = "Manning roughness for concrete barrel"
+date_checked = ""
+
+[values.culvert_max_velocity_ms]
+value = 6.0
+unit = "m/s"
+source = "generic placeholder"
+clause = "maximum barrel velocity before outlet protection is needed"
+date_checked = ""
+
+[values.weir_francis_coeff]
+value = 1.84
+unit = "m^0.5/s"
+source = "Francis formula, metric form Q = 1.84 (L - 0.1 n H) H^1.5"
+clause = "sharp-crested weir, end contraction term 0.1 per end"
+date_checked = ""
+
+[values.weir_end_contraction_coeff]
+value = 0.1
+unit = "-"
+source = "Francis formula"
+clause = "end contraction factor per contracted end (0.1 H per end)"
+date_checked = ""
+
+[values.dam_upstream_slope]
+value = 2.5
+unit = "H:V"
+source = "generic placeholder"
+clause = "upstream embankment slope, horizontal per vertical (placeholder)"
+date_checked = ""
+
+[values.dam_downstream_slope]
+value = 2.0
+unit = "H:V"
+source = "generic placeholder"
+clause = "downstream embankment slope, horizontal per vertical (placeholder)"
+date_checked = ""
+
+[values.dam_crest_width_m]
+value = 6.0
+unit = "m"
+source = "generic placeholder"
+clause = "embankment crest width (placeholder; set by the dam safety engineer)"
+date_checked = ""
+
+[values.dam_freeboard_m]
+value = 1.0
+unit = "m"
+source = "generic placeholder"
+clause = "freeboard above the design flood level (placeholder)"
+date_checked = ""
+
+[values.rate_culvert_per_m_450]
+value = 300.0
+unit = "currency/m"
+source = "generic placeholder"
+clause = "2026 placeholder: concrete culvert DN450, laid"
+date_checked = ""
+
+[values.rate_culvert_per_m_600]
+value = 420.0
+unit = "currency/m"
+source = "generic placeholder"
+clause = "2026 placeholder: concrete culvert DN600, laid"
+date_checked = ""
+
+[values.rate_culvert_per_m_750]
+value = 580.0
+unit = "currency/m"
+source = "generic placeholder"
+clause = "2026 placeholder: concrete culvert DN750, laid"
+date_checked = ""
+
+[values.rate_culvert_per_m_900]
+value = 780.0
+unit = "currency/m"
+source = "generic placeholder"
+clause = "2026 placeholder: concrete culvert DN900, laid"
+date_checked = ""
+
+[values.rate_culvert_per_m_1050]
+value = 1000.0
+unit = "currency/m"
+source = "generic placeholder"
+clause = "2026 placeholder: concrete culvert DN1050, laid"
+date_checked = ""
+
+[values.rate_culvert_per_m_1200]
+value = 1250.0
+unit = "currency/m"
+source = "generic placeholder"
+clause = "2026 placeholder: concrete culvert DN1200, laid"
+date_checked = ""
+
+[values.rate_culvert_per_m_1350]
+value = 1550.0
+unit = "currency/m"
+source = "generic placeholder"
+clause = "2026 placeholder: concrete culvert DN1350, laid"
+date_checked = ""
+
+[values.rate_culvert_per_m_1500]
+value = 1900.0
+unit = "currency/m"
+source = "generic placeholder"
+clause = "2026 placeholder: concrete culvert DN1500, laid"
+date_checked = ""
+
+[values.rate_culvert_headwall_each]
+value = 12000.0
+unit = "currency/each"
+source = "generic placeholder"
+clause = "2026 placeholder: culvert headwall and wingwalls, one end"
+date_checked = ""
+
+[values.rate_spillway_per_m]
+value = 9000.0
+unit = "currency/m"
+source = "generic placeholder"
+clause = "2026 placeholder: concrete spillway crest, per m of crest length"
+date_checked = ""
+
+[values.rate_embankment_per_m3]
+value = 18.0
+unit = "currency/m3"
+source = "generic placeholder"
+clause = "2026 placeholder: compacted earth embankment, placed"
+date_checked = ""

@@ -469,37 +469,37 @@ pub fn option_boq(q: &Quantities, std: &Std, length_m: f64) -> Result<Boq, Tunne
             item: "Bored excavation (TBM)".into(),
             quantity: q.bored_excavation_m3,
             unit: "m3",
-            rate_key: "rate_tbm_excavation_nzd_per_m3",
+            rate_key: "rate_tbm_excavation_per_m3",
         },
         BoqInput {
             item: "Precast segmental lining".into(),
             quantity: q.segment_lining_m3,
             unit: "m3",
-            rate_key: "rate_segment_lining_nzd_per_m3",
+            rate_key: "rate_segment_lining_per_m3",
         },
         BoqInput {
             item: "Cut-and-cover excavation".into(),
             quantity: q.open_excavation_m3,
             unit: "m3",
-            rate_key: "rate_open_excavation_nzd_per_m3",
+            rate_key: "rate_open_excavation_per_m3",
         },
         BoqInput {
             item: "Cut-and-cover reinforced box".into(),
             quantity: q.box_concrete_m3,
             unit: "m3",
-            rate_key: "rate_box_concrete_nzd_per_m3",
+            rate_key: "rate_box_concrete_per_m3",
         },
         BoqInput {
             item: "Backfill over cut-and-cover box".into(),
             quantity: q.backfill_m3,
             unit: "m3",
-            rate_key: "rate_backfill_nzd_per_m3",
+            rate_key: "rate_backfill_per_m3",
         },
         BoqInput {
             item: "Tunnel portals".into(),
             quantity: q.portals as f64,
             unit: "each",
-            rate_key: "rate_portal_nzd_each",
+            rate_key: "rate_portal_each",
         },
     ];
     lines.retain(|l| l.quantity > 0.0 || l.item == "Tunnel portals");

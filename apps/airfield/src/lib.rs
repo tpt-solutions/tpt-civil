@@ -206,25 +206,25 @@ pub fn boq(d: &Design, std: &Std) -> Result<Boq, AirfieldError> {
             item: "Asphalt surfacing".into(),
             quantity: asphalt,
             unit: "m3",
-            rate_key: "rate_airfield_asphalt_nzd_per_m3",
+            rate_key: "rate_airfield_asphalt_per_m3",
         },
         BoqInput {
             item: "Base course".into(),
             quantity: base,
             unit: "m3",
-            rate_key: "rate_airfield_base_nzd_per_m3",
+            rate_key: "rate_airfield_base_per_m3",
         },
         BoqInput {
             item: "Subbase course".into(),
             quantity: subbase,
             unit: "m3",
-            rate_key: "rate_airfield_subbase_nzd_per_m3",
+            rate_key: "rate_airfield_subbase_per_m3",
         },
         BoqInput {
             item: "Subgrade preparation".into(),
             quantity: d.total_area_m2,
             unit: "m2",
-            rate_key: "rate_subgrade_nzd_per_m2",
+            rate_key: "rate_subgrade_per_m2",
         },
     ];
     Ok(build_boq(&inputs, std, d.total_area_m2, "m2")?)

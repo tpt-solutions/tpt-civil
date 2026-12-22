@@ -91,12 +91,12 @@
   "road": "Reference 2 km rural road (synthetic)",
   "standards": "nz_road",
   "warnings": [
-    "rate_asphalt_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_base_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_excavation_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_fill_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_subbase_nzd_per_m3: not yet reviewed (date_checked is empty)",
-    "rate_subsoil_drain_nzd_per_m: not yet reviewed (date_checked is empty)",
-    "rate_table_drain_nzd_per_m: not yet reviewed (date_checked is empty)"
+    "rate_asphalt_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_base_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_excavation_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_fill_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_subbase_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_subsoil_drain_per_m: not yet reviewed (date_checked is empty)",
+    "rate_table_drain_per_m: not yet reviewed (date_checked is empty)"
   ]
 }
