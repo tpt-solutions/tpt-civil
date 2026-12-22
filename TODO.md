@@ -39,15 +39,15 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [ ] Optional later: sloping backfill and batter; groundwater load option
 
 ## Phase 2: Linear package and roads
-- [ ] crates/civil-linear: horizontal alignment (tangents, curves, chainage)
-- [ ] crates/civil-linear: vertical profile (grades, vertical curves)
-- [ ] crates/civil-linear: cross-section templates, variable along chainage
-- [ ] crates/civil-linear: quantities per chainage interval
-- [ ] apps/road: pavement layers (subbase, base, asphalt) with thicknesses
-- [ ] apps/road: earthworks cut and fill from existing and design surfaces
-- [ ] apps/road: drainage allowance (kerb, channel, subsoil)
-- [ ] apps/road: BOQ, report, golden output for a 2 km rural road
-- [ ] Decide whether linear chainage is the shared basis for bridges and tunnels
+- [x] crates/civil-linear: horizontal alignment (tangents, curves, chainage)
+- [x] crates/civil-linear: vertical profile (grades, vertical curves)
+- [x] crates/civil-linear: cross-section templates, variable along chainage
+- [x] crates/civil-linear: quantities per chainage interval (average end area)
+- [x] apps/road: pavement layers (subbase, base, asphalt) with thicknesses (range-checked)
+- [x] apps/road: earthworks cut and fill from existing and design surfaces (level-ground sections)
+- [x] apps/road: drainage allowance (table drains both sides, subsoil drains); no sizing yet
+- [x] apps/road: BOQ, report, golden output for a 2 km rural road (synthetic reference data; text, json, csv; no pdf yet)
+- [x] Decide whether linear chainage is the shared basis for bridges and tunnels: yes. civil-linear chainage is the basis; bridges and tunnels reuse it.
 
 ## Phase 3: Bridges
 - [ ] apps/bridge: span arrangement (spans, total length, skew)
