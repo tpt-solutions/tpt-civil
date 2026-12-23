@@ -19,7 +19,7 @@ use serde_json::{json, Value};
 use thiserror::Error;
 use tpt_civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use tpt_civil_core::ValidationError;
-use tpt_civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
+use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
 
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
@@ -179,6 +179,103 @@ pub struct Design {
     pub weir: weir::Design,
     pub dam: dam::Design,
     pub warnings: Vec<String>,
+    /// The steps behind the numbers above, for `--explain`.
+    pub formulas: Vec<Formula>,
+}
+
+/// The steps behind each asset's sizing, with the inputs substituted in (for `--explain`).
+fn formulas(inputs: &AssetInputs, std: &Std, d: &Design) -> Vec<Formula> {
+    let c = &inputs.culvert;
+    let cc = &std.culvert;
+    let k = &d.culvert;
+    let w = &inputs.weir;
+    let dm = &inputs.dam;
+    let g = &std.dam;
+    let contractions = f64::from(w.contractions);
+    let dam_head = weir::head_for_flow_m(
+        dm.design_flood_m3s,
+        dm.spillway_length_m,
+        dm.contractions,
+        std.weir_coeff,
+    );
+    vec![
+        Formula::new(
+            "culvert barrel (m)",
+            format!(
+                "smallest catalogue D with headwater <= {:.2} and velocity <= {:.1}: D {:.3}; velocity Q {:.2} / (pi D^2/4) = {:.2} m/s",
+                c.max_headwater_m, cc.max_velocity_ms, k.diameter_m, c.flow_m3s, k.velocity_ms
+            ),
+        ),
+        Formula::new(
+            "culvert inlet headwater (m)",
+            format!(
+                "weir: (Q {:.2} / (Cw {:.2} x D {:.3}))^(2/3) = {:.3}; orifice if weir/D > {:.2}: D/2 + V^2/(2g), with Cd {:.2}; governs as used = {:.3}",
+                c.flow_m3s, cc.weir_cw, k.diameter_m, k.inlet_hw_m, cc.transition_hd, cc.orifice_cd, k.inlet_hw_m
+            ),
+        ),
+        Formula::new(
+            "culvert outlet headwater (m)",
+            format!(
+                "max(tailwater {:.2}, D {:.3}) - fall (slope {:.4} x length {:.2}) + friction (length x (Q n / (A R^(2/3)))^2) + (1 + Ke {:.2}) V^2/(2g) = {:.3}",
+                c.tailwater_m, k.diameter_m, c.slope, c.length_m, cc.entrance_ke, k.outlet_hw_m
+            ),
+        ),
+        Formula::new(
+            "culvert headwater used (m)",
+            format!(
+                "max(inlet {:.3}, outlet {:.3}) = {:.3}; control: {}",
+                k.inlet_hw_m,
+                k.outlet_hw_m,
+                k.headwater_m,
+                match k.control {
+                    culvert::Control::Inlet => "inlet",
+                    culvert::Control::Outlet => "outlet",
+                }
+            ),
+        ),
+        Formula::new(
+            "weir crest length (m)",
+            format!(
+                "Q {:.2} / (C {:.2} x H^1.5 with H {:.2} = {:.3}) + 0.1 x contractions {:.0} x H = {:.3}; rounded up to 0.5 m = {:.1}",
+                w.flow_m3s,
+                std.weir_coeff,
+                w.design_head_m,
+                w.design_head_m.powf(1.5),
+                contractions,
+                d.weir.length_exact_m,
+                d.weir.length_m
+            ),
+        ),
+        Formula::new(
+            "dam design flood head (m)",
+            format!(
+                "solve Q {:.2} = C {:.2} x (L {:.2} - 0.1 x n {} x H) x H^1.5 for H = {:.3}",
+                dm.design_flood_m3s, std.weir_coeff, dm.spillway_length_m, dm.contractions, dam_head
+            ),
+        ),
+        Formula::new(
+            "dam crest level (m)",
+            format!(
+                "FSL {:.2} + head {:.3} + freeboard {:.2} = {:.3}",
+                dm.fsl_m, dam_head, g.freeboard_m, d.dam.design_head_m + dm.fsl_m + g.freeboard_m
+            ),
+        ),
+        Formula::new(
+            "dam height (m)",
+            format!("crest level {:.3} - foundation {:.2} = {:.3}", d.dam.design_head_m + dm.fsl_m + g.freeboard_m, dm.foundation_m, d.dam.height_m),
+        ),
+        Formula::new(
+            "dam section area (m2)",
+            format!(
+                "height {:.3} x crest width {:.2} + height^2 x (upstream {:.2} + downstream {:.2}) / 2 = {:.3}",
+                d.dam.height_m, g.crest_width_m, g.upstream_slope, g.downstream_slope, d.dam.section_area_m2
+            ),
+        ),
+        Formula::new(
+            "dam volume (m3)",
+            format!("section area {:.3} x crest length {:.2} = {:.3}", d.dam.section_area_m2, dm.crest_length_m, d.dam.volume_m3),
+        ),
+    ]
 }
 
 pub fn design(inputs: &AssetInputs, std: &Std) -> Result<Design, DamCulvertError> {
@@ -192,12 +289,15 @@ pub fn design(inputs: &AssetInputs, std: &Std) -> Result<Design, DamCulvertError
     )?;
     let weir = weir::design(&inputs.weir, std.weir_coeff);
     let dam = dam::design(&inputs.dam, &std.dam, std.weir_coeff)?;
-    Ok(Design {
+    let mut d = Design {
         culvert,
         weir,
         dam,
         warnings: Vec::new(),
-    })
+        formulas: Vec::new(),
+    };
+    d.formulas = formulas(inputs, std, &d);
+    Ok(d)
 }
 
 /// Indicative BOQ. Main quantity is total linear length (culvert barrel, weir and spillway
@@ -245,11 +345,44 @@ pub fn boq(inputs: &AssetInputs, d: &Design, std: &Std) -> Result<Boq, DamCulver
     Ok(build_boq(&inputs_boq, std, main, "m")?)
 }
 
+/// The BOQ total split by asset, so one of the three (for example the culvert) can be taken into
+/// a corridor without the dam and weir. The parts sum to the BOQ total, to 2 dp.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct AssetSplit {
+    pub culvert: f64,
+    pub weir: f64,
+    pub dam: f64,
+}
+
+/// Sums BOQ line costs by the asset each line belongs to, from the line's item name.
+pub fn asset_split(boq: &Boq) -> AssetSplit {
+    let mut s = AssetSplit {
+        culvert: 0.0,
+        weir: 0.0,
+        dam: 0.0,
+    };
+    for l in &boq.lines {
+        if l.item.starts_with("Culvert") {
+            s.culvert += l.cost;
+        } else if l.item.starts_with("Weir") {
+            s.weir += l.cost;
+        } else if l.item.starts_with("Dam") {
+            s.dam += l.cost;
+        }
+    }
+    s.culvert = tpt_civil_boq::round2(s.culvert);
+    s.weir = tpt_civil_boq::round2(s.weir);
+    s.dam = tpt_civil_boq::round2(s.dam);
+    s
+}
+
 #[derive(Debug, Clone)]
 pub struct Report {
     pub name: String,
     pub standards_name: String,
     pub design: Design,
+    /// The culvert barrel length from the inputs, in metres (the corridor reads it back).
+    pub culvert_length_m: f64,
     pub boq: Boq,
     pub warnings: Vec<String>,
 }
@@ -278,6 +411,7 @@ pub fn build(
     Ok(Report {
         name: inputs.name.clone(),
         standards_name: set.meta_text("name").unwrap_or("").to_string(),
+        culvert_length_m: inputs.culvert.length_m,
         design,
         boq,
         warnings,
@@ -296,6 +430,7 @@ pub fn to_json(r: &Report) -> Value {
             "diameter_m": c.diameter_m,
             "headwater_m": c.headwater_m,
             "inlet_control_hw_m": c.inlet_hw_m,
+            "length_m": r.culvert_length_m,
             "outlet_control_hw_m": c.outlet_hw_m,
             "control": match c.control { culvert::Control::Inlet => "inlet", culvert::Control::Outlet => "outlet" },
             "velocity_ms": c.velocity_ms,
@@ -320,6 +455,11 @@ pub fn to_json(r: &Report) -> Value {
             })).collect::<Vec<_>>(),
             "currency": r.boq.currency_label, "total": r.boq.total,
             "cost_per_m": r.boq.cost_per_main_unit,
+            "by_asset": {
+                "culvert": asset_split(&r.boq).culvert,
+                "weir": asset_split(&r.boq).weir,
+                "dam": asset_split(&r.boq).dam,
+            },
         },
         "warnings": r.warnings,
     })
@@ -360,7 +500,12 @@ pub fn to_text(r: &Report) -> String {
         d.section_area_m2, d.volume_m3
     ));
     s.push_str(&format!("Indicative BOQ ({})\n", r.boq.currency_label));
-    s.push_str(&format!("{}\n\n", r.boq));
+    s.push_str(&format!("{}\n", r.boq));
+    let split = asset_split(&r.boq);
+    s.push_str(&format!(
+        "By asset: culvert {:.2}, weir {:.2}, dam {:.2}\n\n",
+        split.culvert, split.weir, split.dam
+    ));
     s.push_str("Not checked\n");
     for item in NOT_CHECKED {
         s.push_str(&format!("  - {item}\n"));
@@ -434,6 +579,20 @@ mod tests {
         assert!(
             (r.boq.cost_per_main_unit - tpt_civil_boq::round2(r.boq.total / 85.5)).abs() < 1e-9
         );
+    }
+
+    #[test]
+    fn asset_split_adds_up_to_the_boq_total() {
+        let r = build(&AssetInputs::reference(), &set(), today()).unwrap();
+        let s = asset_split(&r.boq);
+        let sum = tpt_civil_boq::round2(s.culvert + s.weir + s.dam);
+        assert!(
+            (sum - r.boq.total).abs() < 0.011,
+            "{sum} vs {}",
+            r.boq.total
+        );
+        // The culvert is the barrel plus headwalls only.
+        assert!((s.culvert - 47400.0).abs() < 1e-6);
     }
 
     #[test]

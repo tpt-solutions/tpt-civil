@@ -15,6 +15,7 @@ Dam spillway crest                  40.00 m      9000.00      360000.00
 Dam embankment fill             113920.60 m3       18.00     2050570.78
 Total (NZD ex GST)                                            2597470.78
 Cost per m                   30379.78
+By asset: culvert 47400.00, weir 139500.00, dam 2410570.78
 
 Not checked
   - Hydrology: design flows and flood peaks are inputs, not derived from rainfall

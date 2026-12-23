@@ -1,6 +1,11 @@
 {
   "assets": "Reference culvert, weir and dam (synthetic)",
   "boq": {
+    "by_asset": {
+      "culvert": 47400.0,
+      "dam": 2249322.96,
+      "weir": 139500.0
+    },
     "cost_per_m": 28493.84,
     "currency": "NZD ex GST",
     "lines": [
@@ -47,6 +52,7 @@
     "diameter_m": 0.9,
     "headwater_m": 1.8492930820281999,
     "inlet_control_hw_m": 1.8492930820281999,
+    "length_m": 30.0,
     "outlet_control_hw_m": 1.7217815467830575,
     "velocity_ms": 3.143801345025093
   },

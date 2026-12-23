@@ -11,6 +11,9 @@ All notable changes to `tpt-civil-dam-culvert` are recorded here. The format fol
   binary is still named `dam-culvert`.
 - Region-neutral standards profiles and currency-neutral output keys.
 - Shared command-line handling through `tpt-civil-cli`, with `--as-of` and `--input`.
+- The BOQ is split by asset in the JSON (`boq.by_asset`: culvert, weir, dam) and in the text report
+  ("By asset:" line). The parts sum to the total.
+- The JSON `culvert` block has the barrel `length_m`, so a corridor can check it.
 - A check that should always hold (a sized pipe, an outfall, a catalogue size) returns an error instead of panicking. Output is unchanged.
 
 ### Added
