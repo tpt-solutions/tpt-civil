@@ -22,12 +22,15 @@ members = [
     "crates/tpt-civil-project",
     "crates/tpt-civil-gis",
     "crates/tpt-civil-server",
+    "crates/tpt-civil-wasm",
+    "crates/tpt-civil-mcp",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 publish = false
+repository = "https://github.com/tpt-solutions/tpt-civil"
 
 [profile.release]
 lto = "thin"

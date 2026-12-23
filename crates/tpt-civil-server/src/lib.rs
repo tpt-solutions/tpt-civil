@@ -30,6 +30,7 @@ use tpt_civil_standards::{Date, StandardsSet};
 
 pub const INDEX_HTML: &str = include_str!("../static/index.html");
 pub const APP_JS: &str = include_str!("../static/app.js");
+pub const WASM_BRIDGE_JS: &str = include_str!("../static/wasm-bridge.js");
 
 /// Largest request head (request line and headers) accepted, bytes.
 pub const MAX_HEAD_BYTES: usize = 8 * 1024;
@@ -161,6 +162,96 @@ pub fn input_template(app: &str) -> Result<Value, String> {
     };
     let table: toml::Table = toml::from_str(text).map_err(err)?;
     serde_json::to_value(table).map_err(err)
+}
+
+/// The example inputs shipped in `examples/`, by app: (app, example name, TOML text). Each one is
+/// an input file for that app, so the page can load it into the form.
+const EXAMPLES: [(&str, &str, &str); 11] = [
+    (
+        "retaining-wall",
+        "tall-cantilever",
+        include_str!("../../../examples/retaining-wall/tall-cantilever.toml"),
+    ),
+    (
+        "retaining-wall",
+        "short-gravity",
+        include_str!("../../../examples/retaining-wall/short-gravity.toml"),
+    ),
+    (
+        "retaining-wall",
+        "sloping-groundwater",
+        include_str!("../../../examples/retaining-wall/sloping-groundwater.toml"),
+    ),
+    (
+        "road",
+        "thicker-pavement",
+        include_str!("../../../examples/road/thicker-pavement.toml"),
+    ),
+    (
+        "bridge",
+        "box-girder",
+        include_str!("../../../examples/bridge/box-girder.toml"),
+    ),
+    (
+        "drainage",
+        "no-detention",
+        include_str!("../../../examples/drainage/no-detention.toml"),
+    ),
+    (
+        "water-supply",
+        "higher-reservoir",
+        include_str!("../../../examples/water-supply/higher-reservoir.toml"),
+    ),
+    (
+        "dam-culvert",
+        "larger-flood",
+        include_str!("../../../examples/dam-culvert/larger-flood.toml"),
+    ),
+    (
+        "tunnel",
+        "circular-bore",
+        include_str!("../../../examples/tunnel/circular-bore.toml"),
+    ),
+    (
+        "airfield",
+        "longer-runway",
+        include_str!("../../../examples/airfield/longer-runway.toml"),
+    ),
+    (
+        "port",
+        "deeper-berth",
+        include_str!("../../../examples/port/deeper-berth.toml"),
+    ),
+];
+
+/// The examples for one app, as `{name, title, inputs}` objects.
+pub fn examples_for(app: &str) -> Result<Value, String> {
+    if !APPS.iter().any(|(id, _)| *id == app) {
+        return Err(format!("unknown app '{app}'"));
+    }
+    let mut out = Vec::new();
+    for (a, name, text) in EXAMPLES {
+        if a != app {
+            continue;
+        }
+        let table: toml::Table = toml::from_str(text).map_err(err)?;
+        let title = name
+            .split('-')
+            .enumerate()
+            .map(|(i, w)| if i == 0 { capitalise(w) } else { w.to_string() })
+            .collect::<Vec<_>>()
+            .join(" ");
+        out.push(json!({"name": name, "title": title, "inputs": serde_json::to_value(table).map_err(err)?}));
+    }
+    Ok(Value::Array(out))
+}
+
+fn capitalise(word: &str) -> String {
+    let mut chars = word.chars();
+    match chars.next() {
+        Some(c) => c.to_uppercase().collect::<String>() + chars.as_str(),
+        None => String::new(),
+    }
 }
 
 /// Drop nulls (a JSON null means "not given") and turn the object into TOML text.
@@ -403,6 +494,7 @@ pub fn route(method: &str, target: &str, body: &[u8], today: Date) -> HttpRespon
     match (method, path) {
         ("GET", "/") => respond(200, "text/html; charset=utf-8", INDEX_HTML),
         ("GET", "/app.js") => respond(200, "text/javascript; charset=utf-8", APP_JS),
+        ("GET", "/wasm-bridge.js") => respond(200, "text/javascript; charset=utf-8", WASM_BRIDGE_JS),
         ("GET", "/api/apps") => respond(
             200,
             "application/json; charset=utf-8",
@@ -412,8 +504,9 @@ pub fn route(method: &str, target: &str, body: &[u8], today: Date) -> HttpRespon
             .to_string(),
         ),
         ("GET", "/api/inputs") => inputs_schema(target),
+        ("GET", "/api/examples") => examples_route(target),
         ("POST", "/api/report") => report(body, today),
-        (_, "/" | "/app.js" | "/api/apps" | "/api/inputs" | "/api/report") => {
+        (_, "/" | "/app.js" | "/wasm-bridge.js" | "/api/apps" | "/api/inputs" | "/api/examples" | "/api/report") => {
             json_error(405, "method not allowed for this path")
         }
         _ => json_error(404, "not found"),
@@ -428,6 +521,19 @@ fn inputs_schema(target: &str) -> HttpResponse {
         .find_map(|kv| kv.strip_prefix("app="))
         .unwrap_or("");
     match input_template(app) {
+        Ok(v) => respond(200, "application/json; charset=utf-8", v.to_string()),
+        Err(e) => json_error(404, &e),
+    }
+}
+
+/// `GET /api/examples?app=ID`: the example inputs shipped with the app.
+fn examples_route(target: &str) -> HttpResponse {
+    let query = target.split_once('?').map_or("", |(_, q)| q);
+    let app = query
+        .split('&')
+        .find_map(|kv| kv.strip_prefix("app="))
+        .unwrap_or("");
+    match examples_for(app) {
         Ok(v) => respond(200, "application/json; charset=utf-8", v.to_string()),
         Err(e) => json_error(404, &e),
     }
@@ -851,5 +957,48 @@ mod generic_profile_tests {
             );
             assert!(!out.body.contains("NZD"), "{app} output still mentions NZD");
         }
+    }
+}
+
+#[cfg(test)]
+mod example_tests {
+    use super::*;
+
+    fn today() -> Date {
+        Date::parse("2026-12-23").unwrap()
+    }
+
+    #[test]
+    fn every_example_runs_through_the_report_route() {
+        for (app, name, _) in EXAMPLES {
+            let list = examples_for(app).unwrap();
+            let entry = list
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["name"] == name)
+                .unwrap_or_else(|| panic!("{app}/{name} is listed"));
+            let body = json!({"app": app, "format": "json", "inputs": entry["inputs"]}).to_string();
+            let res = route("POST", "/api/report", body.as_bytes(), today());
+            assert_eq!(
+                res.status,
+                200,
+                "{app}/{name}: {}",
+                String::from_utf8_lossy(&res.body)
+            );
+        }
+    }
+
+    #[test]
+    fn examples_route_lists_by_app_and_rejects_unknown_apps() {
+        let ok = route("GET", "/api/examples?app=retaining-wall", &[], today());
+        assert_eq!(ok.status, 200);
+        let list: Value = serde_json::from_slice(&ok.body).unwrap();
+        assert_eq!(list.as_array().unwrap().len(), 3);
+        assert_eq!(list[0]["title"], "Tall cantilever");
+        assert_eq!(
+            route("GET", "/api/examples?app=nope", &[], today()).status,
+            404
+        );
     }
 }

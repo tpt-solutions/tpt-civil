@@ -14,13 +14,19 @@
   legend { font-weight: 600; padding: 0 4px; }
   label { display: block; font-size: 13px; margin: 8px 0 3px; }
   select, input, textarea { width: 100%; box-sizing: border-box; padding: 6px; font: inherit; font-size: 14px; }
+  input.field-error, textarea.field-error { border: 2px solid #9b1c1c; background: #fff0f0; }
   textarea { font-family: ui-monospace, Consolas, monospace; font-size: 12px; min-height: 90px; }
   button { padding: 8px 14px; font: inherit; border-radius: 6px; border: 1px solid #1d3557; background: #1d3557; color: #fff; cursor: pointer; }
   button.secondary { background: #fff; color: #1d3557; }
   button:disabled { opacity: 0.5; cursor: default; }
   .notice { font-size: 13px; background: #fff4e5; border: 1px solid #f0c36d; border-radius: 6px; padding: 10px; }
-  .row { display: flex; gap: 8px; margin-top: 10px; }
-  pre { background: #fff; border: 1px solid #d0d0d5; border-radius: 6px; padding: 12px; overflow: auto; white-space: pre-wrap; font-size: 12px; min-height: 300px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .report { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; }
+  @media (max-width: 1000px) { .report { grid-template-columns: 1fr; } }
+  pre { background: #fff; border: 1px solid #d0d0d5; border-radius: 6px; padding: 12px; overflow: auto; white-space: pre-wrap; font-size: 12px; min-height: 300px; margin: 0; }
+  aside { background: #fff; border: 1px solid #d0d0d5; border-radius: 6px; padding: 12px; }
+  aside h2 { font-size: 14px; margin: 0 0 6px; }
+  aside pre { border: 0; padding: 0; min-height: 0; background: none; }
   .error { color: #9b1c1c; font-weight: 600; }
   .hidden { display: none; }
   small { color: #555; }
@@ -38,6 +44,8 @@
       <legend>Asset</legend>
       <label for="app">Model</label>
       <select id="app"></select>
+      <label for="example">Start from</label>
+      <select id="example"></select>
       <label for="format">Output</label>
       <select id="format">
         <option value="text">Text report</option>
@@ -49,7 +57,8 @@
     <fieldset id="model-inputs">
       <legend>Inputs</legend>
       <small>The fields are the app's input file. Leave a field empty to take the reference value.
-        Lists (for example vertical profile points) are edited as JSON.</small>
+        Lists (for example vertical profile points) are edited as JSON. A field the check rejects is
+        outlined in red.</small>
       <div id="form"></div>
     </fieldset>
 
@@ -63,15 +72,24 @@
 
     <div class="row">
       <button id="run">Run</button>
-      <button id="download" class="secondary" disabled>Download</button>
+      <button id="download" class="secondary" disabled>Download output</button>
+      <button id="download-json" class="secondary">Download JSON</button>
+      <button id="download-csv" class="secondary">Download CSV</button>
     </div>
   </section>
 
   <section>
     <div id="status"></div>
-    <pre id="output">Choose a model and press Run.</pre>
+    <div class="report">
+      <pre id="output">Choose a model and press Run.</pre>
+      <aside id="not-checked" class="hidden">
+        <h2>Not checked</h2>
+        <pre id="not-checked-text"></pre>
+      </aside>
+    </div>
   </section>
 </main>
-<script src="/app.js"></script>
+<script src="wasm-bridge.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

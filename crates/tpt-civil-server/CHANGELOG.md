@@ -9,7 +9,7 @@ All notable changes to `tpt-civil-server` are recorded here. The format follows
 
 - Renamed from `civil-server` to `tpt-civil-server` (library `tpt_civil_server`). The binary is
   still named `civil-server`, so existing commands work.
-
+- `GET /api/examples` returns 404 for an unknown app.
 
 ### Added
 
@@ -19,3 +19,7 @@ All notable changes to `tpt-civil-server` are recorded here. The format follows
 - Local by default, bound to `127.0.0.1`, with no login.
 - Web page in plain HTML and JavaScript, with no framework.
 - Input forms built from each app's input template.
+- `GET /api/examples?app=ID`: the examples shipped with an app (from `examples/`), with the `examples_for` function behind it. Every example is tested to run through `POST /api/report`.
+- `GET /wasm-bridge.js`: the script that runs the page with the WebAssembly build.
+- Page: "Start from" an example; Download JSON and Download CSV; the "Not checked" panel beside the text report; fields named in an error are outlined in red.
+

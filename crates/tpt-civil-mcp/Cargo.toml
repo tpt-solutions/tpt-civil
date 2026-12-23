@@ -1,0 +1,19 @@
+[package]
+name = "tpt-civil-mcp"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Model Context Protocol server (stdio) for tpt-civil: list apps, read inputs, run a model, diff two runs."
+readme = "README.md"
+keywords = ["civil-engineering", "mcp", "ai-tools", "json-rpc", "model-context-protocol"]
+categories = ["command-line-utilities", "science"]
+
+[[bin]]
+name = "civil-mcp"
+path = "src/main.rs"
+
+[dependencies]
+tpt-civil-server = { path = "../tpt-civil-server" }
+tpt-civil-standards = { path = "../tpt-civil-standards" }
+tpt-civil-output = { path = "../tpt-civil-output" }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }

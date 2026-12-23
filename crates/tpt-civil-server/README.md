@@ -21,8 +21,10 @@ Then open http://127.0.0.1:8080. `civil-server -h` prints the usage.
 |---|---|
 | `GET /` | The web page. |
 | `GET /app.js` | The page's script. |
+| `GET /wasm-bridge.js` | The script that runs the page with the WebAssembly model instead of this server (used by the static build, see below). |
 | `GET /api/apps` | The list of apps. |
 | `GET /api/inputs?app=ID` | The app's input template as JSON. The web form is built from it, and it shows the keys a request can send back. |
+| `GET /api/examples?app=ID` | The examples shipped with the app (from `examples/`), as `{name, title, inputs}` objects. The page's "Start from" list is built from it. An unknown app is a 404. |
 | `POST /api/report` | Runs one app and returns its report. |
 
 The body of `POST /api/report` is a JSON object:
@@ -44,6 +46,20 @@ The response header `X-Inputs` is `json` when the request's inputs were used, an
 when the reference model ran.
 
 Errors return `{"error": "..."}` with a 4xx status. Nothing is written to disk.
+
+## The page
+
+- **Start from**: an example's inputs, laid over the template.
+- **Outlined fields**: a run that fails names the field it means, and that field is outlined in red.
+- **Download JSON** and **Download CSV** fetch the report in that format, whatever the output
+  selector shows. **Download output** saves the text currently shown.
+- **Not checked** panel: for a text report, the "Not checked" block sits beside the report.
+
+## Static build (no server)
+
+The same page and the same route table run in the browser: [tpt-civil-wasm](../tpt-civil-wasm)
+compiles the routes to WebAssembly, and `static/wasm-bridge.js` sends the page's `/api/` calls to it.
+`tools/build-pages.sh` writes `dist/pages/`, which any static file server can serve.
 
 ## Limits
 
