@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/civil-core",
     "crates/civil-standards",
+    "crates/civil-cli",
     "crates/civil-boq",
     "crates/civil-output",
     "apps/retaining-wall",

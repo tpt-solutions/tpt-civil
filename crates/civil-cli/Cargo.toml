@@ -1,0 +1,10 @@
+[package]
+name = "civil-cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Shared command-line handling for the tpt-civil apps: common flags, output and exit codes."
+
+[dependencies]
+civil-standards = { path = "../civil-standards" }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
