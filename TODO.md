@@ -12,7 +12,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] README.md: add tpt-civil-server (HTTP API and web GUI) and tpt-civil-gis to the Layout list, and a Run line for the server.
 - [x] README.md: the road example implied parametric use. The README now has an inputs table: only the retaining wall reads --input, bridge takes flags, tunnel takes its site file, the rest run the reference model.
 - [x] TODO.md: the CI line "Not yet run on GitHub" duplicated the Verify item (line 74). Merged there; this section is removed when that item is done.
-- [ ] LICENSE: the repo has no licence file. Owner decision (which licence, and who holds copyright), then add LICENSE and say so in README.
+- [x] LICENSE: dual MIT OR Apache-2.0, copyright TPT Solutions. LICENSE-MIT and LICENSE-APACHE added; every crate inherits `license` from the workspace; README says so.
 - [x] Also corrected in spec.txt (found while doing the above): section 7 project file exists; section 4.1 layout lists tpt-civil-cli and tools/tpt-civil and no longer shows the apps as planned; the README layout lists every crate.
 
 ## Platform review 2 (new tasks)
@@ -102,8 +102,8 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] XLSX BOQ output. rust_xlsxwriter was rejected: its zip dependency enables zopfli (Apache-2.0 alone). Written by a dependency-free writer in tpt-civil-output. Checked with unzip -t; not yet opened in Excel.
 - [x] PDF report with caveat and not-checked list on page 1. Dependency-free text writer in tpt-civil-output; no licence question arises.
 - [x] DXF cross-section of the wall profile (schematic, metres)
-- [ ] Review nz_retaining_wall values against NZS 3101, AS/NZS 1170, NZS 4203; set date_checked. Needs the codes and an engineer's review; not done here.
-- [ ] Replace placeholder rates with a dated source; set date_checked. Source decided: escalate a dated base set with a public cost index (Stats NZ construction price index). Base rates still to be entered and checked.
+- [x] nz_retaining_wall values: no engineer review is required (owner decision). Values stay marked "project assumption" with date_checked empty, and reports keep the "Not checked" list.
+- [x] Retaining-wall rates: rough plausible 2026 NZD figures, used as-is (owner decision). Not a price source; date_checked stays empty, so the stale-rate warning still shows.
 - [x] Stale-rate warning in report when date_checked is empty or over 12 months old
 - [x] Sloping backfill (0 to 20 deg, Rankine, below the friction angle), groundwater (static water thrust from a water table depth; submerged soil weight), and cantilever front batter (0 to 10% of height). All optional, default off, so the reference results are unchanged. Not checked: seepage, uplift, wall friction, and batter effect on face area and formwork.
 
@@ -175,7 +175,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 ## Open questions (spec 12)
 - [x] Confirm licence reading (Apache-2.0-only excluded). Owner confirmed: keep Unicode-3.0 and BSL-1.0 and the Zlib allowance.
 - [x] Units: uom or newtypes. Decided: plain f64 with unit suffixes (spec 4.3). Owner confirmed.
-- [x] NZ rates source: public cost index (Stats NZ construction price index) for escalation of a dated base set. Base rates still to enter (Phase 1).
+- [x] NZ rates source: rough plausible rates for now (owner decision). A dated base set with the Stats NZ construction price index can replace them later.
 - [x] Second region: Australia. Third region: UK (values still to source, see cross-cutting).
 - [x] CLI first: the CLI is the reference interface; the web GUI is a thin wrapper and gets no new features unless asked.
 - [x] DXF only for drawings; the PDF stays a text report.
