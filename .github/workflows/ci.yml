@@ -3,11 +3,15 @@ name: CI
 on:
   push:
   pull_request:
+  # Weekly, so a new advisory or licence change shows up without a code change.
+  schedule:
+    - cron: "0 6 * * 1"
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # Lint, licence and advisory checks run once, on Linux.
   check:
     runs-on: ubuntu-latest
     steps:
@@ -27,9 +31,6 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
 
-      - name: Test
-        run: cargo test --workspace
-
       - name: Install cargo-deny and cargo-audit
         uses: taiki-e/install-action@v2
         with:
@@ -40,3 +41,22 @@ jobs:
 
       - name: Advisories (RustSec)
         run: cargo audit
+
+  # Tests run on all three platforms the spec requires (spec 10: portable).
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.1
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        run: cargo test --workspace

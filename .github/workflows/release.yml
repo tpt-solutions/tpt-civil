@@ -1,0 +1,76 @@
+name: Release
+
+# Runs when a version tag such as v0.2.0 is pushed. Builds the command-line tools for the three
+# platforms the spec requires and attaches them to a GitHub Release (docs/release-checklist.md
+# still applies: review the caveats and dates first).
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux
+          - os: windows-latest
+            target: windows
+          - os: macos-latest
+            target: macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.1
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test before building
+        run: cargo test --workspace
+
+      - name: Build release binaries
+        run: cargo build --release --workspace --bins
+
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist/${{ matrix.target }}
+          for exe in target/release/*; do
+            name=$(basename "$exe")
+            case "$name" in
+              *.exe) cp "$exe" dist/${{ matrix.target }}/ ;;
+              *)
+                if [ -f "$exe" ] && [ -x "$exe" ]; then cp "$exe" dist/${{ matrix.target }}/; fi
+                ;;
+            esac
+          done
+          cp README.md dist/${{ matrix.target }}/
+          cp -r examples dist/${{ matrix.target }}/
+          cd dist && tar -czf tpt-civil-${{ matrix.target }}.tar.gz ${{ matrix.target }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tpt-civil-${{ matrix.target }}
+          path: dist/tpt-civil-${{ matrix.target }}.tar.gz
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifacts/*.tar.gz --title "$GITHUB_REF_NAME" --generate-notes
