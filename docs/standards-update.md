@@ -1,7 +1,7 @@
 # Updating standards values and rates
 
 Every number that comes from a standard, a rule of thumb or a rate lives in a TOML file under
-`apps/<app>/data/` (or a shared standards file). Code never hard-codes these values. This page says
+`apps/tpt-civil-<app>/data/` (or a shared standards file). Code never hard-codes these values. This page says
 how a value changes, who changes it, and what the checks do.
 
 ## Who
@@ -21,7 +21,7 @@ how a value changes, who changes it, and what the checks do.
 4. Commit the TOML change and the golden files in one commit, with the source in the message.
 
 ## What the checks do
-- `civil-standards::stale_warnings` adds a warning to every report for each `rate_*` value whose
+- `tpt-civil-standards::stale_warnings` adds a warning to every report for each `rate_*` value whose
   `date_checked` is empty or more than 12 months old. Reports show these under *Warnings*.
 - Every report lists what was *not* checked. Do not remove an item from that list because a value
   was updated; the list describes the model, not the inputs.

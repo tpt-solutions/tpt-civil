@@ -72,21 +72,26 @@ P7. Each phase ships working and tested. Each phase leaves a runnable binary and
     rust-toolchain.toml     pinned toolchain (added in Phase 0)
     deny.toml               licence and source policy for cargo-deny
     crates/
-      civil-core/           AssetModel trait, validation, Parameter types, errors, Pareto front
-      civil-standards/      StandardsSet type, provenance (source, clause, date checked), region loading
-      civil-cli/           shared command-line flags (--format, --out, --standards, --input, --as-of), output, exit codes
-      civil-boq/            BOQ line items, totals, rate catalogue trait
-      civil-linear/         alignment, chainage, cross-sections, quantities per chainage   [Phase 2]
-      civil-network/        nodes, links, pipe and flow sizing                           [Phase 4]
-      civil-output/         CSV and XLSX, PDF reports, DXF drawings                     [Phase 1 onward]
-      civil-gis/            optional site-context adapter (no network calls in core)     [later]
-      civil-server/         HTTP API (standard library only, no axum), JSON in and out                             [later]
-    tools/civil/           binary: profile check, starter input files, region profile start (review follow-up)
+      tpt-civil-core/           AssetModel trait, validation, Parameter types, errors, Pareto front
+      tpt-civil-standards/      StandardsSet type, provenance (source, clause, date checked), region loading
+      tpt-civil-cli/           shared command-line flags (--format, --out, --standards, --input, --as-of), output, exit codes
+      tpt-civil-boq/            BOQ line items, totals, rate catalogue trait
+      tpt-civil-linear/         alignment, chainage, cross-sections, quantities per chainage   [Phase 2]
+      tpt-civil-network/        nodes, links, pipe and flow sizing                           [Phase 4]
+      tpt-civil-output/         CSV and XLSX, PDF reports, DXF drawings                     [Phase 1 onward]
+      tpt-civil-gis/            optional site-context adapter (no network calls in core)     [later]
+      tpt-civil-server/         HTTP API (standard library only, no axum), JSON in and out                             [later]
+    tools/tpt-civil/           binary: profile check, starter input files, region profile start (review follow-up)
     apps/
-      retaining-wall/       binary: CLI for retaining walls          [Phase 1]
-      road/ bridge/ drainage/ water-supply/ dam-culvert/ tunnel/ port/ airfield/   [implemented; see TODO.md]
+      tpt-civil-retaining-wall/   binary: retaining-wall, CLI for retaining walls   [Phase 1]
+      tpt-civil-road/ tpt-civil-bridge/ tpt-civil-drainage/ tpt-civil-water-supply/ tpt-civil-dam-culvert/
+      tpt-civil-tunnel/ tpt-civil-port/ tpt-civil-airfield/   [implemented; see TODO.md]
 
   Each domain app is a crate with a library part and a binary part. The library holds the model and is tested. The binary is a thin command-line or server front end.
+
+  Naming and docs: every crate, app and tool has a package name that starts with tpt-civil- and
+  the same prefix on its directory. Binaries keep their short names (road, civil, civil-server).
+  Each has its own README.md and CHANGELOG.md, and its Cargo.toml has keywords and categories.
 
 4.2 The core trait
 
@@ -103,13 +108,13 @@ P7. Each phase ships working and tested. Each phase leaves a runnable binary and
   - An update creates a new Params value and calls derive again. Results are never mutated in place.
 
 4.3 Units
-  DECIDED (Phase 0): plain f64 in the units named in section 8, with the unit as a field suffix (height_m, face_area_m2, earth_thrust_kn_per_m). No uom and no newtype wrappers yet. Reasons: the prototype's quantities are few and the outputs are simple; the rule "add a dependency only when it removes real work" (2.3) is not met. Revisit when a second domain mixes units in one function, or when a unit mistake is found. Changing to newtypes later is a breaking change to the public API and should be made before Phase 3 freezes civil-core.
+  DECIDED (Phase 0): plain f64 in the units named in section 8, with the unit as a field suffix (height_m, face_area_m2, earth_thrust_kn_per_m). No uom and no newtype wrappers yet. Reasons: the prototype's quantities are few and the outputs are simple; the rule "add a dependency only when it removes real work" (2.3) is not met. Revisit when a second domain mixes units in one function, or when a unit mistake is found. Changing to newtypes later is a breaking change to the public API and should be made before Phase 3 freezes tpt-civil-core.
 
 4.4 Multi-module assets (later phases)
   A bridge or port has several interdependent sub-assets (superstructure, substructure, bearings). Each is its own AssetModel. A composite asset calls them in dependency order. The JavaScript ModuleManager (dependency-ordered recalculation with per-module error capture) is ported as a plain function-based composition, not a plugin registry, unless a real need appears.
 
 4.5 Multi-objective search
-  The JavaScript ParetoFront (non-dominated option set) ports to civil-core. Used for option comparison such as cost against carbon, or cost against span count.
+  The JavaScript ParetoFront (non-dominated option set) ports to tpt-civil-core. Used for option comparison such as cost against carbon, or cost against span count.
 
 
 5. RETAINING WALLS (Phase 1)
@@ -161,17 +166,17 @@ P7. Each phase ships working and tested. Each phase leaves a runnable binary and
   - The standards file is compiled into the binary (include_str!). Editing it needs a rebuild.
 
 5.9 Port from the prototype
-  The prototype code in apps/retaining-wall/src and its tests are the reference. The Rust port must reproduce the prototype's numbers for the same inputs, except where 5.2 changes clamping to rejection. A golden test compares the two for a grid of inputs before the prototype is removed.
-  DONE: apps/retaining-wall/tests/golden/js_prototype_grid.json holds 400 prototype results (2 wall types, 10 heights, 5 lengths, 4 surcharges). The Rust test matches all of them to 1e-9 relative. The prototype was then deleted. The prototype's ModuleManager was not ported (no domain needs it yet, see 4.4); it is in git history at b8fd494.
-  Standards are in apps/retaining-wall/data/nz_retaining_wall.toml, compiled into the binary (include_str!). Editing it needs a rebuild. Geometry and excavation allowances live there too (P4), not in code.
+  The prototype code in apps/tpt-civil-retaining-wall/src and its tests are the reference. The Rust port must reproduce the prototype's numbers for the same inputs, except where 5.2 changes clamping to rejection. A golden test compares the two for a grid of inputs before the prototype is removed.
+  DONE: apps/tpt-civil-retaining-wall/tests/golden/js_prototype_grid.json holds 400 prototype results (2 wall types, 10 heights, 5 lengths, 4 surcharges). The Rust test matches all of them to 1e-9 relative. The prototype was then deleted. The prototype's ModuleManager was not ported (no domain needs it yet, see 4.4); it is in git history at b8fd494.
+  Standards are in apps/tpt-civil-retaining-wall/data/nz_retaining_wall.toml, compiled into the binary (include_str!). Editing it needs a rebuild. Geometry and excavation allowances live there too (P4), not in code.
 
 
 6. OUTPUTS
 ----------
   - BOQ: line items of item, quantity, unit, rate, cost; totals; cost per unit of the main quantity.
-  - Tables: CSV (csv crate, MIT OR Unlicense). XLSX: dependency-free writer in civil-output (stored zip, inline strings). rust_xlsxwriter was rejected (see 2.2).
-  - Reports: PDF, a dependency-free text writer in civil-output (Helvetica, A4, automatic pagination). Must carry the concept-level caveat and the not-checked list on the first page. Text only: no images or tables yet.
-  - Drawings: DXF, a hand-written R2000 writer in civil-output (closed LWPOLYLINE, $INSUNITS = metres).
+  - Tables: CSV (csv crate, MIT OR Unlicense). XLSX: dependency-free writer in tpt-civil-output (stored zip, inline strings). rust_xlsxwriter was rejected (see 2.2).
+  - Reports: PDF, a dependency-free text writer in tpt-civil-output (Helvetica, A4, automatic pagination). Must carry the concept-level caveat and the not-checked list on the first page. Text only: no images or tables yet.
+  - Drawings: DXF, a hand-written R2000 writer in tpt-civil-output (closed LWPOLYLINE, $INSUNITS = metres).
   - Trade packs and tenders are out of Rust scope until a domain needs them.
   - Programme (P6 XER) and IFC are not planned for civil domains.
   - Any crate used here must meet section 2.2. Confirm each with cargo-deny before adding.
@@ -181,7 +186,7 @@ P7. Each phase ships working and tested. Each phase leaves a runnable binary and
 -----------------
   - Parameters and results serialise with serde (MIT OR Apache-2.0, elect MIT) to JSON.
   - Standards and rate data are TOML files in the crate that owns them, loaded at build or run time.
-  - A versioned project file (JSON, with a schema) exists in crates/civil-project (format version 1). It is generic across asset types, not tied to building design keys.
+  - A versioned project file (JSON, with a schema) exists in crates/tpt-civil-project (format version 1). It is generic across asset types, not tied to building design keys.
   - Rates and standards carry date_checked. A rate older than 12 months prints a warning in the report.
 
 
@@ -228,6 +233,6 @@ P7. Each phase ships working and tested. Each phase leaves a runnable binary and
   - Units: decided in 4.3 (plain f64 with unit suffixes). Owner to confirm.
   - NZ rates source (BCI, Rawlinsons, or a company tender database).
   - Second region after NZ: Australia (AS) or UK (Eurocode).
-  - CLI first or web GUI first. The web GUI is served by civil-server (standard library only). It is a thin wrapper; the CLI is the reference.
+  - CLI first or web GUI first. The web GUI is served by tpt-civil-server (standard library only). It is a thin wrapper; the CLI is the reference.
   - DXF only, or also PDF drawing sheets.
   - Who is the first user: designer, estimator or student.

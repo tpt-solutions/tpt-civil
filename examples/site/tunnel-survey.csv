@@ -1,0 +1,20 @@
+# Synthetic survey along the reference tunnel line (x_m,y_m,z_m), in order along the line.
+# The line runs due east, so chainage is x. Same ground as tunnel-ground.csv, with
+# intermediate points added, so --survey reproduces the reference report exactly.
+# The coordinate system is a placeholder; the model reads only z and distance.
+x_m,y_m,z_m
+0,0,50
+50,0,51
+100,0,52
+200,0,58
+250,0,60.5
+300,0,63
+400,0,68
+500,0,70
+600,0,66
+700,0,62
+800,0,55
+900,0,48
+1000,0,44
+1100,0,42
+1130.8996938995747,0,41.5

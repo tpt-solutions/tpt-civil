@@ -2,6 +2,7 @@
 
 Input files and the reports they produce. Every report here is generated with `--as-of
 2026-12-23`, so regenerating it gives the same file. The `output/` folder holds the reports.
+Run `tools/regenerate-examples.sh` to rebuild them all; CI checks that they are unchanged.
 
 Each app's input file is TOML. Missing keys take the reference values. To start your own, run
 `civil new APP --out my-project.toml`, which writes a commented template.
@@ -14,11 +15,11 @@ Each app's input file is TOML. Missing keys take the reference values. To start 
 | `retaining-wall/short-gravity.toml` | 2 m gravity wall, low surcharge | `retaining-wall-short-gravity.txt` |
 | `retaining-wall/sloping-groundwater.toml` | sloping backfill, water table, batter | `retaining-wall-sloping-groundwater.txt` |
 
-    cargo run -p retaining-wall -- --input examples/retaining-wall/sloping-groundwater.toml --as-of 2026-12-23
+    cargo run -p tpt-civil-retaining-wall -- --input examples/retaining-wall/sloping-groundwater.toml --as-of 2026-12-23
 
 Flags override the file, so this makes the wall 5 m tall:
 
-    cargo run -p retaining-wall -- --input examples/retaining-wall/tall-cantilever.toml --height 5
+    cargo run -p tpt-civil-retaining-wall -- --input examples/retaining-wall/tall-cantilever.toml --height 5
 
 ## Other apps: one change from the reference
 
@@ -38,9 +39,9 @@ Each input changes one thing from the reference model, so the difference is easy
 
 Compare an example with its reference:
 
-    cargo run -p road -- --as-of 2026-12-23 --format json --out before.json
-    cargo run -p road -- --input examples/road/thicker-pavement.toml --as-of 2026-12-23 --format json --out after.json
-    cargo run -p civil -- diff before.json after.json
+    cargo run -p tpt-civil-road -- --as-of 2026-12-23 --format json --out before.json
+    cargo run -p tpt-civil-road -- --input examples/road/thicker-pavement.toml --as-of 2026-12-23 --format json --out after.json
+    cargo run -p tpt-civil -- diff before.json after.json
 
 ## Reference reports
 
@@ -50,11 +51,23 @@ These are the reference model of each app, with no input file:
 `bridge-reference.txt` (the 3-span beam), and `bridge-box-40-60-40.txt` (a box girder given as
 flags):
 
-    cargo run -p bridge -- --type box --spans 40,60,40 --width 12 --as-of 2026-12-23
+    cargo run -p tpt-civil-bridge -- --type box --spans 40,60,40 --width 12 --as-of 2026-12-23
 
 ## Explaining a number
 
 Add `--explain` to any run to list, on stderr, the standards values the run used, with their
 source, clause and review date. The report on stdout is unchanged.
 
-    cargo run -p retaining-wall -- --height 3 --explain
+    cargo run -p tpt-civil-retaining-wall -- --height 3 --explain
+
+## Site data (tunnel)
+
+The tunnel can read existing ground from a file. Both files here describe the same ground as the
+reference model, so each run reproduces the reference report exactly.
+
+| File | Use with | Format |
+|---|---|---|
+| `site/tunnel-ground.csv` | `tunnel --ground examples/site/tunnel-ground.csv` | `chainage_m,elevation_m` |
+| `site/tunnel-survey.csv` | `tunnel --survey examples/site/tunnel-survey.csv` | `x_m,y_m,z_m`, in order along the line |
+
+The data is synthetic. The survey coordinates are placeholders; the model reads only distance and z.

@@ -18,7 +18,7 @@ Every app's command-line tool accepts `--standards FILE`:
 
 ```sh
 road --format text --standards my-region.toml
-cargo run -p tunnel -- --format json --standards my-region.toml --out tunnel.json
+cargo run -p tpt-civil-tunnel -- --format json --standards my-region.toml --out tunnel.json
 ```
 
 Without the option, the reference profile is used. The report always states which profile
@@ -41,7 +41,7 @@ produced it (`standards` in JSON, the currency heading in text and CSV).
 
 ## Making a profile for a new region
 
-1. Copy `apps/<app>/data/reference-nz.toml` for each app you use, or use one file for all apps
+1. Copy `apps/tpt-civil-<app>/data/reference-nz.toml` for each app you use, or use one file for all apps
    that share the key names.
 2. Set `region`, `currency` and `tax_label` in `[meta]`.
 3. Replace each value with the number from your region's design code or rate source, and fill in

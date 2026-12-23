@@ -1,0 +1,17 @@
+# Synthetic existing ground for the reference 1.1 km tunnel (chainage_m,elevation_m).
+# Same values as the reference model, so --ground reproduces the reference report exactly.
+# The last chainage is the reference tunnel length (1130.8996938995747 m).
+chainage_m,elevation_m
+0,50
+100,52
+200,58
+300,63
+400,68
+500,70
+600,66
+700,62
+800,55
+900,48
+1000,44
+1100,42
+1130.8996938995747,41.5
