@@ -1,0 +1,32 @@
+AIRFIELD PAVEMENT: CONCEPT-LEVEL ESTIMATE (Airfield, longer runway)
+Concept-level airfield pavement estimate for option comparison and cost planning. Not a design. The layer thicknesses are placeholders by aircraft class, subgrade strength is not modelled, and rates are indicative. An airfield pavement engineer must design and check the pavement before use.
+
+Surfaces (placeholder class thicknesses)
+  surface   class    area m2   asphalt mm  base mm  subbase mm  total mm
+  Runway    medium      108000         120      300         350       770
+  Taxiway   light        18000          80      200         250       530
+
+Indicative BOQ (NZD ex GST)
+Asphalt surfacing                14400.00 m3      280.00     4032000.00
+Base course                      36000.00 m3      110.00     3960000.00
+Subbase course                   42300.00 m3       60.00     2538000.00
+Subgrade preparation            126000.00 m2        4.00      504000.00
+Total (NZD ex GST)                                           11034000.00
+Cost per m2                      87.57
+
+Not checked
+  - Subgrade strength (CBR or modulus) and drainage: not measured or modelled
+  - Aircraft loading, traffic forecast and design life: no design method is applied
+  - Thickness is a placeholder class table, not a cited design procedure
+  - Runway strip, shoulders, blast protection and taxiway shoulders
+  - Grading, drainage, ground lighting, markings and navaids
+  - Joint layout, surface friction, rubber removal and pavement condition
+  - Aerodrome certification and obstacle limitation surfaces
+  - Rates are placeholders and are not a tender price
+  - Consents and land requirements
+
+Warnings
+  ! rate_airfield_asphalt_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_airfield_base_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_airfield_subbase_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_subgrade_per_m2: not yet reviewed (date_checked is empty)

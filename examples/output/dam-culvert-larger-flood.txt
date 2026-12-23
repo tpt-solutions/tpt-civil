@@ -1,0 +1,42 @@
+CULVERT, WEIR AND DAM: CONCEPT-LEVEL ESTIMATE (Culvert, weir and dam, larger design flood)
+Concept-level estimate for option comparison and cost planning. Not a design. Flows and hydraulic coefficients are project assumptions, the dam is a lumped embankment, and rates are indicative. A qualified dam safety and hydraulic engineer must check every value before use.
+
+Culvert: one 900 mm barrel, headwater 1.85 m (inlet control), velocity 3.14 m/s
+  inlet-control HW 1.85 m, outlet-control HW 1.72 m
+Weir: crest 15.5 m (exact 15.09 m) at design head 1.50 m
+Dam: crest level 102.96 m, height 12.96 m, spillway 40.0 m at head 1.96 m
+  section 455.7 m2, embankment volume 113921 m3
+
+Indicative BOQ (NZD ex GST)
+Culvert barrel DN900                30.00 m       780.00       23400.00
+Culvert headwalls and wingwalls         2.00 each   12000.00       24000.00
+Weir crest                          15.50 m      9000.00      139500.00
+Dam spillway crest                  40.00 m      9000.00      360000.00
+Dam embankment fill             113920.60 m3       18.00     2050570.78
+Total (NZD ex GST)                                            2597470.78
+Cost per m                   30379.78
+
+Not checked
+  - Hydrology: design flows and flood peaks are inputs, not derived from rainfall
+  - Partly full flow, submerged outlet, tailwater from a channel model, and sediment
+  - Culvert scour, outlet and inlet protection, and fish passage
+  - Weir approach velocity, submergence and nappe effects
+  - Dam safety: embankment stability, seepage, settlement, spillway energy dissipation
+  - Dam break and downstream consequence classification
+  - Foundation investigation, borrow material and compaction specification
+  - Freeboard and crest width are placeholders pending dam safety review
+  - Consents (dam safety, water permits) and land requirements
+  - Coefficients are project assumptions, not checked against the applicable culvert and dam safety references
+
+Warnings
+  ! rate_culvert_headwall_each: not yet reviewed (date_checked is empty)
+  ! rate_culvert_per_m_1050: not yet reviewed (date_checked is empty)
+  ! rate_culvert_per_m_1200: not yet reviewed (date_checked is empty)
+  ! rate_culvert_per_m_1350: not yet reviewed (date_checked is empty)
+  ! rate_culvert_per_m_1500: not yet reviewed (date_checked is empty)
+  ! rate_culvert_per_m_450: not yet reviewed (date_checked is empty)
+  ! rate_culvert_per_m_600: not yet reviewed (date_checked is empty)
+  ! rate_culvert_per_m_750: not yet reviewed (date_checked is empty)
+  ! rate_culvert_per_m_900: not yet reviewed (date_checked is empty)
+  ! rate_embankment_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_spillway_per_m: not yet reviewed (date_checked is empty)

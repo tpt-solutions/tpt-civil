@@ -1,0 +1,46 @@
+STORMWATER: CONCEPT-LEVEL ESTIMATE (Stormwater, no detention)
+Concept-level stormwater estimate for option comparison and cost planning. Not a design. The rainfall curve is a placeholder, pipe capacity is full-bore, and rates are indicative. A qualified engineer must check hydrology, hydraulics and every quantity before use.
+
+Catchment 10.0 ha, weighted C 0.67; outfall peak 1.917 m3/s (design inlet 10 min)
+
+Pipes
+  link     flow m3/s  DN(mm)  slope    V(m/s)  cap m3/s  length m
+  B-C          0.515     600  0.0100    2.17     0.614     120.0
+  A-C          0.801     750  0.0147    3.05     1.348     150.0
+  C-D          1.774    1050  0.0070    2.64     2.285     200.0
+  D-O          1.917    1050  0.0112    3.34     2.896      80.0
+
+Indicative BOQ (NZD ex GST)
+Concrete pipe DN600                120.00 m       450.00       54000.00
+Concrete pipe DN750                150.00 m       650.00       97500.00
+Concrete pipe DN1050               280.00 m      1150.00      322000.00
+Trench excavation                 2902.88 m3       40.00      116115.00
+Manholes                             5.00 each    6500.00       32500.00
+Detention pond excavation            0.00 m3       28.00           0.00
+Total (NZD ex GST)                                             622115.00
+Cost per ha                   62211.50
+
+Not checked
+  - Design rainfall: the IDF curve is a placeholder until site data is entered
+  - Climate change allowance and antecedent conditions
+  - Time of concentration per catchment and inlet capacity (one inlet time is used)
+  - Overland flow paths, ponding and flood routing for storms above the design event
+  - Partial-depth flow, hydraulic jumps, junction and bend losses
+  - Pipe bedding, cover loads and buried strength
+  - Receiving water quality, erosion and outfall structure
+  - Detention pond geometry, outlet control, spillway, freeboard and embankment safety
+  - Consents and land requirements
+
+Warnings
+  ! rate_excavation_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_manhole_each: not yet reviewed (date_checked is empty)
+  ! rate_pipe_per_m_1050: not yet reviewed (date_checked is empty)
+  ! rate_pipe_per_m_1200: not yet reviewed (date_checked is empty)
+  ! rate_pipe_per_m_300: not yet reviewed (date_checked is empty)
+  ! rate_pipe_per_m_375: not yet reviewed (date_checked is empty)
+  ! rate_pipe_per_m_450: not yet reviewed (date_checked is empty)
+  ! rate_pipe_per_m_525: not yet reviewed (date_checked is empty)
+  ! rate_pipe_per_m_600: not yet reviewed (date_checked is empty)
+  ! rate_pipe_per_m_750: not yet reviewed (date_checked is empty)
+  ! rate_pipe_per_m_900: not yet reviewed (date_checked is empty)
+  ! rate_pond_excavation_per_m3: not yet reviewed (date_checked is empty)

@@ -1,0 +1,15 @@
+# A 2400 m runway for medium aircraft, with the same taxiway. A surfaces list replaces the whole
+# reference list, so both surfaces are given.
+name = "Airfield, longer runway"
+
+[[surfaces]]
+name = "Runway"
+length_m = 2400.0
+width_m = 45.0
+class = "medium"
+
+[[surfaces]]
+name = "Taxiway"
+length_m = 1200.0
+width_m = 15.0
+class = "light"

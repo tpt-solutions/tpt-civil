@@ -1,0 +1,5 @@
+# A 3-span box girder, 12 m wide. Flags on the command line override this file.
+name = "Box girder, 40 60 40"
+type = "box"
+spans = [40.0, 60.0, 40.0]
+deck_width_m = 12.0

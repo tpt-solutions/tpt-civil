@@ -1,0 +1,3 @@
+# Same wharf, dredged to 10 m below chart datum instead of 8 m.
+name = "Wharf, deeper berth"
+dredge_depth_m = 10.0

@@ -3,7 +3,7 @@ target/
 **/*.rs.bk
 
 # Generated output from the CLIs
-output/
+/output/
 
 # Test coverage
 coverage/

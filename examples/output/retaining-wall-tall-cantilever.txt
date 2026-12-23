@@ -1,0 +1,41 @@
+RETAINING WALL: CONCEPT-LEVEL ESTIMATE
+Concept-level estimate for option comparison and cost planning. Not a construction design. Rates are indicative placeholders, not a tender price. Every quantity and cost must be checked by a qualified engineer before use.
+
+Inputs: cantilever wall, height 4.50 m, length 60.00 m, surcharge 10.00 kPa
+
+Derived
+  stem thickness             0.450 m
+  base width                 2.700 m
+  base thickness             0.450 m
+  total height               4.950 m
+  face area                 297.00 m2
+  earth thrust               75.75 kN/m
+  ultimate thrust           102.26 kN/m
+
+Indicative BOQ (NZD ex GST)
+Excavation                        1008.00 m3       40.00       40320.00
+Concrete N32 (f'c = 32 MPa)        194.40 m3      450.00       87480.00
+Formwork                           594.00 m2       65.00       38610.00
+Reinforcement                       21.38 t      2600.00       55598.40
+Subsoil drain                       60.00 m        90.00        5400.00
+Total (NZD ex GST)                                             227408.40
+Cost per m2                     765.68
+
+Not checked
+  - Sliding
+  - Overturning
+  - Bearing pressure and eccentricity
+  - Global (slope) stability
+  - Settlement
+  - Seepage, uplift and drainage performance (static water pressure is included only when a water table depth is given)
+  - Drainage performance
+  - Seismic loading
+  - Deflection and crack control
+  - Reinforcement detailing
+
+Warnings
+  ! rate_concrete_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_drain_per_m: not yet reviewed (date_checked is empty)
+  ! rate_excavation_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_formwork_per_m2: not yet reviewed (date_checked is empty)
+  ! rate_rebar_per_t: not yet reviewed (date_checked is empty)

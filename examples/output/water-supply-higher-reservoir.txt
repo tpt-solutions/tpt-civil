@@ -1,0 +1,63 @@
+WATER SUPPLY: CONCEPT-LEVEL ESTIMATE (Water supply, higher reservoir)
+Concept-level water supply estimate for option comparison and cost planning. Not a design. Demands, pressure limits and rates are placeholders, Hazen-Williams C is one value for all pipe, and pump head is the largest downstream deficit. A qualified engineer must check hydraulics, pressures and every quantity before use.
+
+Source R at TWL 100.00 m; average demand 14.0 L/s, peak 28.0 L/s; reservoir 1210 m3
+
+Pipes
+  link     peak L/s  DN(mm)  V(m/s)  headloss m  grad m/km  length m
+  R-J1        28.00     200    0.89        1.52       5.08     300.0
+  J1-N1       16.00     150    0.91        2.92       7.31     400.0
+  J1-N2        8.00     150    0.45        0.71       2.03     350.0
+  N1-N3        6.00     100    0.76        1.71       8.56     200.0
+  J1-H1        4.00     100    0.51        2.42       4.04     600.0
+
+Nodes
+  node   ground m  avg L/s  peak L/s  HGL m    pressure m
+  R         70.00      0.0       0.0   100.00        30.0
+  J1        66.00      0.0       0.0    98.48        32.5
+  N1        60.00      5.0      10.0   104.50        44.5
+  N2        58.00      4.0       8.0   106.72        48.7
+  H1        85.00      2.0       4.0   105.00        20.0
+  N3        62.00      3.0       6.0   102.79        40.8
+
+Pump station at J1: head 8.95 m, flow 28.00 L/s, power 3.51 kW
+Selected: synthetic large (curve B) (gives 37.00 m at duty)
+
+Fire flow 25.0 L/s at H1: residual -76.1 m
+
+Indicative BOQ (NZD ex GST)
+Water main DN100                   800.00 m       160.00      128000.00
+Water main DN150                   750.00 m       210.00      157500.00
+Water main DN200                   300.00 m       280.00       84000.00
+Trench excavation                 1635.00 m3       40.00       65400.00
+Reservoir storage                 1209.60 m3      600.00      725760.00
+Pump station                         1.00 each   45000.00       45000.00
+Pump duty                            3.51 kW     2500.00        8778.07
+Total (NZD ex GST)                                            1214438.07
+Cost per m                     656.45
+
+Not checked
+  - Demand: average-day demand is a placeholder input; no diurnal pattern (population-based demand is a helper, not used by the reference network)
+  - Peak factor is one value for all nodes; fire flow is tested at one node at a time, with no firefighting storage
+  - Pipe material, pressure class, bedding and cover loads
+  - Water hammer, surge and pump start-up transients
+  - Pump: selection only among the candidate curves given; NPSH, parallel pumps and pump start-up
+  - Pressure zones: only the pressure-reduction need per node is shown; no zone boundaries, valves or air valves
+  - Water quality, chlorine decay and reservoir mixing
+  - Reservoir siting, geotechnical design, roof and overflow
+  - Consents and land requirements
+
+Warnings
+  ! rate_excavation_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_pump_per_kw: not yet reviewed (date_checked is empty)
+  ! rate_pump_station_each: not yet reviewed (date_checked is empty)
+  ! rate_reservoir_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_water_main_per_m_100: not yet reviewed (date_checked is empty)
+  ! rate_water_main_per_m_150: not yet reviewed (date_checked is empty)
+  ! rate_water_main_per_m_200: not yet reviewed (date_checked is empty)
+  ! rate_water_main_per_m_250: not yet reviewed (date_checked is empty)
+  ! rate_water_main_per_m_300: not yet reviewed (date_checked is empty)
+  ! rate_water_main_per_m_375: not yet reviewed (date_checked is empty)
+  ! rate_water_main_per_m_450: not yet reviewed (date_checked is empty)
+  ! rate_water_main_per_m_600: not yet reviewed (date_checked is empty)
+  ! fire flow of 25.0 L/s at H1 cannot be delivered: residual is -76.1 m (pipes are sized for peak demand, not fire flow)

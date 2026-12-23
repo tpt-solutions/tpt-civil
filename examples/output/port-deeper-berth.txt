@@ -1,0 +1,33 @@
+WHARF: CONCEPT-LEVEL ESTIMATE (Wharf, deeper berth)
+Concept-level wharf estimate for option comparison and cost planning. Not a design. Pile spacing, pile length, fender spacing and dredge depth are project inputs, no marine or geotechnical loads are applied, and rates are indicative. A qualified marine and geotechnical engineer must design and check the wharf before use.
+
+Deck 200 x 25 m, 0.60 m thick: 5000 m2, 3000 m3
+Piles: 41 x 6 grid = 246 piles, 6150 m of 25 m piles
+Fender units: 17
+Dredging: 15600 m2, cut 6.5 m (incl. overdredge): 101400 m3
+
+Indicative BOQ (NZD ex GST)
+Marine piles (length)             6150.00 m      2200.00    13530000.00
+Deck concrete                     3000.00 m3     1000.00     3000000.00
+Fender units                        17.00 each   85000.00     1445000.00
+Dredging, in situ (incl. overdredge)    101400.00 m3       25.00     2535000.00
+Total (NZD ex GST)                                           20510000.00
+Cost per m2                    4102.00
+
+Not checked
+  - Berthing energy, vessel size, mooring loads and fender energy absorption
+  - Wave, current, tide and storm loads on the piles and deck
+  - Geotechnical design: pile capacity, lateral load, embedment and settlement
+  - Pile material, corrosion protection and durability in marine exposure
+  - Deck structural design, reinforcement and crane or container loads
+  - Dredge side slopes, sediment quality, disposal and the dredge method
+  - Navigation channel, turning basin and under-keel clearance
+  - Consents (coastal permits, marine works) and environmental effects
+  - Rates are placeholders and are not a tender price
+  - Land-side works, services and utilities
+
+Warnings
+  ! rate_deck_concrete_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_dredging_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_fender_each: not yet reviewed (date_checked is empty)
+  ! rate_pile_per_m: not yet reviewed (date_checked is empty)

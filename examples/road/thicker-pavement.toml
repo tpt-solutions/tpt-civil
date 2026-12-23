@@ -1,0 +1,6 @@
+# Same road, with a thicker asphalt course and earthworks every 10 m.
+name = "Rural road, thicker asphalt"
+interval_m = 10.0
+
+[layers]
+asphalt_mm = 150.0

@@ -1,0 +1,41 @@
+RETAINING WALL: CONCEPT-LEVEL ESTIMATE
+Concept-level estimate for option comparison and cost planning. Not a construction design. Rates are indicative placeholders, not a tender price. Every quantity and cost must be checked by a qualified engineer before use.
+
+Inputs: gravity wall, height 2.00 m, length 15.00 m, surcharge 5.00 kPa
+
+Derived
+  stem thickness             0.300 m
+  base width                 1.100 m
+  base thickness             0.000 m
+  total height               2.000 m
+  face area                  30.00 m2
+  earth thrust               15.33 kN/m
+  ultimate thrust            20.70 kN/m
+
+Indicative BOQ (NZD ex GST)
+Excavation                          55.20 m3       40.00        2208.00
+Concrete N32 (f'c = 32 MPa)         21.00 m3      450.00        9450.00
+Formwork                            60.00 m2       65.00        3900.00
+Reinforcement                        0.00 t      2600.00           0.00
+Subsoil drain                       15.00 m        90.00        1350.00
+Total (NZD ex GST)                                              16908.00
+Cost per m2                     563.60
+
+Not checked
+  - Sliding
+  - Overturning
+  - Bearing pressure and eccentricity
+  - Global (slope) stability
+  - Settlement
+  - Seepage, uplift and drainage performance (static water pressure is included only when a water table depth is given)
+  - Drainage performance
+  - Seismic loading
+  - Deflection and crack control
+  - Reinforcement detailing
+
+Warnings
+  ! rate_concrete_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_drain_per_m: not yet reviewed (date_checked is empty)
+  ! rate_excavation_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_formwork_per_m2: not yet reviewed (date_checked is empty)
+  ! rate_rebar_per_t: not yet reviewed (date_checked is empty)

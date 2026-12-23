@@ -1,0 +1,37 @@
+BRIDGE: CONCEPT-LEVEL ESTIMATE (Custom bridge)
+Concept-level bridge estimate for option comparison and cost planning. Not a structural design. Superstructure factors are rules of thumb; rates are indicative placeholders. A qualified structural engineer must check the design, loads and every quantity before use.
+
+box superstructure on 3 spans, total 140.0 m, 4 supports, skew support length 12.00 m
+Depth 3.00 m; deck area 1680.0 m2; pier height 8.00 m; foundations piles
+
+Indicative BOQ (NZD ex GST)
+Superstructure concrete           2184.00 m3      520.00     1135680.00
+Substructure concrete N40 (f'c = 40 MPa)       477.57 m3      520.00      248336.53
+Reinforcement                      399.24 t      2600.00     1038012.40
+Structural steel                     0.00 t      5500.00           0.00
+Formwork (soffit and pier faces)      1833.60 m2       95.00      174192.00
+Piles                              384.00 m       420.00      161280.00
+Bearings                            20.00 each    4500.00       90000.00
+Expansion joints                    24.00 m      1800.00       43200.00
+Total (NZD ex GST)                                            2890700.93
+Cost per m2                    1720.66
+
+Not checked
+  - Live and dead loads and load combinations (the regional bridge loading code is not yet applied)
+  - Structural analysis, member sizing and prestress
+  - Bearing capacity, pile capacity and settlement of foundations
+  - Global and slope stability, scour and hydraulics
+  - Seismic design and ductility
+  - Durability, cover and corrosion protection
+  - Approach embankments, wingwalls and retaining at abutments (not quantified)
+  - Pylons and arch ribs (not quantified in this release)
+  - Construction staging, temporary works and falsework
+
+Warnings
+  ! rate_bearing_each: not yet reviewed (date_checked is empty)
+  ! rate_concrete_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_expansion_joint_per_m: not yet reviewed (date_checked is empty)
+  ! rate_formwork_per_m2: not yet reviewed (date_checked is empty)
+  ! rate_pile_per_m: not yet reviewed (date_checked is empty)
+  ! rate_reinforcing_per_t: not yet reviewed (date_checked is empty)
+  ! rate_structural_steel_per_t: not yet reviewed (date_checked is empty)

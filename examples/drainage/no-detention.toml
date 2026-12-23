@@ -1,0 +1,3 @@
+# Same network and catchments, with no detention storage at the outfall.
+name = "Stormwater, no detention"
+detention = false

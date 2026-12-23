@@ -1,0 +1,35 @@
+ROAD: CONCEPT-LEVEL ESTIMATE (Rural road, thicker asphalt)
+Concept-level road estimate for option comparison and cost planning. Not a design. Pavement thicknesses are placeholders, rates are indicative and not a tender price. A qualified engineer must check every quantity before use.
+
+Length 2000.0 m; formation 10.0 m wide; end at E 1728.3, N 771.2
+Pavement layers (mm): asphalt 150, base 250, subbase 300
+
+Indicative BOQ (NZD ex GST)
+Excavation (cut to waste)         9787.57 m3       12.00      117450.82
+Fill (embankment)                14931.71 m3       18.00      268770.72
+Subbase                           6000.00 m3       55.00      330000.00
+Base course                       5000.00 m3       75.00      375000.00
+Asphalt                           3000.00 m3      230.00      690000.00
+Table drains (both sides)         4000.00 m        45.00      180000.00
+Subsoil drains                    2000.00 m        60.00      120000.00
+Total (NZD ex GST)                                            2081221.54
+Cost per m                    1040.61
+
+Not checked
+  - Pavement structural design (traffic loading, subgrade CBR, structural number)
+  - Earthworks stability, settlement and compaction control
+  - Sight distance, superelevation and horizontal and vertical design standards
+  - Drainage capacity, pipe sizing and outlet points
+  - Ground model accuracy (the existing ground is taken as level across each section)
+  - Utilities, property access and land requirements
+  - Environmental effects and consents
+  - Traffic management during construction
+
+Warnings
+  ! rate_asphalt_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_base_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_excavation_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_fill_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_subbase_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_subsoil_drain_per_m: not yet reviewed (date_checked is empty)
+  ! rate_table_drain_per_m: not yet reviewed (date_checked is empty)

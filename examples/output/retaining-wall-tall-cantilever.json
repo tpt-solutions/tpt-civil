@@ -1,0 +1,96 @@
+{
+  "boq": {
+    "cost_per_m2_face": 765.68,
+    "currency": "NZD ex GST",
+    "lines": [
+      {
+        "cost": 40320.0,
+        "item": "Excavation",
+        "quantity": 1008.0,
+        "rate": 40.0,
+        "unit": "m3"
+      },
+      {
+        "cost": 87480.0,
+        "item": "Concrete N32 (f'c = 32 MPa)",
+        "quantity": 194.4,
+        "rate": 450.0,
+        "unit": "m3"
+      },
+      {
+        "cost": 38610.0,
+        "item": "Formwork",
+        "quantity": 594.0,
+        "rate": 65.0,
+        "unit": "m2"
+      },
+      {
+        "cost": 55598.4,
+        "item": "Reinforcement",
+        "quantity": 21.38,
+        "rate": 2600.0,
+        "unit": "t"
+      },
+      {
+        "cost": 5400.0,
+        "item": "Subsoil drain",
+        "quantity": 60.0,
+        "rate": 90.0,
+        "unit": "m"
+      }
+    ],
+    "total": 227408.4
+  },
+  "derived": {
+    "base_thickness_m": 0.45,
+    "base_width_m": 2.6999999999999997,
+    "concrete_m3": 194.39999999999998,
+    "drain_m": 60.0,
+    "earth_thrust_kn_per_m": 75.75,
+    "excavation_m3": 1007.9999999999998,
+    "face_area_m2": 297.0,
+    "formwork_m2": 594.0,
+    "groundwater_thrust_kn_per_m": 0.0,
+    "ka_effective": 0.3333333333333333,
+    "length_m": 60.0,
+    "rebar_t": 21.383999999999997,
+    "retained_height_m": 4.5,
+    "stem_thickness_m": 0.45,
+    "total_height_m": 4.95,
+    "ultimate_thrust_kn_per_m": 102.2625,
+    "wall_type": "cantilever"
+  },
+  "inputs": {
+    "backfill_slope_deg": 0.0,
+    "batter_m": 0.0,
+    "height_m": 4.5,
+    "length_m": 60.0,
+    "surcharge_kpa": 10.0,
+    "wall_type": "cantilever",
+    "water_table_depth_m": null
+  },
+  "notice": {
+    "caveat": "Concept-level estimate for option comparison and cost planning. Not a construction design. Rates are indicative placeholders, not a tender price. Every quantity and cost must be checked by a qualified engineer before use.",
+    "concept_level": true,
+    "not_checked": [
+      "Sliding",
+      "Overturning",
+      "Bearing pressure and eccentricity",
+      "Global (slope) stability",
+      "Settlement",
+      "Seepage, uplift and drainage performance (static water pressure is included only when a water table depth is given)",
+      "Drainage performance",
+      "Seismic loading",
+      "Deflection and crack control",
+      "Reinforcement detailing"
+    ]
+  },
+  "standards": "nz_retaining_wall",
+  "warnings": [
+    "rate_concrete_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_drain_per_m: not yet reviewed (date_checked is empty)",
+    "rate_excavation_per_m3: not yet reviewed (date_checked is empty)",
+    "rate_formwork_per_m2: not yet reviewed (date_checked is empty)",
+    "rate_rebar_per_t: not yet reviewed (date_checked is empty)"
+  ]
+}

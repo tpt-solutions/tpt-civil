@@ -1,0 +1,5 @@
+# Same culvert and weir; the dam is designed for a 200 m3/s flood instead of 120 m3/s.
+name = "Culvert, weir and dam, larger design flood"
+
+[dam]
+design_flood_m3s = 200.0

@@ -1,0 +1,6 @@
+# Same tunnel alignment and ground, with a circular 8 m internal diameter instead of the horseshoe.
+name = "Tunnel, circular bore"
+
+[shape]
+type = "circular"
+diameter_m = 8.0
