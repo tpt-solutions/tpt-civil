@@ -1,0 +1,29 @@
+[package]
+name = "tpt-civil-tunnel"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Concept-level tunnel: alignment and grade line, circular or horseshoe section, bored versus cut-and-cover by cover, excavation and lining quantities, option comparison and BOQ (library and CLI)"
+readme = "README.md"
+keywords = ["civil-engineering", "tunnel", "bored-tunnel", "cut-and-cover", "alignment"]
+categories = ["science", "command-line-utilities"]
+
+[lib]
+name = "tpt_civil_tunnel"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tunnel"
+path = "src/main.rs"
+
+[dependencies]
+tpt-civil-core = { path = "../../crates/tpt-civil-core" }
+tpt-civil-standards = { path = "../../crates/tpt-civil-standards" }
+tpt-civil-boq = { path = "../../crates/tpt-civil-boq" }
+tpt-civil-linear = { path = "../../crates/tpt-civil-linear" }
+tpt-civil-gis = { path = "../../crates/tpt-civil-gis" }
+tpt-civil-output = { path = "../../crates/tpt-civil-output" }
+tpt-civil-cli = { path = "../../crates/tpt-civil-cli" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+thiserror = "2.0.21"

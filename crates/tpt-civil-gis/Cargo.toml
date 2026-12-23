@@ -1,0 +1,12 @@
+[package]
+name = "tpt-civil-gis"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Local site-data adapter: reads survey CSV files into profiles. No network access."
+readme = "README.md"
+keywords = ["civil-engineering", "survey", "site-data", "gis", "csv"]
+categories = ["science", "parser-implementations"]
+
+[dependencies]
+thiserror = "2.0.21"

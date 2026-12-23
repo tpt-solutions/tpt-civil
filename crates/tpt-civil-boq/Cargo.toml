@@ -1,0 +1,12 @@
+[package]
+name = "tpt-civil-boq"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Indicative bill of quantities: lines, totals, rate catalogue trait"
+readme = "README.md"
+keywords = ["civil-engineering", "bill-of-quantities", "boq", "cost-estimate", "quantities"]
+categories = ["science", "mathematics"]
+
+[dependencies]
+thiserror = "2.0.21"

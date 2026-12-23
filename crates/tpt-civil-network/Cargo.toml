@@ -1,0 +1,13 @@
+[package]
+name = "tpt-civil-network"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Pipe network graph (nodes, links, tree routing) and full-bore Manning pipe sizing, shared by drainage and water supply"
+readme = "README.md"
+keywords = ["civil-engineering", "pipe-network", "hydraulics", "manning", "hazen-williams"]
+categories = ["science", "algorithms"]
+
+[dependencies]
+tpt-civil-core = { path = "../tpt-civil-core" }
+thiserror = "2.0.21"

@@ -1,0 +1,15 @@
+[package]
+name = "tpt-civil-cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Shared command-line handling for the tpt-civil apps: common flags, output and exit codes."
+readme = "README.md"
+keywords = ["civil-engineering", "command-line", "cli-flags", "output", "exit-codes"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+tpt-civil-standards = { path = "../tpt-civil-standards" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+toml = "1.2.3"

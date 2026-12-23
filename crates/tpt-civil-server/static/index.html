@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tpt-civil: concept-level asset models</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+  header { padding: 14px 20px; background: #1d3557; color: #fff; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  main { display: grid; grid-template-columns: 340px 1fr; gap: 20px; padding: 20px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid #d0d0d5; border-radius: 6px; background: #fff; margin: 0 0 14px; padding: 12px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  label { display: block; font-size: 13px; margin: 8px 0 3px; }
+  select, input, textarea { width: 100%; box-sizing: border-box; padding: 6px; font: inherit; font-size: 14px; }
+  textarea { font-family: ui-monospace, Consolas, monospace; font-size: 12px; min-height: 90px; }
+  button { padding: 8px 14px; font: inherit; border-radius: 6px; border: 1px solid #1d3557; background: #1d3557; color: #fff; cursor: pointer; }
+  button.secondary { background: #fff; color: #1d3557; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .notice { font-size: 13px; background: #fff4e5; border: 1px solid #f0c36d; border-radius: 6px; padding: 10px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  pre { background: #fff; border: 1px solid #d0d0d5; border-radius: 6px; padding: 12px; overflow: auto; white-space: pre-wrap; font-size: 12px; min-height: 300px; }
+  .error { color: #9b1c1c; font-weight: 600; }
+  .hidden { display: none; }
+  small { color: #555; }
+</style>
+</head>
+<body>
+<header><h1>tpt-civil: concept-level asset models</h1></header>
+<main>
+  <section>
+    <div class="notice">Concept-level estimates for option comparison and cost planning. Not a
+      design and not for construction. Every result lists what was not checked. Values are
+      placeholders until a standards profile with sourced values is used.</div>
+
+    <fieldset>
+      <legend>Asset</legend>
+      <label for="app">Model</label>
+      <select id="app"></select>
+      <label for="format">Output</label>
+      <select id="format">
+        <option value="text">Text report</option>
+        <option value="json">JSON</option>
+        <option value="csv">BOQ as CSV</option>
+      </select>
+    </fieldset>
+
+    <fieldset id="model-inputs">
+      <legend>Inputs</legend>
+      <small>The fields are the app's input file. Leave a field empty to take the reference value.
+        Lists (for example vertical profile points) are edited as JSON.</small>
+      <div id="form"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Standards profile (optional)</legend>
+      <small>Leave empty to use the reference profile. Load a region profile file or paste its TOML.</small>
+      <input id="profile-file" type="file" accept=".toml,text/plain">
+      <label for="profile">Profile TOML</label>
+      <textarea id="profile" placeholder="(reference profile)"></textarea>
+    </fieldset>
+
+    <div class="row">
+      <button id="run">Run</button>
+      <button id="download" class="secondary" disabled>Download</button>
+    </div>
+  </section>
+
+  <section>
+    <div id="status"></div>
+    <pre id="output">Choose a model and press Run.</pre>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

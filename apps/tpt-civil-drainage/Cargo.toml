@@ -1,0 +1,28 @@
+[package]
+name = "tpt-civil-drainage"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Concept-level stormwater: rational runoff, gravity pipe network sizing, detention pond, indicative BOQ (library and CLI)"
+readme = "README.md"
+keywords = ["civil-engineering", "stormwater", "drainage", "rational-method", "pipe-network"]
+categories = ["science", "command-line-utilities"]
+
+[lib]
+name = "tpt_civil_drainage"
+path = "src/lib.rs"
+
+[[bin]]
+name = "drainage"
+path = "src/main.rs"
+
+[dependencies]
+tpt-civil-core = { path = "../../crates/tpt-civil-core" }
+tpt-civil-standards = { path = "../../crates/tpt-civil-standards" }
+tpt-civil-boq = { path = "../../crates/tpt-civil-boq" }
+tpt-civil-network = { path = "../../crates/tpt-civil-network" }
+tpt-civil-output = { path = "../../crates/tpt-civil-output" }
+tpt-civil-cli = { path = "../../crates/tpt-civil-cli" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+thiserror = "2.0.21"

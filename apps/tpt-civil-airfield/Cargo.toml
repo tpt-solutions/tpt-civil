@@ -1,0 +1,28 @@
+[package]
+name = "tpt-civil-airfield"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Concept-level airfield pavement: runway and taxiway layers by aircraft class, subgrade area, indicative BOQ (library and CLI)"
+readme = "README.md"
+keywords = ["civil-engineering", "airfield", "pavement", "runway", "bill-of-quantities"]
+categories = ["science", "command-line-utilities"]
+
+[lib]
+name = "tpt_civil_airfield"
+path = "src/lib.rs"
+
+[[bin]]
+name = "airfield"
+path = "src/main.rs"
+
+[dependencies]
+tpt-civil-core = { path = "../../crates/tpt-civil-core" }
+tpt-civil-standards = { path = "../../crates/tpt-civil-standards" }
+tpt-civil-boq = { path = "../../crates/tpt-civil-boq" }
+tpt-civil-pavement = { path = "../../crates/tpt-civil-pavement" }
+tpt-civil-output = { path = "../../crates/tpt-civil-output" }
+tpt-civil-cli = { path = "../../crates/tpt-civil-cli" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+thiserror = "2.0.21"

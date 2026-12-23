@@ -1,0 +1,20 @@
+[package]
+name = "tpt-civil"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Helpers for tpt-civil: check a region profile, start an input file, start a region profile."
+readme = "README.md"
+keywords = ["civil-engineering", "region-profile", "command-line", "bill-of-quantities", "design-values"]
+categories = ["command-line-utilities", "development-tools"]
+
+[[bin]]
+name = "civil"
+path = "src/main.rs"
+
+[dependencies]
+tpt-civil-cli = { path = "../../crates/tpt-civil-cli" }
+tpt-civil-core = { path = "../../crates/tpt-civil-core" }
+tpt-civil-standards = { path = "../../crates/tpt-civil-standards" }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+toml = "1.2.3"

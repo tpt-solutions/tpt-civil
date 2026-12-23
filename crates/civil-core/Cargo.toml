@@ -1,9 +1,0 @@
-[package]
-name = "civil-core"
-description = "AssetModel trait, typed validation errors and helpers, Pareto front"
-version.workspace = true
-edition.workspace = true
-publish.workspace = true
-
-[dependencies]
-thiserror = "2.0.21"

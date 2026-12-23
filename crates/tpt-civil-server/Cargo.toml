@@ -1,0 +1,31 @@
+[package]
+name = "tpt-civil-server"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "HTTP API and web page for the asset models. Local by default (binds 127.0.0.1)."
+readme = "README.md"
+keywords = ["civil-engineering", "http-server", "web-api", "json", "localhost"]
+categories = ["web-programming::http-server", "command-line-utilities"]
+
+[lib]
+name = "tpt_civil_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "civil-server"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+toml = "1.2.3"
+tpt-civil-standards = { path = "../tpt-civil-standards" }
+tpt-civil-retaining-wall = { path = "../../apps/tpt-civil-retaining-wall" }
+tpt-civil-road = { path = "../../apps/tpt-civil-road" }
+tpt-civil-bridge = { path = "../../apps/tpt-civil-bridge" }
+tpt-civil-drainage = { path = "../../apps/tpt-civil-drainage" }
+tpt-civil-water-supply = { path = "../../apps/tpt-civil-water-supply" }
+tpt-civil-dam-culvert = { path = "../../apps/tpt-civil-dam-culvert" }
+tpt-civil-tunnel = { path = "../../apps/tpt-civil-tunnel" }
+tpt-civil-airfield = { path = "../../apps/tpt-civil-airfield" }
+tpt-civil-port = { path = "../../apps/tpt-civil-port" }
