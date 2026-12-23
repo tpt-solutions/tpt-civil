@@ -100,7 +100,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] Generic placeholder profile per app (region GEN, currency CUR): apps/<app>/data/generic-si.toml, same keys as the reference. Labelled not a design basis or price. Rate keys are now currency-neutral (rate_*_per_m3, no _nzd). Covered by a test that runs every app with its generic profile.
 - [ ] Region profiles for a second (Australia) and third (UK) region: decided; values still need sources. US customary units not supported (SI only)
 - [x] Concept-level caveat text reviewed once per release: process in docs/release-checklist.md (step 1). First review happens at the next release.
-- [ ] Optional: building designer consumes civil-core (low priority). Defined in docs/building-designer.md (proposed, not built); owner decides whether to build it, and the ranges and naming.
+- [x] Building designer: out of scope for this repo. Done in another repo; it consumes civil-core there.
 
 ## Open questions (spec 12)
 - [x] Confirm licence reading (Apache-2.0-only excluded). Owner confirmed: keep Unicode-3.0 and BSL-1.0 and the Zlib allowance.
