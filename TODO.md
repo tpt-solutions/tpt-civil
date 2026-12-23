@@ -16,32 +16,32 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] Also corrected in spec.txt (found while doing the above): section 7 project file exists; section 4.1 layout lists civil-cli and tools/civil and no longer shows the apps as planned; the README layout lists every crate.
 
 ## Review follow-ups: codework (done in this pass)
-- [x] crates/civil-cli: shared flags (--format, --out, --standards, --input, --as-of), output and exit codes. All nine CLIs use it, and their duplicate argument parsers are gone.
+- [x] crates/civil-cli: shared flags (--format, --out, --standards, --input, --as-of, --explain), output and exit codes. All nine CLIs use it, and their duplicate argument parsers are gone.
 - [x] --as-of DATE on every app. Default is today (UTC). Fixing it makes reports reproducible and sets the date the stale-rate warnings are measured from.
-- [x] --input FILE for the retaining wall (flat TOML, same keys as the flags, unknown keys rejected, flags override the file). Tests in apps/retaining-wall/src/main.rs.
-- [x] Apps without an input file reject --input with a message, instead of ignoring it.
+- [x] --input FILE on every app (TOML). Missing keys take the reference values, unknown keys are an error, and a list in the file replaces the reference list. Bridge takes flags on top of its file. Tests per app.
+- [x] Starter templates in apps/<app>/data/input-template.toml. Each one is tested to reproduce the reference model exactly. `civil new APP` prints them.
+- [x] Linear geometry shared by road and tunnel (civil-linear::input): the same constructors and cross-checks as the reference, so a file cannot skip them.
 - [x] Retaining-wall report shows the optional inputs (slope, water table, batter) on an "Options:" line when used. Reference output unchanged; golden tests pass.
-- [x] tools/civil (binary `civil`): `profile check` (missing values, missing sources, placeholders, reviews over 12 months old, `--app`, `--as-of`, `--strict`), `new retaining-wall` (starter input file), `init-region` (region profile from the generic one), `apps`.
-- [x] examples/: three retaining-wall input files, and reference reports for all nine apps, generated with --as-of 2026-12-23. examples/README.md indexes them.
+- [x] tools/civil (binary `civil`): `profile check` (missing values, missing sources, placeholders, review dates, `--app`, `--as-of`, `--strict`), `new APP`, `init-region`, `diff`, `apps`.
+- [x] `--explain`: lists the standards values a run read, with unit, source, clause and review date, on stderr. Only values actually read are listed (the model records its reads).
+- [x] `civil diff A.json B.json`: changed, added and removed values by path; exits 1 when anything changed.
+- [x] Review-date policy: a review date more than 12 months old is an error in `profile check`; no review date is a warning. CI runs the check on every bundled profile.
+- [x] examples/: one input per app, retaining-wall inputs, and reference reports for all nine apps, generated with --as-of 2026-12-23. examples/README.md indexes them.
 - [x] README: quick start with commands run locally, inputs table, helper tool, server, layout.
-- [x] CI: lint and licence/advisory checks on Linux; tests on Linux, Windows and macOS; weekly scheduled run. Written, not yet run on GitHub.
+- [x] CI: lint and licence/advisory checks on Linux; tests on Linux, Windows and macOS; weekly scheduled run; bundled profiles checked. Written, not yet run on GitHub.
 - [x] .github/dependabot.yml (cargo weekly, actions monthly).
 - [x] .github/workflows/release.yml: on a v* tag, tests, builds the binaries for the three platforms and attaches .tar.gz files to a GitHub Release. Written, not yet run.
 
 ## Review follow-ups: still open
-- [ ] --input for the other apps (bridge, road, drainage, water-supply, dam-culvert, port, airfield). Needs serde on each input struct and its nested types, validation through the existing checks, and a golden test per app. Largest remaining usability item.
-- [ ] Server: JSON inputs for apps other than the wall, and a web form built from a schema instead of the hard-coded wall form.
-- [ ] --explain: print each derived number with its formula and the standards clause used. The provenance is already in the profiles.
+- [ ] --explain gives the values used, not the formula for each derived number. Per-number formulas need each model to name its steps.
+- [ ] Server: JSON inputs for apps other than the wall, and a web form built from a schema instead of the hard-coded wall form. The input files can be the schema source.
 - [ ] --sweep: vary one input over a range and output the Pareto set. ParetoFront exists in civil-core but no app uses it yet.
-- [ ] civil diff A.json B.json: compare two saved runs.
 - [ ] Audit unwrap/expect in non-test code. A grep found about 254 matches under src/, including inline test modules, so the production count is not yet known.
-- [ ] Rate-expiry check in CI. Not added: every bundled reference profile has empty date_checked, so a strict check would fail today. Needs a decision first.
 - [ ] Golden-output diff as a PR comment.
 - [ ] CONTRIBUTING.md with checklists for adding an app and adding a region.
 - [ ] Sample site data (survey CSV, chainage CSV) for the tunnel and road, so --ground and --survey can be tried.
 - [ ] civil init-region: if --tax-label is not given, the generic placeholder tax label is kept. Consider requiring it.
-- [ ] Verify on GitHub: the CI matrix, weekly schedule, and release workflow have not been run.
-- [ ] `civil new` has a template for the retaining wall only. Add one per app with input support.
+- [ ] Verify on GitHub: the CI matrix, weekly schedule, profile check step, and release workflow have not been run.
 
 ## Phase 0: Rust scaffold and policy
 - [x] Confirm licence reading (spec 2.2): exclude Apache-2.0-only, keep MIT and dual MIT/Apache. Adopted, with Unicode-3.0 and BSL-1.0 added (needed by the tree). Owner to confirm.

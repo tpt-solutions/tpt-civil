@@ -21,14 +21,17 @@ produce.
 
 ## Inputs
 
-| App | Inputs | How |
+| App | Input file | Flags on top of the file |
 |---|---|---|
-| retaining-wall | yes | flags, or `--input FILE` (TOML; see `civil new retaining-wall`) |
-| bridge | yes | flags (`--type`, `--spans`, `--width`, ...) |
-| tunnel | partly | `--ground FILE` or `--survey FILE` for the site line |
-| road, drainage, water-supply, dam-culvert, port, airfield | no | run the reference model only |
+| retaining-wall | `--input FILE` | every input (`--type`, `--height`, ...) |
+| bridge | `--input FILE` | every input (`--type`, `--spans`, `--width`, ...) |
+| tunnel | `--input FILE` | `--ground FILE` or `--survey FILE` for the site line |
+| road, drainage, water-supply, dam-culvert, port, airfield | `--input FILE` | none |
 
-Only the retaining wall reads `--input` files so far. The other apps are the next step (TODO.md).
+Each app's input file is TOML. Missing keys take the reference values, unknown keys are an
+error, and a list in the file (nodes, PVIs, surfaces, ...) replaces the reference list. Start from
+the template: `civil new APP --out my-project.toml`. Each template reproduces the reference model
+exactly (a test checks this), so editing one value at a time is safe.
 
 ## Common options
 
@@ -38,6 +41,7 @@ Every app's command-line tool accepts:
 - `--out FILE` to write to a file instead of stdout
 - `--standards FILE` to price and check against a region profile (default: the reference profile)
 - `--as-of YYYY-MM-DD` the report date. Fix it for reproducible output; default is today (UTC)
+- `--explain` lists the standards values the run used, with their sources and review dates, on stderr
 - `-h`, `--help`
 
 Values outside the documented ranges are rejected with an error that names the field, not clamped.
@@ -48,10 +52,16 @@ Values outside the documented ranges are rejected with an error that names the f
     cargo run -p civil -- init-region --region AU --currency AUD --tax-label "ex GST" --app road --out au-road.toml
     cargo run -p civil -- new retaining-wall --out my-wall.toml
 
-- `profile check` lists missing values, missing sources, placeholders and reviews older than 12
-  months. Add `--strict` to fail on warnings as well (useful in CI).
+- `profile check` lists missing values, missing sources and placeholders. A review date more than
+  12 months old is an error; no review date is a warning. Add `--strict` to fail on warnings too.
 - `init-region` writes a region profile from the generic one, with `[meta]` set.
-- `new retaining-wall` writes a commented starter input file.
+- `new APP` writes a commented starter input file for an app.
+
+Compare two saved runs (any app, `--format json`):
+
+    cargo run -p civil -- diff before.json after.json
+
+It lists each changed, added and removed value with its path. It exits 1 when anything changed.
 
 ## Web page and API
 
