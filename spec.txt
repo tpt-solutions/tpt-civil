@@ -1,7 +1,7 @@
 TPT-CIVIL: SPECIFICATION
 =========================
 Version: 2 (Rust)
-Status: Draft. Phase 0 (Rust scaffold and policy) and Phase 1 (retaining walls) are done in Rust. The JavaScript prototype has been removed (last present at commit b8fd494). Phases 2 to 7 are not started.
+Status: Draft. Phases 0 to 7 are implemented in Rust; some items are partly done. The open items are in TODO.md. The JavaScript prototype has been removed (last present at commit b8fd494).
 Owner: PhillipC05
 
 
@@ -74,15 +74,17 @@ P7. Each phase ships working and tested. Each phase leaves a runnable binary and
     crates/
       civil-core/           AssetModel trait, validation, Parameter types, errors, Pareto front
       civil-standards/      StandardsSet type, provenance (source, clause, date checked), region loading
+      civil-cli/           shared command-line flags (--format, --out, --standards, --input, --as-of), output, exit codes
       civil-boq/            BOQ line items, totals, rate catalogue trait
       civil-linear/         alignment, chainage, cross-sections, quantities per chainage   [Phase 2]
       civil-network/        nodes, links, pipe and flow sizing                           [Phase 4]
       civil-output/         CSV and XLSX, PDF reports, DXF drawings                     [Phase 1 onward]
       civil-gis/            optional site-context adapter (no network calls in core)     [later]
-      civil-server/         HTTP API (axum), JSON in and out                             [later]
+      civil-server/         HTTP API (standard library only, no axum), JSON in and out                             [later]
+    tools/civil/           binary: profile check, starter input files, region profile start (review follow-up)
     apps/
       retaining-wall/       binary: CLI for retaining walls          [Phase 1]
-      road/ bridge/ drainage/ water-supply/ dam-culvert/ tunnel/ port/ airfield/   [planned]
+      road/ bridge/ drainage/ water-supply/ dam-culvert/ tunnel/ port/ airfield/   [implemented; see TODO.md]
 
   Each domain app is a crate with a library part and a binary part. The library holds the model and is tested. The binary is a thin command-line or server front end.
 
@@ -140,7 +142,7 @@ P7. Each phase ships working and tested. Each phase leaves a runnable binary and
   ultimate_thrust_kn_per_m (thrust times 1.35).
 
 5.5 BOQ
-  Five lines: excavation, concrete, formwork, reinforcement, subsoil drain. Each has quantity, unit, rate and cost. Total, and cost per m² of face. Rates are NZD ex GST and are indicative placeholders.
+  Five lines: excavation, concrete, formwork, reinforcement, subsoil drain. Each has quantity, unit, rate and cost. Total, and cost per m² of face. Rates are indicative placeholders, in the currency and tax basis of the region profile (NZD ex GST in the reference profile).
 
 5.6 Standards
   A StandardsSet value named nz_retaining_wall, loaded from a data file (TOML) so values and their provenance can be reviewed without changing code. Each value records:
@@ -148,13 +150,13 @@ P7. Each phase ships working and tested. Each phase leaves a runnable binary and
   Current values are assumptions, not code-verified.
 
 5.7 Explicitly NOT checked
-  Sliding, overturning, bearing pressure and eccentricity, global (slope) stability, settlement, groundwater (hydrostatic) pressure, drainage performance, seismic loading, deflection and crack control, reinforcement detailing.
+  Sliding, overturning, bearing pressure and eccentricity, global (slope) stability, settlement, seepage and uplift, drainage performance, seismic loading, deflection and crack control, reinforcement detailing.
 
 5.8 Known limitations
-  - Level backfill only. No sloping backfill, batter or toe.
+  - Sloping backfill (0 to 20 degrees), groundwater (static water thrust and submerged soil weight) and a cantilever front batter (0 to 10% of height) are modelled, all optional and off by default. Not modelled: toe, wall friction, seepage, uplift, and the effect of the batter on face area and formwork.
   - Gravity proportions assume plain concrete and do not check heel tension.
   - Excavation assumes a vertical face with a fixed 0.5 m width allowance and 0.3 m depth allowance.
-  - One NZ rate set. No region or currency switching yet.
+  - Region and currency come from a standards profile (docs/regions.md). The bundled profiles are NZ placeholders plus a generic one.
   - Geometry and excavation allowances are in the standards file (data/nz_retaining_wall.toml), not in code (P4). Their clause fields say "rule of thumb" or "project assumption".
   - The standards file is compiled into the binary (include_str!). Editing it needs a rebuild.
 
@@ -179,13 +181,13 @@ P7. Each phase ships working and tested. Each phase leaves a runnable binary and
 -----------------
   - Parameters and results serialise with serde (MIT OR Apache-2.0, elect MIT) to JSON.
   - Standards and rate data are TOML files in the crate that owns them, loaded at build or run time.
-  - A versioned project file (JSON, with a schema) is planned after Phase 1. It is generic across asset types, not tied to building design keys.
+  - A versioned project file (JSON, with a schema) exists in crates/civil-project (format version 1). It is generic across asset types, not tied to building design keys.
   - Rates and standards carry date_checked. A rate older than 12 months prints a warning in the report.
 
 
 8. UNITS AND NAMING
 -------------------
-  - SI: metres, square metres, cubic metres, tonnes, kilonewtons, kilopascals. Currency NZD ex GST.
+  - SI: metres, square metres, cubic metres, tonnes, kilonewtons, kilopascals. Currency and tax basis come from the standards profile (NZD ex GST in the reference profile).
   - Rust names: snake_case fields with the unit as a suffix (height_m, face_area_m2, earth_thrust_kn_per_m).
   - Types: CamelCase. Error enums end in Error.
   - Comments state the rule of thumb and its source, and say when it is not a code requirement.
@@ -226,6 +228,6 @@ P7. Each phase ships working and tested. Each phase leaves a runnable binary and
   - Units: decided in 4.3 (plain f64 with unit suffixes). Owner to confirm.
   - NZ rates source (BCI, Rawlinsons, or a company tender database).
   - Second region after NZ: Australia (AS) or UK (Eurocode).
-  - CLI first or web GUI first. The web GUI would use civil-server (axum, MIT).
+  - CLI first or web GUI first. The web GUI is served by civil-server (standard library only). It is a thin wrapper; the CLI is the reference.
   - DXF only, or also PDF drawing sheets.
   - Who is the first user: designer, estimator or student.
