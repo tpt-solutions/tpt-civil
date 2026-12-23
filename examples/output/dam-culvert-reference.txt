@@ -40,3 +40,4 @@ Warnings
   ! rate_culvert_per_m_900: not yet reviewed (date_checked is empty)
   ! rate_embankment_per_m3: not yet reviewed (date_checked is empty)
   ! rate_spillway_per_m: not yet reviewed (date_checked is empty)
+Design basis: sha256:1853a71ceb9d7f446e388740b1850325ab0860202f4c9c3297ec54edea8377fc

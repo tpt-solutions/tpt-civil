@@ -1,0 +1,83 @@
+# Rural road input file. Use it with: road --input THIS_FILE
+# Every key is optional; a missing key takes the reference 2 km road. Each list given here
+# replaces the reference list as a whole. Chainages in metres; the alignment must total the same
+# length as the vertical profile (within 0.5 m), and the ground must cover the profile.
+
+name = "My project"
+interval_m = 20.0            # earthworks interval, m
+
+# Road section A: a straight 1200 m section. Its own chainage runs from 0; the corridor
+# file places it on the wider stretch. Geometry and ground are cut to this length.
+[alignment]
+start_x_m = 0.0
+start_y_m = 0.0
+heading_deg = 0.0
+elements = [
+    { tangent_m = 1200.0 },
+]
+
+[[vertical]]
+chainage_m = 0.0
+elevation_m = 50.5
+curve_length_m = 0.0
+
+[[vertical]]
+chainage_m = 1200.0
+elevation_m = 52.2
+curve_length_m = 0.0
+
+[[ground]]
+chainage_m = 0.0
+elevation_m = 50.5
+[[ground]]
+chainage_m = 100.0
+elevation_m = 50.8
+[[ground]]
+chainage_m = 200.0
+elevation_m = 51.9
+[[ground]]
+chainage_m = 300.0
+elevation_m = 52.4
+[[ground]]
+chainage_m = 400.0
+elevation_m = 51.7
+[[ground]]
+chainage_m = 500.0
+elevation_m = 50.9
+[[ground]]
+chainage_m = 600.0
+elevation_m = 50.2
+[[ground]]
+chainage_m = 700.0
+elevation_m = 49.1
+[[ground]]
+chainage_m = 800.0
+elevation_m = 48.6
+[[ground]]
+chainage_m = 900.0
+elevation_m = 49.5
+[[ground]]
+chainage_m = 1000.0
+elevation_m = 50.6
+[[ground]]
+chainage_m = 1100.0
+elevation_m = 51.4
+[[ground]]
+chainage_m = 1200.0
+elevation_m = 52.2
+
+# Cross-section templates from a chainage onward. One template here: two lanes, 3.5 m wide,
+# 1.5 m shoulders, batters of 2 horizontal to 1 vertical in cut and fill.
+[[templates]]
+from_m = 0.0
+lanes = 2
+lane_width_m = 3.5
+shoulder_m = 1.5
+cut_batter_h_per_v = 2.0
+fill_batter_h_per_v = 2.0
+
+# Pavement layer thicknesses, mm.
+[layers]
+asphalt_mm = 100.0
+base_mm = 250.0
+subbase_mm = 300.0

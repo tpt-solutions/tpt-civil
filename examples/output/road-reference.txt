@@ -33,3 +33,4 @@ Warnings
   ! rate_subbase_per_m3: not yet reviewed (date_checked is empty)
   ! rate_subsoil_drain_per_m: not yet reviewed (date_checked is empty)
   ! rate_table_drain_per_m: not yet reviewed (date_checked is empty)
+Design basis: sha256:4b1bd244fc841792ce0be5a6cfba28bfbc13f71c96ee7974e50d2fbd498a60d8

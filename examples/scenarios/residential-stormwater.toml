@@ -1,0 +1,79 @@
+# Scenario: stormwater for a residential street, about 1 ha of roofs, roads and lawns (runoff
+# coefficient 0.5). The network is the reference one. Use it with:
+# drainage --input THIS_FILE --as-of 2026-12-23
+# Stormwater input file. Use it with: drainage --input THIS_FILE
+# Every key is optional. The nodes, links and catchments lists, if given, replace the reference
+# lists as a whole. Levels and lengths in metres; area in hectares.
+# The network is a tree that drains to the outfall (the node with no outgoing link).
+
+name = "Residential street (scenario)"
+detention = true           # size detention storage at the outfall
+
+[[nodes]]
+id = "A"
+ground_m = 52.0
+invert_m = 49.0
+
+[[nodes]]
+id = "B"
+ground_m = 51.5
+invert_m = 48.0
+
+[[nodes]]
+id = "C"
+ground_m = 50.5
+invert_m = 46.8
+
+[[nodes]]
+id = "D"
+ground_m = 50.0
+invert_m = 45.4
+
+[[nodes]]
+id = "O"
+ground_m = 45.0
+invert_m = 44.5
+
+[[links]]
+id = "A-C"
+from = "A"
+to = "C"
+length_m = 150.0
+
+[[links]]
+id = "B-C"
+from = "B"
+to = "C"
+length_m = 120.0
+
+[[links]]
+id = "C-D"
+from = "C"
+to = "D"
+length_m = 200.0
+
+[[links]]
+id = "D-O"
+from = "D"
+to = "O"
+length_m = 80.0
+
+[[catchments]]
+node = "A"
+area_ha = 0.40
+c = 0.5
+
+[[catchments]]
+node = "B"
+area_ha = 0.30
+c = 0.5
+
+[[catchments]]
+node = "C"
+area_ha = 0.20
+c = 0.5
+
+[[catchments]]
+node = "D"
+area_ha = 0.10
+c = 0.5

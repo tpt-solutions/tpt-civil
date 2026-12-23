@@ -45,3 +45,4 @@ Warnings
   ! rate_tbm_excavation_per_m3: not yet reviewed (date_checked is empty)
   ! all cut-and-cover: chainage 130-140 m: open cut depth 15.2 m exceeds 15 m
   ! mixed by cover: chainage 1000-1010 m: open cut depth 15.0 m exceeds 15 m
+Design basis: sha256:1ef85bdb1e5c8cf8cc2ec3c85739c522bba1bad9e36005f7c4d28ff6d3870251

@@ -35,3 +35,4 @@ Warnings
   ! rate_pile_per_m: not yet reviewed (date_checked is empty)
   ! rate_reinforcing_per_t: not yet reviewed (date_checked is empty)
   ! rate_structural_steel_per_t: not yet reviewed (date_checked is empty)
+Design basis: sha256:83830fc783fdced86bb2984bb8ba9fafaacaf56bf04fbf789e3f50a7f7587d83

@@ -1,0 +1,25 @@
+# A corridor: two road sections either side of a bridge. Each component runs its own app with its
+# own input file (paths are relative to this file). The chainage is declared here for the overlap
+# check. Each input must agree with it (the bridge's span arrangement sets its own length).
+name = "Option A (example)"
+
+[[component]]
+name = "Road section A"
+app = "road"
+input = "road-section-a.toml"
+start_m = 0
+end_m = 1200
+
+[[component]]
+name = "Bridge"
+app = "bridge"
+input = "bridge.toml"
+start_m = 1200
+end_m = 1280
+
+[[component]]
+name = "Road section B"
+app = "road"
+input = "road-section-b.toml"
+start_m = 1280
+end_m = 2000

@@ -61,3 +61,4 @@ Warnings
   ! rate_water_main_per_m_450: not yet reviewed (date_checked is empty)
   ! rate_water_main_per_m_600: not yet reviewed (date_checked is empty)
   ! fire flow of 25.0 L/s at H1 cannot be delivered: residual is -76.1 m (pipes are sized for peak demand, not fire flow)
+Design basis: sha256:614947acd06821b2a253b2a154026ef8791decc52014e32dc5e1eba0203dd238

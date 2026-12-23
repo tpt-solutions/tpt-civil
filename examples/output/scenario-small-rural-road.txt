@@ -1,0 +1,36 @@
+ROAD: CONCEPT-LEVEL ESTIMATE (Custom rural road (input file))
+Concept-level road estimate for option comparison and cost planning. Not a design. Pavement thicknesses are placeholders, rates are indicative and not a tender price. A qualified engineer must check every quantity before use.
+
+Length 500.0 m; formation 10.0 m wide; end at E 500.0, N 0.0
+Pavement layers (mm): asphalt 100, base 250, subbase 300
+
+Indicative BOQ (NZD ex GST)
+Excavation (cut to waste)         4938.46 m3       12.00       59261.57
+Fill (embankment)                    0.00 m3       18.00           0.00
+Subbase                           1500.00 m3       55.00       82500.00
+Base course                       1250.00 m3       75.00       93750.00
+Asphalt                            500.00 m3      230.00      115000.00
+Table drains (both sides)         1000.00 m        45.00       45000.00
+Subsoil drains                     500.00 m        60.00       30000.00
+Total (NZD ex GST)                                             425511.57
+Cost per m                     851.02
+
+Not checked
+  - Pavement structural design (traffic loading, subgrade CBR, structural number)
+  - Earthworks stability, settlement and compaction control
+  - Sight distance, superelevation and horizontal and vertical design standards
+  - Drainage capacity, pipe sizing and outlet points
+  - Ground model accuracy (the existing ground is taken as level across each section)
+  - Utilities, property access and land requirements
+  - Environmental effects and consents
+  - Traffic management during construction
+
+Warnings
+  ! rate_asphalt_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_base_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_excavation_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_fill_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_subbase_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_subsoil_drain_per_m: not yet reviewed (date_checked is empty)
+  ! rate_table_drain_per_m: not yet reviewed (date_checked is empty)
+Design basis: sha256:783ca08b5a70323ecf080fa820ad59e2634a1de3827723f427a6c514ed2af503

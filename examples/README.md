@@ -43,6 +43,19 @@ Compare an example with its reference:
     cargo run -p tpt-civil-road -- --input examples/road/thicker-pavement.toml --as-of 2026-12-23 --format json --out after.json
     cargo run -p tpt-civil -- diff before.json after.json
 
+## Scenario packs
+
+Starter inputs for three common cases, with their headline numbers: see
+[scenarios/README.md](scenarios/README.md) (`small-rural-road`, `single-span-bridge`,
+`residential-stormwater`).
+
+## Corridor
+
+`corridor/option-a.toml` runs two road sections and a bridge as one corridor, totals their BOQs
+and checks the chainage. Output: `output/corridor-option-a.txt`.
+
+    cargo run -q -p tpt-civil -- corridor examples/corridor/option-a.toml --as-of 2026-12-23
+
 ## Reference reports
 
 These are the reference model of each app, with no input file:

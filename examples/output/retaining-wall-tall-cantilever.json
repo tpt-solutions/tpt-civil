@@ -60,6 +60,7 @@
     "ultimate_thrust_kn_per_m": 102.2625,
     "wall_type": "cantilever"
   },
+  "design_basis": "sha256:723a7e7a95a3e39723393f661935fba22ad7de210c140e56fc3c47b88914d961",
   "inputs": {
     "backfill_slope_deg": 0.0,
     "batter_m": 0.0,

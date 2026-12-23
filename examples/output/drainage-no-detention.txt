@@ -44,3 +44,4 @@ Warnings
   ! rate_pipe_per_m_750: not yet reviewed (date_checked is empty)
   ! rate_pipe_per_m_900: not yet reviewed (date_checked is empty)
   ! rate_pond_excavation_per_m3: not yet reviewed (date_checked is empty)
+Design basis: sha256:1c0ed327fd40250a4d6928b4f79b09e1b7f37aff9f4aedc39ac56aec07ca383f

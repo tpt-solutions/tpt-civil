@@ -1,0 +1,38 @@
+BRIDGE: CONCEPT-LEVEL ESTIMATE (My project)
+Concept-level bridge estimate for option comparison and cost planning. Not a structural design. Superstructure factors are rules of thumb; rates are indicative placeholders. A qualified structural engineer must check the design, loads and every quantity before use.
+
+beam superstructure on 1 spans, total 40.0 m, 2 supports, skew support length 10.50 m
+Depth 2.22 m; deck area 420.0 m2; pier height 7.22 m; foundations piles
+
+Indicative BOQ (NZD ex GST)
+Superstructure concrete            317.33 m3      520.00      165013.33
+Substructure concrete N40 (f'c = 40 MPa)       213.15 m3      520.00      110835.46
+Reinforcement                       79.57 t      2600.00      206886.60
+Structural steel                     0.00 t      5500.00           0.00
+Formwork (soffit and pier faces)       420.00 m2       95.00       39900.00
+Piles                              192.00 m       420.00       80640.00
+Bearings                            10.00 each    4500.00       45000.00
+Expansion joints                    21.00 m      1800.00       37800.00
+Total (NZD ex GST)                                             686075.39
+Cost per m2                    1633.51
+
+Not checked
+  - Live and dead loads and load combinations (the regional bridge loading code is not yet applied)
+  - Structural analysis, member sizing and prestress
+  - Bearing capacity, pile capacity and settlement of foundations
+  - Global and slope stability, scour and hydraulics
+  - Seismic design and ductility
+  - Durability, cover and corrosion protection
+  - Approach embankments, wingwalls and retaining at abutments (not quantified)
+  - Pylons and arch ribs (not quantified in this release)
+  - Construction staging, temporary works and falsework
+
+Warnings
+  ! rate_bearing_each: not yet reviewed (date_checked is empty)
+  ! rate_concrete_per_m3: not yet reviewed (date_checked is empty)
+  ! rate_expansion_joint_per_m: not yet reviewed (date_checked is empty)
+  ! rate_formwork_per_m2: not yet reviewed (date_checked is empty)
+  ! rate_pile_per_m: not yet reviewed (date_checked is empty)
+  ! rate_reinforcing_per_t: not yet reviewed (date_checked is empty)
+  ! rate_structural_steel_per_t: not yet reviewed (date_checked is empty)
+Design basis: sha256:eac75f50e78cd224baad5af5e866ff046facc90ed447a19830a10db59221faf7

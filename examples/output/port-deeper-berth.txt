@@ -31,3 +31,4 @@ Warnings
   ! rate_dredging_per_m3: not yet reviewed (date_checked is empty)
   ! rate_fender_each: not yet reviewed (date_checked is empty)
   ! rate_pile_per_m: not yet reviewed (date_checked is empty)
+Design basis: sha256:585f66616f534cd255a541757cfd6ed74b784acc71ad079977729a562593d755
