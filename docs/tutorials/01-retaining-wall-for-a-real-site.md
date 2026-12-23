@@ -63,7 +63,7 @@ and who owns them:
 
     cargo run -q -p tpt-civil -- profile status apps/tpt-civil-retaining-wall/data/reference-nz.toml --app retaining-wall
 
-The reference profile's values are placeholders (and none is reviewed yet), so the footer counts them that way. Do not treat
+The default profile's values are placeholders (and none is reviewed yet); the same check works on `generic-si.toml`, so the footer counts them that way. Do not treat
 the reference numbers as a price. Use a region profile with sourced values (see
 [regions.md](../regions.md)).
 

@@ -49,7 +49,7 @@ Every app's command-line tool accepts:
 - `--format text|json|csv|pdf` (`dxf` and `xlsx` are also available for the retaining wall; `pdf`,
   `dxf` and `xlsx` need `--out`)
 - `--out FILE` to write to a file instead of stdout
-- `--standards FILE` to price and check against a region profile (default: the reference profile)
+- `--standards FILE` to price and check against a region profile (default: the generic placeholder profile, `generic-si.toml`)
 - `--as-of YYYY-MM-DD` the report date. Fix it for reproducible output; default is today (UTC)
 - `--explain` lists the standards values the run used, with their sources and review dates, on stderr
 - `-h`, `--help`

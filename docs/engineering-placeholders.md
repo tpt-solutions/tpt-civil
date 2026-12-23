@@ -1,6 +1,6 @@
 # Engineering placeholders
 
-Every engineering value in the reference profiles, with its current value and what would replace it.
+Every engineering value in the profiles, with its current value and what would replace it. The default profile is `generic-si.toml` in each app; the NZ example is `reference-nz.toml`. The values are the same in both.
 Hand-maintained: there is no generator in the repo. Update this file with any change to the values
 in `apps/tpt-civil-*/data/reference-nz.toml` (and the input templates listed below). On 2026-12-24 all
 117 non-rate values in the reference profiles were compared with this file, and all match.

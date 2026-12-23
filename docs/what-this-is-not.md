@@ -18,7 +18,7 @@ answer you can build from or bid on.
   A report that still uses placeholder rates says so in its warnings.
 - The totals are indicative. They exclude many items a real contract would include (see each
   report's list). They are not a tender, a quote or a budget.
-- Costs are in the currency of the profile in use. The reference profile is New Zealand dollars
+- Costs are in the currency of the profile in use. The NZ example profile (`reference-nz.toml`) is New Zealand dollars; the default is an unlabelled placeholder currency
   excluding GST, and it has not yet been reviewed against the codes it cites.
 
 ## It is not a site investigation

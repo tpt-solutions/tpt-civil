@@ -6,11 +6,10 @@ code is the same everywhere; the profile is what changes.
 
 Each app ships two profiles in its `data/` folder:
 
-- `reference-nz.toml`: New Zealand **placeholder** values so the apps run end to end. It is a
-  reference, not a design basis, and it does not make the software New Zealand-specific.
-- `generic-si.toml`: the same placeholder values with region `GEN` and currency `CUR`, for running
-  the tools in any region. Its rates are relative placeholders, not prices. It is not a design basis.
+- `generic-si.toml`: the **default**. Placeholder values with region `GEN` and currency `CUR`, from no country's code, so the tools run in any region. Its rates are relative placeholders, not prices. It is not a design basis.
   Copy it as the starting point for a real region (see below).
+- `reference-nz.toml`: the same placeholder values, labelled New Zealand (NZD, ex GST), as an example of a
+  region profile. It is not a design basis, and it does not make the software New Zealand-specific.
 
 ## Using a profile
 
@@ -21,7 +20,7 @@ road --format text --standards my-region.toml
 cargo run -p tpt-civil-tunnel -- --format json --standards my-region.toml --out tunnel.json
 ```
 
-Without the option, the reference profile is used. The report always states which profile
+Without the option, the generic default (`generic-si.toml`) is used. The report always states which profile
 produced it (`standards` in JSON, the currency heading in text and CSV).
 
 ## What a profile must contain

@@ -21,11 +21,11 @@ tied to the exact values it used.
 
 Pick one. The first needs no code change.
 
-1. **A profile file, run from the CLI.** Create the `profiles/` folder first. Then copy the default profile, or write a new one with:
+1. **A profile file, run from the CLI.** Create the `profiles/` folder first. Then copy the default profile (`generic-si.toml`), or write a new one with:
 
        civil init-region --region NZ --currency NZD --tax-label "ex GST" --app dam-culvert --out profiles/dam-culvert-eng.toml
 
-   or copy `apps/tpt-civil-<app>/data/reference-nz.toml` to `profiles/`. Then run an app with
+   or copy `apps/tpt-civil-<app>/data/generic-si.toml` (or the NZ example, `reference-nz.toml`) to `profiles/`. Then run an app with
    `--standards profiles/dam-culvert-eng.toml`.
 
 2. **The web page.** The page has a profile box with a file picker (`profile-file`). The engineer

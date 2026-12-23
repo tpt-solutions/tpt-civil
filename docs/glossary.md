@@ -8,7 +8,7 @@ the reports use.
 - **Not a design tool.** It gives concept-level sizes and quantities, to compare options and plan
   cost. A qualified engineer must design, check and sign off the work.
 - **Not a price.** Rates are indicative placeholders until a region profile holds dated, sourced
-  rates. The reference profile is one region's example, not a tender basis.
+  rates. The NZ example profile is one region's example, not a tender basis. The default profile is generic placeholders.
 - **Not complete.** Every report has a "Not checked" list: what the model leaves out. Read it
   before you use a number.
 - **Not checked by a standard.** The standards values are only as good as their sources and review
