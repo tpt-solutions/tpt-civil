@@ -101,38 +101,38 @@ source = "project assumption"
 clause = "over-excavation added to the wall height"
 date_checked = ""
 
-# Indicative NZD rates, ex GST (spec 5.5). Placeholders: replace with a dated source.
+# Indicative NZD rates, ex GST (spec 5.5). Rough plausible 2026 figures, not a price source.
 [values.rate_concrete_per_m3]
 value = 450.0
 unit = "currency/m3"
 source = "project assumption"
-clause = "2026 placeholder; replace with dated supplier or BCI data"
+clause = "rough plausible 2026 rate; not a price source"
 date_checked = ""
 
 [values.rate_rebar_per_t]
 value = 2600.0
 unit = "currency/t"
 source = "project assumption"
-clause = "2026 placeholder; replace with dated supplier or BCI data"
+clause = "rough plausible 2026 rate; not a price source"
 date_checked = ""
 
 [values.rate_excavation_per_m3]
 value = 40.0
 unit = "currency/m3"
 source = "project assumption"
-clause = "2026 placeholder; replace with dated supplier or BCI data"
+clause = "rough plausible 2026 rate; not a price source"
 date_checked = ""
 
 [values.rate_drain_per_m]
 value = 90.0
 unit = "currency/m"
 source = "project assumption"
-clause = "2026 placeholder; replace with dated supplier or BCI data"
+clause = "rough plausible 2026 rate; not a price source"
 date_checked = ""
 
 [values.rate_formwork_per_m2]
 value = 65.0
 unit = "currency/m2"
 source = "project assumption"
-clause = "2026 placeholder; replace with dated supplier or BCI data"
+clause = "rough plausible 2026 rate; not a price source"
 date_checked = ""
