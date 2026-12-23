@@ -42,7 +42,8 @@ COMMON OPTIONS:
   --out FILE         write to FILE instead of stdout
   --standards FILE   region profile to price and check against (default: the reference profile)
   --as-of DATE       report date, YYYY-MM-DD (default: today, UTC). Fix it for reproducible output
-  --explain          list the standards values used, with their sources, on stderr
+  --explain          list the standards values used, with their sources, and the formulas
+                     behind the derived numbers, on stderr
   -h, --help         show this help";
 
 /// The common flags, plus the app's own arguments in their original order.
@@ -53,7 +54,7 @@ pub struct Common {
     pub standards: Option<PathBuf>,
     pub input: Option<PathBuf>,
     pub as_of: Option<Date>,
-    /// `--explain`: write the standards values the run used to stderr.
+    /// `--explain`: write the standards values and formulas the run used to stderr.
     pub explain: bool,
     /// Arguments the app must parse itself. A flag's value stays with the flag.
     pub rest: Vec<String>,
@@ -209,11 +210,22 @@ pub fn write_output(bytes: &[u8], out: Option<&Path>) -> Result<(), String> {
     }
 }
 
-/// `--explain`: print the standards values the run read, with their provenance, to stderr.
+/// `--explain`: print the standards values the run read, with their provenance, and the formulas
+/// behind the derived numbers, to stderr.
 /// Stderr, so that stdout stays a clean report in every format.
-pub fn explain(common: &Common, set: &tpt_civil_standards::StandardsSet) {
+pub fn explain(
+    common: &Common,
+    set: &tpt_civil_standards::StandardsSet,
+    formulas: &[tpt_civil_standards::Formula],
+) {
     if common.explain {
         eprintln!("{}", set.explain());
+        if !formulas.is_empty() {
+            eprintln!("Formulas:");
+            for f in formulas {
+                eprintln!("  {}: {}", f.quantity, f.expression);
+            }
+        }
     }
 }
 

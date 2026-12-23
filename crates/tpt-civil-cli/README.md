@@ -13,7 +13,7 @@ parser for them.
 | `--standards FILE` | Region profile to use. Default: the app's reference profile. |
 | `--input FILE` | Inputs from a TOML file, for apps that support it. Flags override the file. |
 | `--as-of DATE` | The report's date, `YYYY-MM-DD`. Default: today (UTC). Fix it to make output reproducible. |
-| `--explain` | Write the standards values the run used to standard error. |
+| `--explain` | Write the standards values the run used, and the formulas behind the derived numbers, to standard error. |
 | `-h`, `--help` | Show help. |
 
 ## What it provides

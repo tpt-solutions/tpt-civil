@@ -15,6 +15,25 @@ use thiserror::Error;
 
 pub use date::{Date, DateError};
 
+/// One derived number and the steps that produced it, listed by `--explain`. The expression
+/// carries the input values substituted in, so the arithmetic can be checked by hand.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Formula {
+    /// What is being computed, with its unit, e.g. "earth thrust (kN/m)".
+    pub quantity: String,
+    /// The steps and the result, e.g. "0.5 x 0.33 x 18.00 x 3.00^2 = 27.00".
+    pub expression: String,
+}
+
+impl Formula {
+    pub fn new(quantity: &str, expression: String) -> Self {
+        Formula {
+            quantity: quantity.to_string(),
+            expression,
+        }
+    }
+}
+
 /// One numeric standards value and where it comes from.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Provenanced {

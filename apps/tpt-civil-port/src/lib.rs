@@ -14,7 +14,7 @@ use thiserror::Error;
 use tpt_civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use tpt_civil_core::validate::check_range;
 use tpt_civil_core::ValidationError;
-use tpt_civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
+use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
 
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
@@ -170,6 +170,8 @@ pub struct Design {
     pub dredge_depth_m: f64,
     pub dredge_volume_m3: f64,
     pub warnings: Vec<String>,
+    /// The steps behind the numbers above, for `--explain`.
+    pub formulas: Vec<Formula>,
 }
 
 /// Grid count along a dimension: one pile at each end and one per spacing in between.
@@ -201,7 +203,51 @@ pub fn design(inputs: &WharfInputs, std: &Std) -> Result<Design, PortError> {
             inputs.seabed_m, inputs.dredge_depth_m
         ));
     }
+    let formulas = vec![
+        Formula::new(
+            "grid along the wharf (piles)",
+            format!(
+                "ceil(length {l:.2} / spacing {:.2}) + 1 = {nx}; across: ceil(width {w:.2} / spacing {:.2}) + 1 = {ny}",
+                inputs.pile_spacing_long_m, inputs.pile_spacing_across_m
+            ),
+        ),
+        Formula::new(
+            "pile count (each)",
+            format!("{nx} x {ny} = {pile_count}"),
+        ),
+        Formula::new(
+            "pile total length (m)",
+            format!("{pile_count} piles x pile length {:.2} = {:.2}", inputs.pile_length_m, pile_count as f64 * inputs.pile_length_m),
+        ),
+        Formula::new(
+            "deck area (m2)",
+            format!("length {l:.2} x width {w:.2} = {:.3}", l * w),
+        ),
+        Formula::new(
+            "deck concrete (m3)",
+            format!("deck area {:.3} x thickness {:.2} = {:.3}", l * w, inputs.deck_thickness_m, l * w * inputs.deck_thickness_m),
+        ),
+        Formula::new(
+            "fenders (each)",
+            format!("floor(length {l:.2} / fender spacing {:.2}) + 1 = {fenders}", std.fender_spacing_m),
+        ),
+        Formula::new(
+            "dredge depth below seabed (m)",
+            format!(
+                "design depth {:.2} - seabed {:.2} = cut {cut:.3}; cut + overdredge {:.2} = {depth:.3} (0 if no cut)",
+                inputs.dredge_depth_m, inputs.seabed_m, std.overdredge_m
+            ),
+        ),
+        Formula::new(
+            "dredge volume (m3)",
+            format!(
+                "(length {l:.2} + 2 x apron margin {:.2}) x (width {w:.2} + 2 x apron margin {:.2}) = {dredge_area:.3} m2; x depth {depth:.3} = {:.3}",
+                std.apron_margin_m, std.apron_margin_m, dredge_area * depth
+            ),
+        ),
+    ];
     Ok(Design {
+        formulas,
         deck_area_m2: l * w,
         deck_volume_m3: l * w * inputs.deck_thickness_m,
         piles_long: nx,

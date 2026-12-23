@@ -110,7 +110,7 @@ fn run(common: &Common, rest: &[String]) -> Result<(), String> {
     let report: Report =
         report::build_report(raw, &set, common.as_of()).map_err(|e| e.to_string())?;
 
-    tpt_civil_cli::explain(common, &set);
+    tpt_civil_cli::explain(common, &set, &report.derived.formulas);
     let basis = design_basis("retaining-wall", common, REFERENCE_NZ_TOML)?;
     let bytes: Vec<u8> = match format {
         Format::Text => text_with_basis(report::to_text(&report), &basis).into_bytes(),

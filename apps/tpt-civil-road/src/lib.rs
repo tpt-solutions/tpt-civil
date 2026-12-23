@@ -14,7 +14,7 @@ use tpt_civil_linear::{
     TemplateSchedule, VerticalProfile,
 };
 pub use tpt_civil_pavement::{Layers, LAYER_RANGE_MM};
-use tpt_civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
+use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
 
 /// Standards file, compiled in so the model is deterministic.
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
@@ -202,6 +202,8 @@ pub struct RoadDerived {
     pub table_drain_m: f64,
     pub subsoil_drain_m: f64,
     pub earthworks: Quantities,
+    /// The steps behind the numbers above, for `--explain`.
+    pub formulas: Vec<Formula>,
 }
 
 /// Pure derivation. Pavement width is taken as the formation width (including shoulders),
@@ -219,6 +221,58 @@ pub fn derive(road: &RoadInputs) -> Result<RoadDerived, RoadError> {
     )?;
     let area = formation * length;
     let layer_volume = |mm: f64| area * mm / 1000.0;
+    let formulas = vec![
+        Formula::new(
+            "formation width (m)",
+            format!("template width at chainage 0 = {formation:.3}"),
+        ),
+        Formula::new(
+            "pavement area (m2)",
+            format!("formation width {formation:.3} x length {length:.2} = {area:.3}"),
+        ),
+        Formula::new(
+            "asphalt (m3)",
+            format!(
+                "pavement area {area:.3} x asphalt {:.0} mm / 1000 = {:.3}",
+                road.layers.asphalt_mm,
+                layer_volume(road.layers.asphalt_mm)
+            ),
+        ),
+        Formula::new(
+            "base (m3)",
+            format!(
+                "pavement area {area:.3} x base {:.0} mm / 1000 = {:.3}",
+                road.layers.base_mm,
+                layer_volume(road.layers.base_mm)
+            ),
+        ),
+        Formula::new(
+            "subbase (m3)",
+            format!(
+                "pavement area {area:.3} x subbase {:.0} mm / 1000 = {:.3}",
+                road.layers.subbase_mm,
+                layer_volume(road.layers.subbase_mm)
+            ),
+        ),
+        Formula::new(
+            "table drains (m)",
+            format!("2 sides x length {length:.2} = {:.2}", 2.0 * length),
+        ),
+        Formula::new(
+            "subsoil drains (m)",
+            format!("1 run x length {length:.2} = {length:.2}"),
+        ),
+        Formula::new(
+            "cut and fill (m3)",
+            format!(
+                "average end-area method over {} intervals of {:.1} m: cut {:.3}, fill {:.3}",
+                earth.intervals.len(),
+                road.interval_m,
+                earth.total_cut_m3,
+                earth.total_fill_m3
+            ),
+        ),
+    ];
     Ok(RoadDerived {
         length_m: length,
         end_easting_m: end.x_m,
@@ -233,6 +287,7 @@ pub fn derive(road: &RoadInputs) -> Result<RoadDerived, RoadError> {
         table_drain_m: 2.0 * length,
         subsoil_drain_m: length,
         earthworks: earth,
+        formulas,
     })
 }
 

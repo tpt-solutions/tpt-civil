@@ -13,7 +13,7 @@ use tpt_civil_core::validate::check_range;
 use tpt_civil_core::ValidationError;
 use tpt_civil_network::hydraulics::{full_velocity_ms, smallest_diameter_for};
 use tpt_civil_network::{Link, Network, NetworkError, Node};
-use tpt_civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
+use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
 
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
@@ -310,6 +310,8 @@ pub struct Design {
     pub outfall_peak_m3s: f64,
     pub detention: Option<Detention>,
     pub warnings: Vec<String>,
+    /// The steps behind the numbers above, for `--explain`.
+    pub formulas: Vec<Formula>,
 }
 
 /// Size the network in dependency order (upstream first). Each link takes the smallest standard
@@ -328,13 +330,26 @@ pub fn design(inputs: &DrainageInputs, std: &Std) -> Result<Design, DrainageErro
     let mut local_flow = vec![0.0; net.nodes().len()];
     let mut total_area = 0.0;
     let mut c_area = 0.0;
+    let mut formulas = Vec::new();
+    let design_i = std.idf.intensity_mm_h(std.design_duration_min);
+    formulas.push(Formula::new(
+        "design rainfall intensity (mm/h)",
+        format!(
+            "a {:.2} / (t {:.1} + b {:.2})^c {:.3} = {design_i:.3}",
+            std.idf.a, std.design_duration_min, std.idf.b, std.idf.c
+        ),
+    ));
     for c in &inputs.catchments {
         let i = index(&c.node)?;
-        local_flow[i] += rational_m3s(
-            c.c,
-            std.idf.intensity_mm_h(std.design_duration_min),
-            c.area_ha,
-        );
+        let q = rational_m3s(c.c, design_i, c.area_ha);
+        formulas.push(Formula::new(
+            &format!("catchment {} flow (m3/s)", c.node),
+            format!(
+                "rational method: C {:.2} x I {design_i:.3} x area {:.3} ha / 100 x 1/3.6 = {q:.4}",
+                c.c, c.area_ha
+            ),
+        ));
+        local_flow[i] += q;
         total_area += c.area_ha;
         c_area += c.c * c.area_ha;
     }
@@ -392,6 +407,14 @@ pub fn design(inputs: &DrainageInputs, std: &Std) -> Result<Design, DrainageErro
         let down = &net.nodes()[to];
         let mean_depth = ((up.ground_m - up.invert_m) + (down.ground_m - down.invert_m)) / 2.0;
         let trench = link.length_m * (d + std.trench_width_allowance_m) * mean_depth;
+        formulas.push(Formula::new(
+            &format!("link {} pipe", link.id),
+            format!(
+                "flow {flow:.4} m3/s on slope {slope:.4}: smallest standard pipe is DN{dn} (D {d:.3} m, capacity {capacity:.4} m3/s); full velocity {velocity:.2} m/s; trench {trench:.2} m3 = length {:.2} x (D {d:.3} + allowance {:.2}) x mean depth {mean_depth:.3}",
+                link.length_m, std.trench_width_allowance_m,
+                dn = (d * 1000.0).round() as u32
+            ),
+        ));
         links_out.push(LinkDesign {
             id: link.id.clone(),
             from: up.id.clone(),
@@ -422,8 +445,30 @@ pub fn design(inputs: &DrainageInputs, std: &Std) -> Result<Design, DrainageErro
     } else {
         None
     };
+    formulas.push(Formula::new(
+        "outfall peak flow (m3/s)",
+        format!(
+            "sum of upstream local flows at the outfall = {:.4}",
+            cumulative[outfall]
+        ),
+    ));
+    if let Some(det) = detention {
+        formulas.push(Formula::new(
+            "detention volume (m3)",
+            format!(
+                "rational storage: max over t of (Q_in(t) - Q_allow {:.4}) x t x 60; Q_allow = C_pre {:.2} x I({:.1}) x area {:.3} ha / 100 x 1/3.6; critical t {:.0} min = {:.2}",
+                det.allowable_outflow_m3s,
+                std.pre_development_c,
+                std.design_duration_min,
+                total_area,
+                det.critical_duration_min,
+                det.volume_m3
+            ),
+        ));
+    }
     Ok(Design {
         links: links_out,
+        formulas,
         manholes: net.nodes().len(),
         design_duration_min: std.design_duration_min,
         total_area_ha: total_area,

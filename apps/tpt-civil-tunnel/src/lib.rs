@@ -17,7 +17,7 @@ use tpt_civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use tpt_civil_core::validate::check_range;
 use tpt_civil_core::ValidationError;
 use tpt_civil_linear::{Alignment, GroundProfile, LinearError, VerticalProfile};
-use tpt_civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
+use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
 
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
@@ -520,6 +520,77 @@ pub struct Report {
     /// The option reported as the design (Mixed by cover).
     pub design: usize,
     pub warnings: Vec<String>,
+    /// The steps behind the numbers above, for `--explain`.
+    pub formulas: Vec<Formula>,
+}
+
+/// The steps behind the section and the design option's quantities (for `--explain`).
+fn formulas(
+    inputs: &TunnelInputs,
+    section: &SectionDesign,
+    std: &Std,
+    design: &OptionResult,
+    length: f64,
+) -> Vec<Formula> {
+    let q = &design.quantities;
+    let span = span_m(inputs.shape);
+    vec![
+        Formula::new(
+            "lining thickness (m)",
+            format!(
+                "max(span {span:.2} x ratio {:.3}, minimum {:.2}) = {:.3}",
+                std.lining_span_ratio, std.lining_min_m, section.lining_m
+            ),
+        ),
+        Formula::new(
+            "internal area (m2)",
+            format!("section area inside the lining = {:.3}", section.internal_area_m2),
+        ),
+        Formula::new(
+            "lining area (m2)",
+            format!(
+                "area at outer offset {:.3} - internal area {:.3} = {:.3}",
+                section.lining_m, section.internal_area_m2, section.lining_area_m2
+            ),
+        ),
+        Formula::new(
+            "bored excavation area (m2)",
+            format!(
+                "area at lining + overbreak {:.2} ({:.3} + {:.2}) = {:.3}",
+                section.lining_m + std.overbreak_m,
+                section.lining_m,
+                std.overbreak_m,
+                section.bored_excavation_area_m2
+            ),
+        ),
+        Formula::new(
+            "bored length (m)",
+            format!("bored segments of the {} option = {:.2} of {:.2} m", design.option.name(), q.bored_m, length),
+        ),
+        Formula::new(
+            "bored excavation (m3)",
+            format!("bored excavation area {:.3} x bored length {:.2} = {:.3}", section.bored_excavation_area_m2, q.bored_m, q.bored_excavation_m3),
+        ),
+        Formula::new(
+            "segment lining (m3)",
+            format!("lining area {:.3} x bored length {:.2} = {:.3}", section.lining_area_m2, q.bored_m, q.segment_lining_m3),
+        ),
+        Formula::new(
+            "cut-and-cover open excavation (m3)",
+            format!(
+                "per segment: trench width (outer width {:.3} + 2 x working space {:.2}) x depth to base x segment length, summed over {:.2} m = {:.3}",
+                section.outer_width_m, std.working_space_m, q.cut_cover_m, q.open_excavation_m3
+            ),
+        ),
+        Formula::new(
+            "box concrete (m3)",
+            format!("lining area {:.3} x cut-and-cover length {:.2} = {:.3}", section.lining_area_m2, q.cut_cover_m, q.box_concrete_m3),
+        ),
+        Formula::new(
+            "backfill (m3)",
+            format!("per segment: (trench - outer area) x length, summed = {:.3}", q.backfill_m3),
+        ),
+    ]
 }
 
 pub fn build(
@@ -560,7 +631,9 @@ pub fn build(
         );
     }
     let end = inputs.alignment.end_point();
+    let formulas = formulas(inputs, &section, &std, &options[design], length);
     Ok(Report {
+        formulas,
         name: inputs.name.clone(),
         standards_name: set.meta_text("name").unwrap_or("").to_string(),
         length_m: length,

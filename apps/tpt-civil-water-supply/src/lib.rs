@@ -20,7 +20,7 @@ use tpt_civil_network::hydraulics::{
 };
 use tpt_civil_network::tree::Tree;
 use tpt_civil_network::{Link, NetworkError, Node};
-use tpt_civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
+use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
 
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
@@ -353,6 +353,8 @@ pub struct Design {
     pub pump: Option<PumpDesign>,
     pub fire: Option<FireCheck>,
     pub warnings: Vec<String>,
+    /// The steps behind the numbers above, for `--explain`.
+    pub formulas: Vec<Formula>,
 }
 
 /// Size and check the distribution tree. Each pipe takes the smallest standard size whose peak
@@ -378,6 +380,15 @@ pub fn design(inputs: &WaterInputs, std: &Std) -> Result<Design, WaterError> {
     let peak: Vec<f64> = avg.iter().map(|q| q * std.peak_factor).collect();
     let sub_avg = tree.subtree_sum(&avg);
     let sub_peak = tree.subtree_sum(&peak);
+    let mut formulas = vec![Formula::new(
+        "total peak demand (L/s)",
+        format!(
+            "total average {:.3} L/s x peak factor {:.2} = {:.3}",
+            sub_avg[tree.root()] * 1000.0,
+            std.peak_factor,
+            sub_peak[tree.root()] * 1000.0
+        ),
+    )];
 
     let root = tree.root();
     let pump = match &inputs.pump_at {
@@ -415,6 +426,18 @@ pub fn design(inputs: &WaterInputs, std: &Std) -> Result<Design, WaterError> {
         headloss[li] = h;
         let (up, down) = (&nodes[from], &nodes[to]);
         let depth = ((up.ground_m - up.invert_m) + (down.ground_m - down.invert_m)) / 2.0;
+        let velocity = hazen_williams_velocity_ms(flow, d)?;
+        formulas.push(Formula::new(
+            &format!("main {} (peak flow {:.4} m3/s)", link.id, flow),
+            format!(
+                "smallest DN{} (D {d:.3} m) with velocity {velocity:.2} m/s <= {:.2} and gradient <= {:.4}; Hazen-Williams C {c:.0}: headloss {h:.3} m = 10.67 x length {:.2} x Q^1.852 / (C^1.852 x D^4.87); trench {:.2} m3",
+                (d * 1000.0).round() as u32,
+                std.max_velocity_ms,
+                std.max_gradient_m_per_m,
+                link.length_m,
+                link.length_m * (d + std.trench_width_allowance_m) * depth
+            ),
+        ));
         pipe_by_link[li] = Some(PipeDesign {
             id: link.id.clone(),
             from: up.id.clone(),
@@ -449,6 +472,15 @@ pub fn design(inputs: &WaterInputs, std: &Std) -> Result<Design, WaterError> {
             .fold(0.0, f64::max),
         None => 0.0,
     };
+    if let Some(p) = pump {
+        formulas.push(Formula::new(
+            "pump head (m)",
+            format!(
+                "largest deficit below {}: ground + min pressure {:.1} - HGL without pump = {:.3}",
+                nodes[p].id, std.min_pressure_m, pump_head
+            ),
+        ));
+    }
 
     let hgl: Vec<f64> = (0..n)
         .map(|k| match pump {
@@ -540,6 +572,13 @@ pub fn design(inputs: &WaterInputs, std: &Std) -> Result<Design, WaterError> {
     let pump_design = pump.map(|p| {
         let flow = sub_peak[p];
         let power = RHO_G_KW_PER_M3S_M * flow * pump_head / std.pump_efficiency;
+        formulas.push(Formula::new(
+            "pump power (kW)",
+            format!(
+                "9.81 x flow {:.5} m3/s x head {:.3} m / efficiency {:.2} = {:.3}",
+                flow, pump_head, std.pump_efficiency, power
+            ),
+        ));
         if pump_head <= 0.0 {
             warnings.push(format!(
                 "{}: pump station not needed; no node below it is short of minimum pressure",
@@ -580,7 +619,26 @@ pub fn design(inputs: &WaterInputs, std: &Std) -> Result<Design, WaterError> {
         }
     });
 
+    formulas.push(Formula::new(
+        "reservoir storage (m3)",
+        format!(
+            "total average {:.5} m3/s x 86400 s x {:.1} days = {:.2}",
+            sub_avg[root],
+            std.storage_days,
+            sub_avg[root] * SECONDS_PER_DAY * std.storage_days
+        ),
+    ));
+    if let Some(f) = &fire {
+        formulas.push(Formula::new(
+            "fire residual (m)",
+            format!(
+                "{:.1} L/s at {}: HGL - extra headloss - ground = {:.3} (minimum {:.1})",
+                f.flow_lps, f.worst_node, f.worst_residual_m, std.min_fire_residual_m
+            ),
+        ));
+    }
     Ok(Design {
+        formulas,
         pipes: pipe_by_link.into_iter().flatten().collect(),
         nodes: node_results,
         source: nodes[root].id.clone(),

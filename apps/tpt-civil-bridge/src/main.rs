@@ -87,7 +87,7 @@ fn run(common: &Common, rest: &[String]) -> Result<(), String> {
     }
     let set = standards_from(common.standards.as_deref()).map_err(|e| e.to_string())?;
     let model = build(&inputs, &set, common.as_of()).map_err(|e| e.to_string())?;
-    tpt_civil_cli::explain(common, &set);
+    tpt_civil_cli::explain(common, &set, &model.formulas);
     require_out_for_pdf(common)?;
     let basis = design_basis("bridge", common, tpt_civil_bridge::REFERENCE_NZ_TOML)?;
     let bytes: Vec<u8> = match common.format_or("text") {

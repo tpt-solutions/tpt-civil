@@ -5,6 +5,11 @@ All notable changes to `tpt-civil-cli` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `--explain` also lists the formulas behind the derived numbers, with the inputs substituted in
+  (`Formula` from `tpt-civil-standards`). `explain` now takes the formula list as a third argument.
+
 ### Changed
 
 - Renamed from `civil-cli` to `tpt-civil-cli` (library `tpt_civil_cli`). Update imports from

@@ -14,7 +14,7 @@ use thiserror::Error;
 use tpt_civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use tpt_civil_core::validate::{check_choice, check_range};
 use tpt_civil_core::ValidationError;
-use tpt_civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
+use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
 
 /// Concept standards, compiled in so the model is deterministic.
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
@@ -430,6 +430,145 @@ pub struct Model {
     pub warnings: Vec<String>,
     /// Modules run, in order (spec 4.4: dependency-ordered composition).
     pub modules: Vec<&'static str>,
+    /// The steps behind the numbers above, for `--explain`.
+    pub formulas: Vec<Formula>,
+}
+
+/// The steps behind the main derived numbers, with the inputs substituted in (for `--explain`).
+fn formulas(
+    inputs: &BridgeInputs,
+    std: &Std,
+    span: &SpanInfo,
+    sup: &Superstructure,
+    sub: &Substructure,
+    brg: &Bearings,
+) -> Vec<Formula> {
+    let t = std.types[&inputs.superstructure];
+    let n_supports = span.supports;
+    let mut f = vec![
+        Formula::new(
+            "total length (m)",
+            format!("sum of {} spans = {:.2}", span.spans, span.total_length_m),
+        ),
+        Formula::new(
+            "support line length (m)",
+            format!(
+                "deck width {:.2} / cos(skew {:.1} deg) = {:.3}",
+                inputs.deck_width_m, inputs.skew_deg, span.support_length_m
+            ),
+        ),
+        Formula::new(
+            "superstructure depth (m)",
+            format!(
+                "longest span {:.2} / depth ratio {:.3} = {:.3}",
+                span.max_span_m, t.depth_ratio, sup.depth_m
+            ),
+        ),
+        Formula::new(
+            "deck area (m2)",
+            format!(
+                "total length {:.2} x deck width {:.2} = {:.3}",
+                span.total_length_m, inputs.deck_width_m, sup.deck_area_m2
+            ),
+        ),
+        Formula::new(
+            "superstructure concrete (m3)",
+            format!(
+                "deck area {:.3} x (depth {:.3} x concrete factor {:.3} + slab {:.3}) = {:.3}",
+                sup.deck_area_m2, sup.depth_m, t.concrete_factor, t.deck_slab_thickness_m, sup.concrete_m3
+            ),
+        ),
+        Formula::new(
+            "structural steel (t)",
+            format!(
+                "deck area {:.3} x {:.1} kg/m2 / 1000 = {:.3}",
+                sup.deck_area_m2, t.steel_kg_per_m2, sup.steel_t
+            ),
+        ),
+        Formula::new(
+            "pier height (m)",
+            format!(
+                "clearance {:.2} + superstructure depth {:.3} = {:.3}",
+                inputs.clearance_m, sup.depth_m, sub.pier_height_m
+            ),
+        ),
+        Formula::new(
+            "pier columns (m3)",
+            format!(
+                "{} piers x {:.1} columns x width {:.2}^2 x height {:.3} = {:.3}",
+                sub.piers, std.columns_per_pier, inputs.column_width_m, sub.pier_height_m, sub.columns_m3
+            ),
+        ),
+        Formula::new(
+            "pier caps (m3)",
+            format!(
+                "{} piers x support length {:.3} x cap width {:.2} x cap depth {:.2} = {:.3}",
+                sub.piers, span.support_length_m, std.pier_cap_width_m, std.pier_cap_depth_m, sub.caps_m3
+            ),
+        ),
+        Formula::new(
+            "abutments (m3)",
+            format!(
+                "{} abutments x support length {:.3} x height {:.3} x wall {:.2} = {:.3}",
+                sub.abutments, span.support_length_m, sub.pier_height_m, std.abutment_wall_thickness_m, sub.abutments_m3
+            ),
+        ),
+        Formula::new(
+            "bearings (each)",
+            format!(
+                "max(2, deck width {:.2} / bearing spacing {:.2} rounded up) = {} per support x {} supports = {}",
+                inputs.deck_width_m, std.bearing_spacing_m, brg.per_support, n_supports, brg.count
+            ),
+        ),
+        Formula::new(
+            "expansion joints (m)",
+            format!("{} joints x support length {:.3} = {:.3}", brg.expansion_joints, span.support_length_m, brg.expansion_joint_length_m),
+        ),
+    ];
+    match inputs.foundation {
+        Foundation::Piles => {
+            let per_support = sub.piles / n_supports.max(1);
+            f.push(Formula::new(
+                "piles (each)",
+                format!(
+                    "{} rows x ceil(support length {:.3} / pile spacing {:.2}) = {} per support x {} supports = {}",
+                    std.pile_rows_per_support,
+                    span.support_length_m,
+                    std.pile_spacing_m,
+                    per_support,
+                    n_supports,
+                    sub.piles
+                ),
+            ));
+            f.push(Formula::new(
+                "pile length total (m)",
+                format!(
+                    "{} piles x pile length {:.2} = {:.2}",
+                    sub.piles, inputs.pile_length_m, sub.pile_length_total_m
+                ),
+            ));
+        }
+        Foundation::Pads => {
+            f.push(Formula::new(
+                "pads (m3)",
+                format!(
+                    "{} supports x (support length {:.3} + 2 x margin {:.2}) x (cap width {:.2} + 2 x margin {:.2}) x thickness {:.2} = {:.3}",
+                    n_supports, span.support_length_m, std.pad_margin_m, std.pier_cap_width_m, std.pad_margin_m, std.pad_thickness_m, sub.pads_m3
+                ),
+            ));
+        }
+    }
+    f.push(Formula::new(
+        "reinforcement (t)",
+        format!(
+            "(superstructure {:.3} + substructure {:.3}) m3 x {:.1} kg/m3 / 1000 = {:.3}",
+            sup.concrete_m3,
+            sub.concrete_m3,
+            std.rebar_kg_per_m3,
+            (sup.concrete_m3 + sub.concrete_m3) * std.rebar_kg_per_m3 / 1000.0
+        ),
+    ));
+    f
 }
 
 /// Compose the model in dependency order and price it.
@@ -497,6 +636,7 @@ pub fn build(inputs: &BridgeInputs, set: &StandardsSet, today: Date) -> Result<M
     ];
     let boq = build_boq(&inputs_boq, &std, sup.deck_area_m2, "m2")?;
     modules.push("boq");
+    let formulas = formulas(inputs, &std, &span, &sup, &sub, &brg);
 
     Ok(Model {
         name: inputs.name.clone(),
@@ -509,6 +649,7 @@ pub fn build(inputs: &BridgeInputs, set: &StandardsSet, today: Date) -> Result<M
         boq,
         warnings: stale_warnings(set, "rate_", today),
         modules,
+        formulas,
     })
 }
 

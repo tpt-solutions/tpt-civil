@@ -5,6 +5,11 @@ All notable changes to `tpt-civil-standards` are recorded here. The format follo
 
 ## [Unreleased]
 
+### Added
+
+- `Formula` (quantity and expression text), for the formulas behind derived numbers shown by
+  `--explain`.
+
 ### Changed
 
 - Renamed from `civil-standards` to `tpt-civil-standards` (library `tpt_civil_standards`).

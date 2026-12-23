@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use tpt_civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use tpt_civil_core::validate::{check_choice, check_range};
 use tpt_civil_core::{AssetModel, ValidationError};
-use tpt_civil_standards::{StandardsError, StandardsSet};
+use tpt_civil_standards::{Formula, StandardsError, StandardsSet};
 
 /// The NZ standards file, compiled in so that the model is deterministic and needs no file I/O.
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
@@ -185,6 +185,150 @@ pub struct Derived {
     /// Earth and water thrust times the earth load factor (the profile has no separate water
     /// factor, so water uses the earth factor).
     pub ultimate_thrust_kn_per_m: f64,
+    /// The steps behind the numbers above, for `--explain`.
+    pub formulas: Vec<Formula>,
+}
+
+/// The steps behind each derived number, with the inputs substituted in (for `--explain`).
+/// Reads the values `derive` has already computed, so the arithmetic is shown as used.
+fn formulas(p: &Params, s: &Standards, d: &Derived) -> Vec<Formula> {
+    let h = p.height_m;
+    let l = p.length_m;
+    let mut f = Vec::new();
+    let cantilever = p.wall_type == WallType::Cantilever;
+    if cantilever {
+        f.push(Formula::new(
+            "stem thickness (m)",
+            format!(
+                "max(min {:.3}, H {:.2} x ratio {:.3}) = {:.3}",
+                s.min_stem_thickness_m, h, s.wall_thickness_ratio, d.stem_thickness_m
+            ),
+        ));
+        f.push(Formula::new(
+            "base width (m)",
+            format!(
+                "base ratio {:.3} x H {:.2} = {:.3}",
+                s.cantilever_base_ratio, h, d.base_width_m
+            ),
+        ));
+        f.push(Formula::new(
+            "base thickness (m)",
+            format!(
+                "max(min {:.3}, H {:.2} x ratio {:.3}) = {:.3}",
+                s.min_base_thickness_m, h, s.wall_thickness_ratio, d.base_thickness_m
+            ),
+        ));
+        f.push(Formula::new(
+            "total height (m)",
+            format!(
+                "H {:.2} + base thickness {:.3} = {:.3}",
+                h, d.base_thickness_m, d.total_height_m
+            ),
+        ));
+    } else {
+        f.push(Formula::new(
+            "base width (m)",
+            format!(
+                "base ratio {:.3} x H {:.2} = {:.3}",
+                s.gravity_base_ratio, h, d.base_width_m
+            ),
+        ));
+        f.push(Formula::new(
+            "stem top width (m)",
+            format!("gravity top width = {:.3}", d.stem_thickness_m),
+        ));
+    }
+    f.push(Formula::new(
+        "face area (m2)",
+        format!(
+            "total height {:.3} x length {:.2} = {:.3}",
+            d.total_height_m, l, d.face_area_m2
+        ),
+    ));
+    f.push(Formula::new(
+        "concrete (m3)",
+        format!(
+            "(stem area + base area) x length {:.2} = {:.3}",
+            l, d.concrete_m3
+        ),
+    ));
+    if cantilever {
+        f.push(Formula::new(
+            "rebar (t)",
+            format!(
+                "concrete {:.3} m3 x {:.1} kg/m3 / 1000 = {:.3}",
+                d.concrete_m3, s.rebar_kg_per_m3, d.rebar_t
+            ),
+        ));
+    }
+    f.push(Formula::new(
+        "formwork (m2)",
+        format!("face area {:.3} x 2 = {:.3}", d.face_area_m2, d.formwork_m2),
+    ));
+    f.push(Formula::new(
+        "excavation (m3)",
+        format!(
+            "(base {:.3} + width allowance {:.2}) x (total height {:.3} + depth allowance {:.2}) x length {:.2} = {:.3}",
+            d.base_width_m,
+            s.excavation_width_allowance_m,
+            d.total_height_m,
+            s.excavation_depth_allowance_m,
+            l,
+            d.excavation_m3
+        ),
+    ));
+    f.push(Formula::new(
+        "drainage (m)",
+        format!("length {:.2} = {:.2}", l, d.drain_m),
+    ));
+    f.push(Formula::new(
+        "Ka used (-)",
+        format!(
+            "level Ka {:.3} (slope {:.1} deg) = {:.3}",
+            s.active_earth_coefficient_ka, p.backfill_slope_deg, d.ka_effective
+        ),
+    ));
+    let gamma = s.soil_unit_weight_kn_m3;
+    let ka = d.ka_effective;
+    let q = p.surcharge_kpa;
+    match p.water_table_depth_m {
+        None => f.push(Formula::new(
+            "earth thrust (kN/m)",
+            format!(
+                "0.5 x {:.3} x {:.2} x {:.2}^2 + {:.3} x {:.2} x {:.2} = {:.3}",
+                ka, gamma, h, ka, q, h, d.earth_thrust_kn_per_m
+            ),
+        )),
+        Some(dw) => {
+            let w = h - dw;
+            let sub = gamma - UNIT_WEIGHT_WATER_KN_M3;
+            f.push(Formula::new(
+                "earth thrust (kN/m)",
+                format!(
+                    "water table {:.2} m, submerged height {:.2} m: 0.5 x {:.3} x {:.2} x {:.2}^2 + {:.3} x {:.2} x {:.2} x {:.2} + 0.5 x {:.3} x {:.2} x {:.2}^2 + {:.3} x {:.2} x {:.2} = {:.3}",
+                    dw, w, ka, gamma, dw, ka, gamma, dw, w, ka, sub, w, ka, q, h, d.earth_thrust_kn_per_m
+                ),
+            ));
+            f.push(Formula::new(
+                "groundwater thrust (kN/m)",
+                format!(
+                    "0.5 x {:.2} x {:.2}^2 = {:.3}",
+                    UNIT_WEIGHT_WATER_KN_M3, w, d.groundwater_thrust_kn_per_m
+                ),
+            ));
+        }
+    }
+    f.push(Formula::new(
+        "ultimate thrust (kN/m)",
+        format!(
+            "(earth {:.3} + groundwater {:.3}) x load factor {:.2} = {:.3}",
+            d.earth_thrust_kn_per_m,
+            d.groundwater_thrust_kn_per_m,
+            s.load_factor_earth,
+            d.ultimate_thrust_kn_per_m
+        ),
+    ));
+    f
 }
 
 /// Friction angle, radians, implied by a level-ground Rankine coefficient:
@@ -312,7 +456,7 @@ impl AssetModel for RetainingWall {
             }
         };
 
-        Derived {
+        let mut d = Derived {
             wall_type: p.wall_type,
             retained_height_m: h,
             total_height_m: total_height,
@@ -336,7 +480,10 @@ impl AssetModel for RetainingWall {
             groundwater_thrust_kn_per_m: groundwater_thrust,
             ka_effective: ka,
             ultimate_thrust_kn_per_m: (earth_thrust + groundwater_thrust) * s.load_factor_earth,
-        }
+            formulas: Vec::new(),
+        };
+        d.formulas = formulas(p, s, &d);
+        d
     }
 }
 

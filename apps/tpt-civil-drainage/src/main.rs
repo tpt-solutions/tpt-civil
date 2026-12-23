@@ -29,7 +29,7 @@ fn run(common: &Common, rest: &[String]) -> Result<(), String> {
         None => DrainageInputs::reference(),
     };
     let report = build(&inputs, &set, common.as_of()).map_err(|e| e.to_string())?;
-    tpt_civil_cli::explain(common, &set);
+    tpt_civil_cli::explain(common, &set, &report.design.formulas);
     require_out_for_pdf(common)?;
     let basis = design_basis("drainage", common, tpt_civil_drainage::REFERENCE_NZ_TOML)?;
     let bytes: Vec<u8> = match common.format_or("text") {

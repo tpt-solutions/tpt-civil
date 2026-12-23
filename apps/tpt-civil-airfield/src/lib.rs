@@ -14,7 +14,7 @@ use tpt_civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use tpt_civil_core::validate::check_range;
 use tpt_civil_core::ValidationError;
 use tpt_civil_pavement::Layers;
-use tpt_civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
+use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
 
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
@@ -163,10 +163,13 @@ pub struct SurfaceDesign {
 pub struct Design {
     pub surfaces: Vec<SurfaceDesign>,
     pub total_area_m2: f64,
+    /// The steps behind the numbers above, for `--explain`.
+    pub formulas: Vec<Formula>,
 }
 
 pub fn design(inputs: &AirfieldInputs, std: &Std) -> Result<Design, AirfieldError> {
     let mut surfaces = Vec::with_capacity(inputs.surfaces.len());
+    let mut formulas = Vec::new();
     for s in &inputs.surfaces {
         check_range("length_m", s.length_m, 10.0, 10_000.0)?;
         check_range("width_m", s.width_m, 5.0, 500.0)?;
@@ -179,6 +182,20 @@ pub fn design(inputs: &AirfieldInputs, std: &Std) -> Result<Design, AirfieldErro
             })?;
         let area = s.length_m * s.width_m;
         let (a, b, sb) = layers.volumes_m3(area);
+        formulas.push(Formula::new(
+            &format!("{} area (m2)", s.name),
+            format!(
+                "length {:.2} x width {:.2} = {area:.3}",
+                s.length_m, s.width_m
+            ),
+        ));
+        formulas.push(Formula::new(
+            &format!("{} layers (m3)", s.name),
+            format!(
+                "area {area:.3} x (asphalt {:.0} / base {:.0} / subbase {:.0} mm) / 1000 = {a:.3} / {b:.3} / {sb:.3}",
+                layers.asphalt_mm, layers.base_mm, layers.subbase_mm
+            ),
+        ));
         surfaces.push(SurfaceDesign {
             name: s.name.clone(),
             class: s.class.clone(),
@@ -189,10 +206,15 @@ pub fn design(inputs: &AirfieldInputs, std: &Std) -> Result<Design, AirfieldErro
             subbase_m3: sb,
         });
     }
-    let total_area_m2 = surfaces.iter().map(|s| s.area_m2).sum();
+    let total_area_m2: f64 = surfaces.iter().map(|s| s.area_m2).sum();
+    formulas.push(Formula::new(
+        "total pavement area (m2)",
+        format!("sum of surface areas = {total_area_m2:.3}"),
+    ));
     Ok(Design {
         surfaces,
         total_area_m2,
+        formulas,
     })
 }
 
