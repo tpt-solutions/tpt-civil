@@ -159,3 +159,26 @@ unit = "currency/m"
 source = "generic placeholder"
 clause = "2026 placeholder: water main DN600, laid"
 date_checked = ""
+
+# Fire and population placeholders (added with the fire check and population demand helper).
+# Set these from the water authority's standard before any use.
+[values.fire_flow_lps]
+value = 25.0
+unit = "L/s"
+source = "generic placeholder"
+clause = "placeholder fire flow at one node; set by the water authority's standard"
+date_checked = ""
+
+[values.min_fire_residual_m]
+value = 10.0
+unit = "m"
+source = "generic placeholder"
+clause = "placeholder minimum residual pressure during fire flow; set by the water authority"
+date_checked = ""
+
+[values.per_capita_lpd]
+value = 250.0
+unit = "L/person/day"
+source = "generic placeholder"
+clause = "placeholder average use per person; set from local consumption data"
+date_checked = ""

@@ -66,7 +66,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] apps/water-supply: pipelines (tree from reservoir), reservoir storage, pump station (head from largest downstream deficit, power)
 - [x] Share the network model between drainage and water supply: civil-network holds the converging Network (drainage) and the outward Tree (water)
 - [x] BOQ, report, golden output for each app: drainage and water supply done (synthetic reference)
-- [ ] Water supply: real pump curve and selection, pressure zones, fire flow, peak factor and demand from site data (placeholders now)
+- [~] Water supply: built: pump selection from candidate curves (curve points in the input; synthetic in the reference), PRV reduction per node, fire flow check at one node at a time, population demand helper. Placeholder values: fire flow, minimum fire residual, per-capita use. Still open: real pump curves, pressure zone design, peak factor and demand from site data.
 
 ## Phase 5: Culverts, weirs and dams
 - [x] apps/dam-culvert: culvert (single barrel sized by inlet and outlet control headwater)

@@ -59,6 +59,11 @@
     "total_avg_lps": 14.0,
     "total_peak_lps": 28.0
   },
+  "fire": {
+    "flow_lps": 25.0,
+    "worst_node": "H1",
+    "worst_residual_m": -76.08539099173647
+  },
   "network": "Reference water supply network (synthetic)",
   "nodes": [
     {
@@ -67,7 +72,8 @@
       "hgl_m": 90.0,
       "id": "R",
       "peak_lps": 0.0,
-      "pressure_m": 20.0
+      "pressure_m": 20.0,
+      "prv_reduction_m": 0.0
     },
     {
       "avg_lps": 0.0,
@@ -75,7 +81,8 @@
       "hgl_m": 88.47678011143834,
       "id": "J1",
       "peak_lps": 0.0,
-      "pressure_m": 22.476780111438345
+      "pressure_m": 22.476780111438345,
+      "prv_reduction_m": 0.0
     },
     {
       "avg_lps": 5.0,
@@ -83,7 +90,8 @@
       "hgl_m": 104.50039682280551,
       "id": "N1",
       "peak_lps": 10.0,
-      "pressure_m": 44.50039682280551
+      "pressure_m": 44.50039682280551,
+      "prv_reduction_m": 0.0
     },
     {
       "avg_lps": 4.0,
@@ -91,7 +99,8 @@
       "hgl_m": 106.71602439019598,
       "id": "N2",
       "peak_lps": 8.0,
-      "pressure_m": 48.71602439019598
+      "pressure_m": 48.71602439019598,
+      "prv_reduction_m": 0.0
     },
     {
       "avg_lps": 2.0,
@@ -99,7 +108,8 @@
       "hgl_m": 105.0,
       "id": "H1",
       "peak_lps": 4.0,
-      "pressure_m": 20.0
+      "pressure_m": 20.0,
+      "prv_reduction_m": 0.0
     },
     {
       "avg_lps": 3.0,
@@ -107,19 +117,20 @@
       "hgl_m": 102.78767487477472,
       "id": "N3",
       "peak_lps": 6.0,
-      "pressure_m": 40.78767487477472
+      "pressure_m": 40.78767487477472,
+      "prv_reduction_m": 0.0
     }
   ],
   "notice": {
     "caveat": "Concept-level water supply estimate for option comparison and cost planning. Not a design. Demands, pressure limits and rates are placeholders, Hazen-Williams C is one value for all pipe, and pump head is the largest downstream deficit. A qualified engineer must check hydraulics, pressures and every quantity before use.",
     "concept_level": true,
     "not_checked": [
-      "Demand: average-day demand per node is a placeholder input; no population or diurnal pattern",
-      "Peak factor, fire flow and firefighting storage",
+      "Demand: average-day demand is a placeholder input; no diurnal pattern (population-based demand is a helper, not used by the reference network)",
+      "Peak factor is one value for all nodes; fire flow is tested at one node at a time, with no firefighting storage",
       "Pipe material, pressure class, bedding and cover loads",
       "Water hammer, surge and pump start-up transients",
-      "Pump curve, pump selection, NPSH, duty point and pump station hydraulics",
-      "Pressure management, valves, air valves, hydrants and scour",
+      "Pump: selection only among the candidate curves given; NPSH, parallel pumps and pump start-up",
+      "Pressure zones: only the pressure-reduction need per node is shown; no zone boundaries, valves or air valves",
       "Water quality, chlorine decay and reservoir mixing",
       "Reservoir siting, geotechnical design, roof and overflow",
       "Consents and land requirements"
@@ -188,10 +199,13 @@
     }
   ],
   "pump": {
+    "candidates": 2,
     "flow_m3s": 0.028,
     "head_m": 18.948082325870786,
     "node": "J1",
-    "power_kw": 7.4352275046716985
+    "power_kw": 7.4352275046716985,
+    "selected": "synthetic large (curve B)",
+    "selected_head_m": 37.0
   },
   "reservoir": {
     "storage_m3": 1209.6000000000001
@@ -213,6 +227,7 @@
     "rate_water_main_per_m_300: not yet reviewed (date_checked is empty)",
     "rate_water_main_per_m_375: not yet reviewed (date_checked is empty)",
     "rate_water_main_per_m_450: not yet reviewed (date_checked is empty)",
-    "rate_water_main_per_m_600: not yet reviewed (date_checked is empty)"
+    "rate_water_main_per_m_600: not yet reviewed (date_checked is empty)",
+    "fire flow of 25.0 L/s at H1 cannot be delivered: residual is -76.1 m (pipes are sized for peak demand, not fire flow)"
   ]
 }

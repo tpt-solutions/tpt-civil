@@ -54,12 +54,12 @@ const RHO_G_KW_PER_M3S_M: f64 = 9.81;
 const SECONDS_PER_DAY: f64 = 86_400.0;
 
 pub const NOT_CHECKED: [&str; 9] = [
-    "Demand: average-day demand per node is a placeholder input; no population or diurnal pattern",
-    "Peak factor, fire flow and firefighting storage",
+    "Demand: average-day demand is a placeholder input; no diurnal pattern (population-based demand is a helper, not used by the reference network)",
+    "Peak factor is one value for all nodes; fire flow is tested at one node at a time, with no firefighting storage",
     "Pipe material, pressure class, bedding and cover loads",
     "Water hammer, surge and pump start-up transients",
-    "Pump curve, pump selection, NPSH, duty point and pump station hydraulics",
-    "Pressure management, valves, air valves, hydrants and scour",
+    "Pump: selection only among the candidate curves given; NPSH, parallel pumps and pump start-up",
+    "Pressure zones: only the pressure-reduction need per node is shown; no zone boundaries, valves or air valves",
     "Water quality, chlorine decay and reservoir mixing",
     "Reservoir siting, geotechnical design, roof and overflow",
     "Consents and land requirements",
@@ -87,6 +87,10 @@ pub enum WaterError {
     UnknownNode(String),
     #[error("the pump cannot sit at the reservoir (source) node")]
     PumpAtSource,
+    #[error(
+        "pump curve '{0}' needs at least two points, flow strictly increasing, heads not negative"
+    )]
+    BadPumpCurve(String),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -107,6 +111,40 @@ pub struct WaterInputs {
     pub demands: Vec<Demand>,
     /// Node at which a pump station lifts water to everything downstream of it.
     pub pump_at: Option<String>,
+    /// Candidate pump curves. The pump is selected from these only; none given means no selection.
+    pub pump_curves: Vec<PumpCurve>,
+}
+
+/// A pump's head-flow curve: points of (flow m³/s, head m), flow strictly increasing.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PumpCurve {
+    pub name: String,
+    pub points: Vec<(f64, f64)>,
+}
+
+impl PumpCurve {
+    /// Head the pump delivers at flow `q`, linear between points. `None` outside the curve's flow range.
+    pub fn head_at(&self, q: f64) -> Option<f64> {
+        let first = self.points.first()?;
+        let last = self.points.last()?;
+        if q < first.0 || q > last.0 {
+            return None;
+        }
+        self.points.windows(2).find_map(|w| {
+            let ((q0, h0), (q1, h1)) = (w[0], w[1]);
+            (q >= q0 && q <= q1).then(|| h0 + (h1 - h0) * (q - q0) / (q1 - q0))
+        })
+    }
+}
+
+impl Demand {
+    /// Average-day demand from a population: persons × per-capita use (L/person/day) / 86 400 s.
+    pub fn from_population(node: &str, persons: f64, per_capita_lpd: f64) -> Demand {
+        Demand {
+            node: node.into(),
+            avg_lps: persons * per_capita_lpd / SECONDS_PER_DAY,
+        }
+    }
 }
 
 impl WaterInputs {
@@ -153,6 +191,17 @@ impl WaterInputs {
                 demand("H1", 2.0),
             ],
             pump_at: Some("J1".into()),
+            // Synthetic candidates, not products: one smaller and one larger pump.
+            pump_curves: vec![
+                PumpCurve {
+                    name: "synthetic small (curve A)".into(),
+                    points: vec![(0.0, 40.0), (0.010, 32.0), (0.020, 20.0)],
+                },
+                PumpCurve {
+                    name: "synthetic large (curve B)".into(),
+                    points: vec![(0.0, 60.0), (0.015, 50.0), (0.030, 35.0)],
+                },
+            ],
         }
     }
 
@@ -160,6 +209,16 @@ impl WaterInputs {
         check_range("reservoir_twl_m", self.reservoir_twl_m, -100.0, 3000.0)?;
         for d in &self.demands {
             check_range("avg_lps", d.avg_lps, 0.0, 1.0e5)?;
+        }
+        for c in &self.pump_curves {
+            let bad = c.points.len() < 2
+                || c.points.windows(2).any(|w| w[1].0 <= w[0].0)
+                || c.points
+                    .iter()
+                    .any(|p| !p.0.is_finite() || !p.1.is_finite() || p.1 < 0.0);
+            if bad {
+                return Err(WaterError::BadPumpCurve(c.name.clone()));
+            }
         }
         Ok(())
     }
@@ -180,6 +239,12 @@ pub struct Std {
     pub pump_efficiency: f64,
     pub storage_days: f64,
     pub trench_width_allowance_m: f64,
+    /// Fire flow tested at one node at a time, L/s. Placeholder: set by the water authority.
+    pub fire_flow_lps: f64,
+    /// Minimum residual pressure during fire flow, m. Placeholder: set by the water authority.
+    pub min_fire_residual_m: f64,
+    /// Average use per person, L/day. Placeholder.
+    pub per_capita_lpd: f64,
     pub rates: BTreeMap<String, f64>,
 }
 
@@ -202,6 +267,9 @@ impl Std {
             pump_efficiency: set.value("pump_efficiency")?,
             storage_days: set.value("storage_days")?,
             trench_width_allowance_m: set.value("trench_width_allowance_m")?,
+            fire_flow_lps: set.value("fire_flow_lps")?,
+            min_fire_residual_m: set.value("min_fire_residual_m")?,
+            per_capita_lpd: set.value("per_capita_lpd")?,
             rates,
         })
     }
@@ -240,6 +308,9 @@ pub struct NodeResult {
     pub peak_lps: f64,
     pub hgl_m: f64,
     pub pressure_m: f64,
+    /// Pressure to remove at this node to reach the maximum, m (a pressure-reducing valve would
+    /// give this). Zero at or below the maximum, and at the source.
+    pub prv_reduction_m: f64,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -250,6 +321,21 @@ pub struct PumpDesign {
     /// Peak flow lifted: everything downstream of the pump, m³/s.
     pub flow_m3s: f64,
     pub power_kw: f64,
+    /// Candidate chosen for the duty: the usable curve with the smallest head at duty flow.
+    pub selected: Option<String>,
+    /// Head that the selected curve gives at the duty flow, m.
+    pub selected_head_m: Option<f64>,
+    /// Number of candidate curves given (zero means no selection was attempted).
+    pub candidates: usize,
+}
+
+/// Fire flow applied at one node at a time, with the pipes already sized for peak demand.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FireCheck {
+    pub flow_lps: f64,
+    /// Node with the lowest residual pressure during fire flow.
+    pub worst_node: String,
+    pub worst_residual_m: f64,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -262,6 +348,7 @@ pub struct Design {
     pub total_peak_lps: f64,
     pub reservoir_volume_m3: f64,
     pub pump: Option<PumpDesign>,
+    pub fire: Option<FireCheck>,
     pub warnings: Vec<String>,
 }
 
@@ -367,7 +454,54 @@ pub fn design(inputs: &WaterInputs, std: &Std) -> Result<Design, WaterError> {
         })
         .collect();
 
+    // Fire flow at one service node at a time. The pipes stay sized for peak demand; the fire flow
+    // adds headloss along the path from the source to that node.
+    let fire_m3s = std.fire_flow_lps / 1000.0;
+    let mut worst_fire: Option<(usize, f64)> = None;
+    if fire_m3s > 0.0 {
+        for k in (0..n).filter(|&k| k != root) {
+            let mut extra = 0.0;
+            let mut cur = k;
+            while let Some(li) = tree.feed(cur) {
+                let (parent, child) = tree.ends(li);
+                let pipe = pipe_by_link[li]
+                    .as_ref()
+                    .expect("every non-root node is fed by a sized pipe");
+                let with_fire = hazen_williams_headloss_m(
+                    sub_peak[child] + fire_m3s,
+                    pipe.length_m,
+                    pipe.diameter_m,
+                    std.hazen_williams_c,
+                )?;
+                extra += with_fire - headloss[li];
+                cur = parent;
+            }
+            let residual = hgl[k] - extra - nodes[k].ground_m;
+            if worst_fire.is_none_or(|(_, r)| residual < r) {
+                worst_fire = Some((k, residual));
+            }
+        }
+    }
+    let fire = worst_fire.map(|(k, r)| FireCheck {
+        flow_lps: std.fire_flow_lps,
+        worst_node: nodes[k].id.clone(),
+        worst_residual_m: r,
+    });
+
     let mut warnings = Vec::new();
+    if let Some(f) = &fire {
+        if f.worst_residual_m < 0.0 {
+            warnings.push(format!(
+                "fire flow of {:.1} L/s at {} cannot be delivered: residual is {:.1} m (pipes are sized for peak demand, not fire flow)",
+                f.flow_lps, f.worst_node, f.worst_residual_m
+            ));
+        } else if f.worst_residual_m < std.min_fire_residual_m {
+            warnings.push(format!(
+                "fire flow of {:.1} L/s at {} leaves {:.1} m residual; minimum is {} m (pipes are sized for peak demand, not fire flow)",
+                f.flow_lps, f.worst_node, f.worst_residual_m, std.min_fire_residual_m
+            ));
+        }
+    }
     let mut node_results = Vec::with_capacity(n);
     for &k in tree.order() {
         let pressure = hgl[k] - nodes[k].ground_m;
@@ -392,6 +526,11 @@ pub fn design(inputs: &WaterInputs, std: &Std) -> Result<Design, WaterError> {
             peak_lps: peak[k] * 1000.0,
             hgl_m: hgl[k],
             pressure_m: pressure,
+            prv_reduction_m: if service {
+                (pressure - std.max_pressure_m).max(0.0)
+            } else {
+                0.0
+            },
         });
     }
 
@@ -404,11 +543,37 @@ pub fn design(inputs: &WaterInputs, std: &Std) -> Result<Design, WaterError> {
                 nodes[p].id
             ));
         }
+        // Selection: among candidate curves that deliver the required head at the duty flow, take
+        // the one with the least head to spare (closest fit, least oversizing).
+        let usable = if pump_head > 0.0 {
+            inputs
+                .pump_curves
+                .iter()
+                .filter_map(|c| {
+                    c.head_at(flow)
+                        .filter(|h| *h >= pump_head)
+                        .map(|h| (c.name.clone(), h))
+                })
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+        } else {
+            None
+        };
+        if pump_head > 0.0 && !inputs.pump_curves.is_empty() && usable.is_none() {
+            warnings.push(format!(
+                "{}: no candidate pump gives {:.1} m at {:.2} L/s",
+                nodes[p].id,
+                pump_head,
+                flow * 1000.0
+            ));
+        }
         PumpDesign {
             node: nodes[p].id.clone(),
             head_m: pump_head,
             flow_m3s: flow,
             power_kw: power,
+            selected: usable.as_ref().map(|u| u.0.clone()),
+            selected_head_m: usable.map(|u| u.1),
+            candidates: inputs.pump_curves.len(),
         }
     });
 
@@ -421,6 +586,7 @@ pub fn design(inputs: &WaterInputs, std: &Std) -> Result<Design, WaterError> {
         total_peak_lps: sub_peak[root] * 1000.0,
         reservoir_volume_m3: sub_avg[root] * SECONDS_PER_DAY * std.storage_days,
         pump: pump_design,
+        fire,
         warnings,
     })
 }
@@ -512,6 +678,10 @@ pub fn to_json(r: &Report) -> Value {
         "reservoir": { "storage_m3": d.reservoir_volume_m3 },
         "pump": d.pump.as_ref().map(|p| json!({
             "node": p.node, "head_m": p.head_m, "flow_m3s": p.flow_m3s, "power_kw": p.power_kw,
+            "candidates": p.candidates, "selected": p.selected, "selected_head_m": p.selected_head_m,
+        })),
+        "fire": d.fire.as_ref().map(|f| json!({
+            "flow_lps": f.flow_lps, "worst_node": f.worst_node, "worst_residual_m": f.worst_residual_m,
         })),
         "pipes": d.pipes.iter().map(|p| json!({
             "id": p.id, "from": p.from, "to": p.to, "length_m": p.length_m,
@@ -522,6 +692,7 @@ pub fn to_json(r: &Report) -> Value {
         "nodes": d.nodes.iter().map(|n| json!({
             "id": n.id, "ground_m": n.ground_m, "avg_lps": n.avg_lps,
             "peak_lps": n.peak_lps, "hgl_m": n.hgl_m, "pressure_m": n.pressure_m,
+            "prv_reduction_m": n.prv_reduction_m,
         })).collect::<Vec<_>>(),
         "boq": {
             "lines": r.boq.lines.iter().map(|l| json!({
@@ -574,6 +745,23 @@ pub fn to_text(r: &Report) -> String {
             p.head_m,
             p.flow_m3s * 1000.0,
             p.power_kw
+        ));
+        match &p.selected {
+            Some(name) => s.push_str(&format!(
+                "Selected: {name} (gives {:.2} m at duty)\n",
+                p.selected_head_m.unwrap_or(0.0)
+            )),
+            None if p.candidates == 0 => s.push_str("Selected: none (no candidate curves given)\n"),
+            None if p.head_m > 0.0 => {
+                s.push_str("Selected: none (no candidate curve meets the duty)\n")
+            }
+            None => s.push_str("Selected: not needed\n"),
+        }
+    }
+    if let Some(f) = &d.fire {
+        s.push_str(&format!(
+            "\nFire flow {:.1} L/s at {}: residual {:.1} m\n",
+            f.flow_lps, f.worst_node, f.worst_residual_m
         ));
     }
     s.push_str(&format!("\nIndicative BOQ ({})\n", r.boq.currency_label));
@@ -660,6 +848,7 @@ mod tests {
                 avg_lps: 10.0,
             }],
             pump_at: pump.map(String::from),
+            pump_curves: vec![],
         }
     }
 
@@ -813,5 +1002,127 @@ mod tests {
         let b = build(&WaterInputs::reference(), &set(), today()).unwrap();
         assert_eq!(a.design, b.design);
         assert_eq!(a.boq, b.boq);
+    }
+}
+
+#[cfg(test)]
+mod pump_fire_population_tests {
+    use super::*;
+
+    fn std_() -> Std {
+        Std::from_set(&reference_standards().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn curve_interpolates_and_is_undefined_outside_its_flow_range() {
+        let c = PumpCurve {
+            name: "t".into(),
+            points: vec![(0.0, 40.0), (0.010, 20.0)],
+        };
+        assert!((c.head_at(0.005).unwrap() - 30.0).abs() < 1e-12);
+        assert_eq!(c.head_at(0.0), Some(40.0));
+        assert_eq!(c.head_at(0.011), None);
+    }
+
+    #[test]
+    fn bad_curves_are_rejected_by_name() {
+        let mut inputs = WaterInputs::reference();
+        inputs.pump_curves = vec![PumpCurve {
+            name: "bad".into(),
+            points: vec![(0.01, 30.0), (0.005, 20.0)],
+        }];
+        match design(&inputs, &std_()) {
+            Err(WaterError::BadPumpCurve(name)) => assert_eq!(name, "bad"),
+            other => panic!("expected BadPumpCurve, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn reference_network_selects_the_smallest_pump_that_meets_the_duty() {
+        let d = design(&WaterInputs::reference(), &std_()).unwrap();
+        let p = d.pump.unwrap();
+        assert!(p.head_m > 0.0);
+        // Curve A is smaller; it is chosen only if it still gives the required head at duty.
+        let selected = p
+            .selected
+            .clone()
+            .expect("a candidate should meet the duty");
+        let head = p.selected_head_m.unwrap();
+        assert!(
+            head >= p.head_m,
+            "selected curve gives {head} m, need {}",
+            p.head_m
+        );
+        assert_eq!(p.candidates, 2);
+        assert!(selected.contains("curve"));
+    }
+
+    #[test]
+    fn no_candidates_means_no_selection_and_says_so() {
+        let mut inputs = WaterInputs::reference();
+        inputs.pump_curves.clear();
+        let p = design(&inputs, &std_()).unwrap().pump.unwrap();
+        assert!(p.selected.is_none());
+        assert_eq!(p.candidates, 0);
+    }
+
+    #[test]
+    fn a_pump_that_cannot_meet_the_duty_is_flagged() {
+        let mut inputs = WaterInputs::reference();
+        inputs.pump_curves = vec![PumpCurve {
+            name: "weak".into(),
+            points: vec![(0.0, 5.0), (0.05, 1.0)],
+        }];
+        let d = design(&inputs, &std_()).unwrap();
+        assert!(d.pump.unwrap().selected.is_none());
+        assert!(d.warnings.iter().any(|w| w.contains("no candidate pump")));
+    }
+
+    #[test]
+    fn fire_flow_lowers_residual_pressure_below_the_peak_case() {
+        let d = design(&WaterInputs::reference(), &std_()).unwrap();
+        let f = d.fire.unwrap();
+        assert_eq!(f.flow_lps, std_().fire_flow_lps);
+        // Residual at the worst node is below its normal pressure, because fire flow adds headloss.
+        let normal = d
+            .nodes
+            .iter()
+            .find(|n| n.id == f.worst_node)
+            .unwrap()
+            .pressure_m;
+        assert!(
+            f.worst_residual_m < normal,
+            "{} vs {}",
+            f.worst_residual_m,
+            normal
+        );
+    }
+
+    #[test]
+    fn zero_fire_flow_turns_the_check_off() {
+        let mut s = std_();
+        s.fire_flow_lps = 0.0;
+        let d = design(&WaterInputs::reference(), &s).unwrap();
+        assert!(d.fire.is_none());
+    }
+
+    #[test]
+    fn prv_reduction_is_the_excess_above_maximum_pressure() {
+        let mut inputs = WaterInputs::reference();
+        inputs.reservoir_twl_m = 200.0; // high reservoir pushes pressures above the maximum
+        let d = design(&inputs, &std_()).unwrap();
+        let max = std_().max_pressure_m;
+        for n in d.nodes.iter().filter(|n| n.id != d.source) {
+            let expect = (n.pressure_m - max).max(0.0);
+            assert!((n.prv_reduction_m - expect).abs() < 1e-9, "{}", n.id);
+        }
+        assert!(d.nodes.iter().any(|n| n.prv_reduction_m > 0.0));
+    }
+
+    #[test]
+    fn population_demand_is_persons_times_use_over_a_day() {
+        // 1000 people at 250 L/day = 250 000 L/day = 2.8935 L/s.
+        let d = Demand::from_population("N1", 1000.0, 250.0);
+        assert!((d.avg_lps - 2.893518518518).abs() < 1e-9, "{}", d.avg_lps);
     }
 }
