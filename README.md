@@ -142,12 +142,12 @@ so the results match. See [crates/tpt-civil-mcp](crates/tpt-civil-mcp/README.md)
   sweep, tornado, corridor, project, diff).
 - `examples/` input files and the reports they produce, scenario packs and a corridor example.
 - `docs/` how to use and extend the project: [tutorials](docs/tutorials/), [cookbook](docs/cookbook.md),
-  [glossary](docs/glossary.md), [regions](docs/regions.md), [reviewer sign-off](docs/reviewer-signoff.md),
+  [glossary](docs/glossary.md), [what this is not](docs/what-this-is-not.md), [regions](docs/regions.md), [reviewer sign-off](docs/reviewer-signoff.md),
   [good first issues](docs/good-first-issues.md), and the release and standards-update checklists.
 - Every crate, app and tool has its own `README.md` and `CHANGELOG.md`. Package names start with
   `tpt-civil-`, and the binaries keep their short names, so the commands above do not change.
 
-## Crate index
+Each crate and app, with its README:
 
 | Crate or app | What it is | Docs |
 |---|---|---|
@@ -196,9 +196,7 @@ Contributions are by issue only; pull requests are not accepted. See
 `rust-toolchain.toml` pins the toolchain. `deny.toml` holds the licence and source policy (see
 spec.txt 2.2). Run `cargo deny check` and `cargo audit`.
 
-No licence file has been added yet. This is an owner decision (see TODO.md). [SECURITY.md](SECURITY.md)
-says how to report a security problem; [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) sets out the conduct
-standard.
+No licence file has been added yet. This is an owner decision (see TODO.md).
 
 ## Planning
 

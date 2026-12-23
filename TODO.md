@@ -11,7 +11,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] spec.txt 5.7 and 5.8: groundwater and sloping backfill are modelled now (optional, default off). Update the not-checked list and known limitations to match.
 - [x] README.md: add tpt-civil-server (HTTP API and web GUI) and tpt-civil-gis to the Layout list, and a Run line for the server.
 - [x] README.md: the road example implied parametric use. The README now has an inputs table: only the retaining wall reads --input, bridge takes flags, tunnel takes its site file, the rest run the reference model.
-- [ ] TODO.md: the CI line "Not yet run on GitHub" needs checking against the repo's Actions tab, and this section removed once done.
+- [x] TODO.md: the CI line "Not yet run on GitHub" duplicated the Verify item (line 74). Merged there; this section is removed when that item is done.
 - [ ] LICENSE: the repo has no licence file. Owner decision (which licence, and who holds copyright), then add LICENSE and say so in README.
 - [x] Also corrected in spec.txt (found while doing the above): section 7 project file exists; section 4.1 layout lists tpt-civil-cli and tools/tpt-civil and no longer shows the apps as planned; the README layout lists every crate.
 
@@ -24,25 +24,25 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] PDF report for every app, with the same "Not checked" page and the design-basis line.
 - [x] `civil run APP` on the `civil` binary.
 - [x] Better errors: TOML errors name the line, and unknown keys get a "did you mean ...?" suggestion.
-- [~] Corridor view: `civil corridor` joins components on one declared chainage (start_m and end_m), with one combined BOQ, a currency check and overlap notes. Limits: the chainage is declared, not read back from the components; the dam-culvert BOQ includes the dam and weir, so the culvert example was removed and the per-asset split is still open.
+- [x] Corridor view: `civil corridor` runs several apps on one chainage, with one combined BOQ, a currency check and overlap notes. Each component can name its app's length output (`length_path`, for road and bridge); the run fails if the length differs from end_m minus start_m by more than 0.5 m. A component can cost part of an app's BOQ (`total_path`): the dam-culvert JSON now splits its BOQ into culvert, weir and dam (`boq.by_asset`), so a culvert on a road is costed without its dam and weir. Limit: a component without `length_path` is not read back, and the examples are the only ones that set it.
 - [x] Design-basis stamp in every report: SHA-256 of app, tool version, as-of date, flags, input and standards, shown as a "Design basis:" last line (text and PDF) and a `design_basis` key (JSON). Applied in the app binaries, so the golden files are unchanged.
 - [x] Tornado chart (`civil tornado`: which inputs move the result most) and 2-D sweeps (`civil sweep` with a second axis).
 - [x] Reviewer sign-off checklist: docs/reviewer-signoff.md, with name, date and profile version fields and the "Not checked" list.
 - [~] Browser-only build: tpt-civil-wasm compiles to wasm32 with no imports (about 2.2 MB). tools/build-pages.sh and the Pages workflow are written. Checked locally in Node and in headless Chrome; the Pages workflow has not run on GitHub and the site is not published.
 - [x] MCP server `civil-mcp` (crates/tpt-civil-mcp) with `list_apps`, `get_inputs`, `list_examples`, `run_app` and `diff_reports`. Checked over stdio.
 - [x] Server web page: example dropdown, field-level error highlighting, download buttons for JSON and CSV, and the "Not checked" list beside the report. Checked in headless Chrome against the server and the WebAssembly build (see the Verify item for GitHub).
-- [~] README: the layout and crate index are merged into the README's Layout section, and the screenshot of the page is in the Web page section (docs/images/web-page.png). Still open: the "Crate index" table is a separate section, and a CLI recording is not made.
-- [~] Glossary and a "what this is not" page: docs/glossary.md has the "Not a design tool" entry and the glossary. There is no separate page yet.
+- [~] README: the layout and crate index are merged into one Layout section with the crate table, and the page screenshot is in the Web page section (docs/images/web-page.png). Still open: a CLI screenshot or recording (the CLI output is in examples/output).
+- [x] Glossary and a "what this is not" page: docs/glossary.md, and docs/what-this-is-not.md for non-engineers (linked from the README docs list).
 - [~] Automation: weekly job (.github/workflows/review-dates.yml) opens or comments on an issue when a profile review is due within 60 days. Written and YAML-checked; not run on GitHub.
 - [~] Automation: `justfile` with check, build, profiles, golden, examples, release-dry-run and pages. Written; `just` is not installed here, so the recipes were run as their commands, not through `just`.
 - [x] Automation: pre-commit hook (tools/pre-commit) running `cargo fmt --check` and clippy, documented in CONTRIBUTING.md. It is not installed by default; contributors copy it into .git/hooks.
 - [~] Automation: release binaries on GitHub Releases, with `cargo binstall` metadata. The release workflow and metadata are written and not tested.
-- [~] Adoption: three tutorials in `docs/tutorials/` (retaining wall for a real site, rural road and culvert, input to PDF and diff). Every command was run from the repo root and works; the prose still needs a read-through by someone who is not the author. The road tutorial starts from the road template, not a 2 km road, so the "2 km" wording in this item is out of date.
+- [~] Adoption: three tutorials in `docs/tutorials/` (retaining wall for a real site, rural road and culvert, input to PDF and diff). Every command was run from the repo root and works; the prose still needs a read-through by someone who is not the author. The road tutorial starts from the road template (not a 2 km road).
 - [x] Adoption: scenario packs in examples/scenarios/ (small rural road, single-span bridge, residential stormwater), with headline numbers in examples/scenarios/README.md.
 - [x] Adoption: cookbook (`docs/cookbook.md`) with recipes for `sweep`, `diff`, `profile check` and `regenerate-examples`.
 - [x] Adoption: region onboarding. `init-region` writes an `owner` line per value and prints the values still needed. docs/regions.md has an "Owners and review status" section.
 - [x] Adoption: issue templates in `.github/ISSUE_TEMPLATE/` (bug, feature, data correction, new app, new region); blank issues are off.
-- [x] Adoption: root `CHANGELOG.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`. Owner to confirm: private vulnerability reporting is enabled on GitHub, and the contact in the Code of Conduct.
+- [x] Adoption: root `CHANGELOG.md`. `SECURITY.md` and `CODE_OF_CONDUCT.md` were added and then removed at the owner's request; contributions are by issue only, so there is no separate security or conduct file.
 - [~] Adoption: five good-first-issue tasks are written in docs/good-first-issues.md. The GitHub labels and issues are not created (that needs a decision to publish).
 
 ## Review follow-ups: codework (done in this pass)
@@ -63,7 +63,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] .github/workflows/release.yml: on a v* tag, tests, builds the binaries for the three platforms and attaches .tar.gz files to a GitHub Release. Written, not yet run.
 
 ## Review follow-ups: still open
-- [ ] --explain gives the values used, not the formula for each derived number. Per-number formulas need each model to name its steps.
+- [x] --explain gives the formula for each derived number, with the inputs substituted in, after the standards values. Every app names its steps (`Formula` in tpt-civil-standards); the reports and golden files are unchanged.
 - [x] Server: JSON inputs for every app, and a web form built from a schema. `GET /api/inputs?app=ID` returns the app's input template as JSON (the schema). `POST /api/report` takes the same keys as `inputs`, converts them to TOML and reads them with the app's own input parser, so range checks and unknown-key errors apply. The page builds its form from the template; the hard-coded wall form is gone. A test checks that each template reproduces the reference numbers. Not yet checked in a real browser: the form was written and syntax-checked, and the endpoints were exercised with curl.
 - [x] --sweep: `civil sweep` varies one scalar input (dotted TOML key) over an evenly spaced range, runs the app's binary for each value, and lists the Pareto set over the JSON-path objectives you name (min or max). Failed runs are listed and left out of the set. It lives in the `civil` tool, not in each app, so it works for all nine apps; no app's own CLI changed. The front comes from tpt-civil-core's `pareto_front`.
 - [x] Audit unwrap/expect in non-test code. Audit: 7 production sites (test modules and tests/ excluded). Three are the `expect` in `dam-culvert` (catalogue size), `drainage` (outfall) and `water-supply` (sized pipe), which hold by construction of the model. Two are `expect`s in tpt-civil-output's PDF and XLSX helpers, which are also by construction; the other two are in serialisation (tpt-civil-output golden, tpt-civil-project). None takes raw user input, but they still panic if an invariant breaks, so converting them to errors is open work.
