@@ -7,8 +7,12 @@
 
 use std::process::ExitCode;
 
-use tpt_civil_cli::{main_with, parse_num, read_text, write_output, Common};
+use tpt_civil_cli::{
+    design_basis, json_bytes, json_with_basis, main_with, parse_num, read_text, text_with_basis,
+    write_output, Common,
+};
 use tpt_civil_retaining_wall::report::{self, Report};
+use tpt_civil_retaining_wall::REFERENCE_NZ_TOML;
 use tpt_civil_retaining_wall::{standards_from, RawParams};
 
 const USAGE: &str = "\
@@ -107,18 +111,14 @@ fn run(common: &Common, rest: &[String]) -> Result<(), String> {
         report::build_report(raw, &set, common.as_of()).map_err(|e| e.to_string())?;
 
     tpt_civil_cli::explain(common, &set);
+    let basis = design_basis("retaining-wall", common, REFERENCE_NZ_TOML)?;
     let bytes: Vec<u8> = match format {
-        Format::Text => report::to_text(&report).into_bytes(),
-        Format::Json => {
-            let mut s = serde_json::to_string_pretty(&report::to_json(&report))
-                .map_err(|e| e.to_string())?;
-            s.push('\n');
-            s.into_bytes()
-        }
+        Format::Text => text_with_basis(report::to_text(&report), &basis).into_bytes(),
+        Format::Json => json_bytes(&json_with_basis(report::to_json(&report), &basis))?,
         Format::Csv => report::boq_csv(&report)
             .map_err(|e| e.to_string())?
             .into_bytes(),
-        Format::Pdf => report::to_pdf(&report),
+        Format::Pdf => report::to_pdf(&report, &basis),
         Format::Dxf => report::cross_section_dxf(&report.derived).into_bytes(),
         Format::Xlsx => report::boq_xlsx(&report),
     };

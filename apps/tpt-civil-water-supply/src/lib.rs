@@ -92,6 +92,8 @@ pub enum WaterError {
         "pump curve '{0}' needs at least two points, flow strictly increasing, heads not negative"
     )]
     BadPumpCurve(String),
+    #[error("internal check failed: {0}")]
+    Internal(&'static str),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -465,9 +467,9 @@ pub fn design(inputs: &WaterInputs, std: &Std) -> Result<Design, WaterError> {
             let mut cur = k;
             while let Some(li) = tree.feed(cur) {
                 let (parent, child) = tree.ends(li);
-                let pipe = pipe_by_link[li]
-                    .as_ref()
-                    .expect("every non-root node is fed by a sized pipe");
+                let pipe = pipe_by_link[li].as_ref().ok_or(WaterError::Internal(
+                    "every non-root node is fed by a sized pipe",
+                ))?;
                 let with_fire = hazen_williams_headloss_m(
                     sub_peak[child] + fire_m3s,
                     pipe.length_m,

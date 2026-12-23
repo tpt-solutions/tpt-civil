@@ -79,7 +79,7 @@ pub struct RawParams {
 impl RawParams {
     /// Read the `--input` file format. Missing keys take their defaults.
     pub fn from_toml_str(text: &str) -> Result<Self, String> {
-        toml::from_str(text).map_err(|e| format!("input file: {e}"))
+        toml::from_str(text).map_err(|e| tpt_civil_cli::input_error(&e))
     }
 }
 

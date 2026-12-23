@@ -19,3 +19,6 @@ All notable changes to `tpt-civil-road` are recorded here. The format follows
   earthworks and an indicative BOQ (Phase 2).
 - Input file with a template that reproduces the reference model.
 - Examples and reports, including a thicker-pavement change.
+- `--format pdf --out FILE`: the text report as a PDF, with the same design basis.
+- Every text report ends with a `Design basis:` line, and the JSON has a `design_basis` key. The basis is a SHA-256 over the inputs, the standards, the report date and the tool version (see `tpt-civil-cli`).
+

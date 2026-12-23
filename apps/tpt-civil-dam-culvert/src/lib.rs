@@ -79,6 +79,8 @@ pub enum DamCulvertError {
     Dam(#[from] dam::DamError),
     #[error("no standard culvert size meets the headwater limit of {max_headwater_m} m at {flow_m3s:.2} m3/s")]
     NoCulvertSize { flow_m3s: f64, max_headwater_m: f64 },
+    #[error("internal check failed: {0}")]
+    Internal(&'static str),
 }
 
 /// Typed standards for the three assets.
@@ -204,7 +206,9 @@ pub fn boq(inputs: &AssetInputs, d: &Design, std: &Std) -> Result<Boq, DamCulver
     let k = CULVERT_MM
         .iter()
         .position(|&mm| mm == (d.culvert.diameter_m * 1000.0).round() as u32)
-        .expect("culvert size comes from the catalogue");
+        .ok_or(DamCulvertError::Internal(
+            "culvert size is not in the catalogue",
+        ))?;
     let inputs_boq = vec![
         BoqInput {
             item: format!("Culvert barrel DN{}", CULVERT_MM[k]),

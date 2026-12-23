@@ -6,21 +6,25 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use tpt_civil_cli::{json_bytes, main_with, read_text, write_output, Common};
+use tpt_civil_cli::{
+    design_basis, json_bytes, json_with_basis, main_with, read_text, require_out_for_pdf,
+    text_with_basis, write_output, Common,
+};
 use tpt_civil_linear::GroundProfile;
+use tpt_civil_output::pdf::text_report_pdf;
 use tpt_civil_tunnel::{boq_csv, build, standards_from, to_json, to_text, TunnelInputs};
 
 const USAGE: &str = "\
 tunnel: concept-level tunnel estimate (reference alignment; not a design tool)
 
 USAGE:
-  tunnel [--format text|json|csv] [--out FILE] [--standards FILE] [--as-of DATE]
+  tunnel [--format text|json|csv|pdf] [--out FILE] [--standards FILE] [--as-of DATE]
          [--ground CSV | --survey XYZ_CSV]
 
   --ground: chainage_m,elevation_m rows of existing ground along the tunnel.
   --survey: x_m,y_m,z_m rows in order along the line; chainage is the distance along it.
 
-  text (default) and json go to stdout unless --out is given. csv is the BOQ.";
+  text (default) and json go to stdout unless --out is given. csv is the BOQ. pdf is a binary file: give --out FILE.";
 
 /// The tunnel's own flags: `--ground FILE` or `--survey FILE`.
 fn ground_flags(rest: &[String]) -> Result<(Option<PathBuf>, Option<PathBuf>), String> {
@@ -70,9 +74,12 @@ fn run(common: &Common, rest: &[String]) -> Result<(), String> {
     }
     let report = build(&inputs, &set, common.as_of()).map_err(|e| e.to_string())?;
     tpt_civil_cli::explain(common, &set);
+    require_out_for_pdf(common)?;
+    let basis = design_basis("tunnel", common, tpt_civil_tunnel::REFERENCE_NZ_TOML)?;
     let bytes: Vec<u8> = match common.format_or("text") {
-        "text" => to_text(&report).into_bytes(),
-        "json" => json_bytes(&to_json(&report))?,
+        "text" => text_with_basis(to_text(&report), &basis).into_bytes(),
+        "json" => json_bytes(&json_with_basis(to_json(&report), &basis))?,
+        "pdf" => text_report_pdf(&text_with_basis(to_text(&report), &basis)),
         "csv" => boq_csv(&report).map_err(|e| e.to_string())?.into_bytes(),
         other => return Err(format!("unknown format '{other}'; use text, json or csv")),
     };

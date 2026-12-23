@@ -8,13 +8,17 @@ use std::process::ExitCode;
 use tpt_civil_bridge::{
     boq_csv, build, standards_from, to_json, to_text, BridgeInputs, Foundation, SuperType,
 };
-use tpt_civil_cli::{json_bytes, main_with, parse_num, read_text, write_output, Common};
+use tpt_civil_cli::{
+    design_basis, json_bytes, json_with_basis, main_with, parse_num, read_text,
+    require_out_for_pdf, text_with_basis, write_output, Common,
+};
+use tpt_civil_output::pdf::text_report_pdf;
 
 const USAGE: &str = "\
 bridge: concept-level road bridge estimate (not a structural design)
 
 USAGE:
-  bridge [OPTIONS] [--format text|json|csv] [--out FILE] [--standards FILE] [--as-of DATE]
+  bridge [OPTIONS] [--format text|json|csv|pdf] [--out FILE] [--standards FILE] [--as-of DATE]
 
 OPTIONS (defaults give the reference 3-span beam bridge):
   --type        slab|beam|box|truss|arch|cable      (beam)
@@ -26,7 +30,7 @@ OPTIONS (defaults give the reference 3-span beam bridge):
   --foundation  piles|pads                          (piles)
   --pile-length pile length, 3 to 40 m              (12)
 
-  text (default) and json go to stdout unless --out is given. csv is the BOQ.";
+  text (default) and json go to stdout unless --out is given. csv is the BOQ. pdf is a binary file: give --out FILE.";
 
 /// Apply the bridge's own flags to `inputs`. Returns whether any were given.
 fn apply_flags(inputs: &mut BridgeInputs, rest: &[String]) -> Result<bool, String> {
@@ -84,9 +88,12 @@ fn run(common: &Common, rest: &[String]) -> Result<(), String> {
     let set = standards_from(common.standards.as_deref()).map_err(|e| e.to_string())?;
     let model = build(&inputs, &set, common.as_of()).map_err(|e| e.to_string())?;
     tpt_civil_cli::explain(common, &set);
+    require_out_for_pdf(common)?;
+    let basis = design_basis("bridge", common, tpt_civil_bridge::REFERENCE_NZ_TOML)?;
     let bytes: Vec<u8> = match common.format_or("text") {
-        "text" => to_text(&model).into_bytes(),
-        "json" => json_bytes(&to_json(&model))?,
+        "text" => text_with_basis(to_text(&model), &basis).into_bytes(),
+        "json" => json_bytes(&json_with_basis(to_json(&model), &basis))?,
+        "pdf" => text_report_pdf(&text_with_basis(to_text(&model), &basis)),
         "csv" => boq_csv(&model).map_err(|e| e.to_string())?.into_bytes(),
         other => return Err(format!("unknown format '{other}'; use text, json or csv")),
     };

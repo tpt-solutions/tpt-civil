@@ -296,7 +296,7 @@ pub fn boq_xlsx(r: &Report) -> Vec<u8> {
 }
 
 /// One-page PDF: caveat and not-checked list first, then results and warnings.
-pub fn to_pdf(r: &Report) -> Vec<u8> {
+pub fn to_pdf(r: &Report, basis: &str) -> Vec<u8> {
     let p = &r.params;
     let d = &r.derived;
     let mut lines = vec![
@@ -309,7 +309,8 @@ pub fn to_pdf(r: &Report) -> Vec<u8> {
             p.surcharge_kpa,
             r.standards_name
         ))
-        .gap(8.0),
+        .gap(2.0),
+        PdfLine::text(format!("Design basis: {basis}")).gap(8.0),
         PdfLine::heading("Notice"),
     ];
     for l in wrap(CAVEAT, 92) {
@@ -431,7 +432,7 @@ mod tests {
             json["notice"]["not_checked"].as_array().unwrap().len(),
             NOT_CHECKED.len()
         );
-        let pdf = String::from_utf8_lossy(&to_pdf(&r)).into_owned();
+        let pdf = String::from_utf8_lossy(&to_pdf(&r, "sha256:test")).into_owned();
         assert!(pdf.contains("Not checked:"));
     }
 

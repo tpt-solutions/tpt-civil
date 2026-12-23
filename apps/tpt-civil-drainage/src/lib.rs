@@ -84,6 +84,8 @@ pub enum DrainageError {
     UnknownCatchmentNode(String),
     #[error("total catchment area must be positive")]
     NoCatchment,
+    #[error("internal check failed: {0}")]
+    Internal(&'static str),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -407,7 +409,7 @@ pub fn design(inputs: &DrainageInputs, std: &Std) -> Result<Design, DrainageErro
 
     let outfall = (0..net.nodes().len())
         .find(|&i| net.outgoing(i).is_none())
-        .expect("a checked network has an outfall");
+        .ok_or(DrainageError::Internal("a checked network has no outfall"))?;
     let detention = if inputs.detention {
         Some(detention_volume(
             total_area,

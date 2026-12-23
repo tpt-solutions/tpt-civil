@@ -17,3 +17,6 @@ All notable changes to `tpt-civil-airfield` are recorded here. The format follow
 - Concept-level airfield pavement: runway and taxiway layers by aircraft class (Phase 7).
 - Layer volumes from the shared `tpt-civil-pavement` crate.
 - Input file with a template, and an example with a longer runway.
+- `--format pdf --out FILE`: the text report as a PDF, with the same design basis.
+- Every text report ends with a `Design basis:` line, and the JSON has a `design_basis` key. The basis is a SHA-256 over the inputs, the standards, the report date and the tool version (see `tpt-civil-cli`).
+

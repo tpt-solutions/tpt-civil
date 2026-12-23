@@ -11,9 +11,13 @@ All notable changes to `tpt-civil-dam-culvert` are recorded here. The format fol
   binary is still named `dam-culvert`.
 - Region-neutral standards profiles and currency-neutral output keys.
 - Shared command-line handling through `tpt-civil-cli`, with `--as-of` and `--input`.
+- A check that should always hold (a sized pipe, an outfall, a catalogue size) returns an error instead of panicking. Output is unchanged.
 
 ### Added
 
 - Concept-level culvert, weir and small dam, in one report and one BOQ (Phase 5).
 - Input file with a template that reproduces the reference model.
 - Example input for a larger design flood.
+- `--format pdf --out FILE`: the text report as a PDF, with the same design basis.
+- Every text report ends with a `Design basis:` line, and the JSON has a `design_basis` key. The basis is a SHA-256 over the inputs, the standards, the report date and the tool version (see `tpt-civil-cli`).
+
