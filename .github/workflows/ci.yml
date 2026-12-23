@@ -31,6 +31,15 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
 
+      # Every bundled profile must pass: no missing values, no missing sources, and no review date
+      # more than 12 months old. Warnings (no review date yet) do not fail the build.
+      - name: Region profiles (civil profile check)
+        run: |
+          for app in retaining-wall road bridge drainage water-supply dam-culvert tunnel airfield port; do
+            cargo run -q -p civil -- profile check "apps/$app/data/reference-nz.toml" --app "$app"
+            cargo run -q -p civil -- profile check "apps/$app/data/generic-si.toml" --app "$app"
+          done
+
       - name: Install cargo-deny and cargo-audit
         uses: taiki-e/install-action@v2
         with:
