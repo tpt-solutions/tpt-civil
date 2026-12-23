@@ -28,15 +28,15 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] Design-basis stamp in every report: SHA-256 of app, tool version, as-of date, flags, input and standards, shown as a "Design basis:" last line (text and PDF) and a `design_basis` key (JSON). Applied in the app binaries, so the golden files are unchanged.
 - [x] Tornado chart (`civil tornado`: which inputs move the result most) and 2-D sweeps (`civil sweep` with a second axis).
 - [x] Reviewer sign-off checklist: docs/reviewer-signoff.md, with name, date and profile version fields and the "Not checked" list.
-- [~] Browser-only build: tpt-civil-wasm compiles to wasm32 with no imports (about 2.2 MB). tools/build-pages.sh and the Pages workflow are written. Checked locally in Node and in headless Chrome; the Pages workflow has not run on GitHub and the site is not published.
+- [~] Browser-only build: tpt-civil-wasm compiles to wasm32 with no imports (about 2.2 MB). tools/build-pages.sh and the Pages workflow are written. Checked locally in Node and in headless Chrome. The first Pages run (at 63569bd) failed at the build step: the script was not executable in git (mode 644), so the runner returned Permission denied. Fixed in c9b4c06 (mode 755), not yet pushed. Still open: the site is not published, and pushing to master would deploy it, so that needs the owner's decision.
 - [x] MCP server `civil-mcp` (crates/tpt-civil-mcp) with `list_apps`, `get_inputs`, `list_examples`, `run_app` and `diff_reports`. Checked over stdio.
 - [x] Server web page: example dropdown, field-level error highlighting, download buttons for JSON and CSV, and the "Not checked" list beside the report. Checked in headless Chrome against the server and the WebAssembly build (see the Verify item for GitHub).
 - [~] README: the layout and crate index are merged into one Layout section with the crate table, and the page screenshot is in the Web page section (docs/images/web-page.png). Still open: a CLI screenshot or recording (the CLI output is in examples/output).
 - [x] Glossary and a "what this is not" page: docs/glossary.md, and docs/what-this-is-not.md for non-engineers (linked from the README docs list).
 - [~] Automation: weekly job (.github/workflows/review-dates.yml) opens or comments on an issue when a profile review is due within 60 days. Written and YAML-checked; not run on GitHub.
-- [~] Automation: `justfile` with check, build, profiles, golden, examples, release-dry-run and pages. Written; `just` is not installed here, so the recipes were run as their commands, not through `just`.
+- [x] Automation: `justfile` with check, build, profiles, golden, examples, release-dry-run and pages. `just` 1.60.0 installed; `just check` and `just release-dry-run` both exit 0 on Windows.
 - [x] Automation: pre-commit hook (tools/pre-commit) running `cargo fmt --check` and clippy, documented in CONTRIBUTING.md. It is not installed by default; contributors copy it into .git/hooks.
-- [~] Automation: release binaries on GitHub Releases, with `cargo binstall` metadata. The release workflow and metadata are written and not tested.
+- [~] Automation: release binaries on GitHub Releases, with `cargo binstall` metadata. `just release-dry-run` builds and packages on Windows (exit 0). The release workflow itself has not run: it needs a v* tag, which publishes a release.
 - [~] Adoption: three tutorials in `docs/tutorials/` (retaining wall for a real site, rural road and culvert, input to PDF and diff). Every command was run from the repo root and works; the prose still needs a read-through by someone who is not the author. The road tutorial starts from the road template (not a 2 km road).
 - [x] Adoption: scenario packs in examples/scenarios/ (small rural road, single-span bridge, residential stormwater), with headline numbers in examples/scenarios/README.md.
 - [x] Adoption: cookbook (`docs/cookbook.md`) with recipes for `sweep`, `diff`, `profile check` and `regenerate-examples`.
@@ -71,7 +71,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] CONTRIBUTING.md with checklists for adding an app and adding a region.
 - [x] Sample site data for the tunnel: examples/site/tunnel-ground.csv and tunnel-survey.csv. Both reproduce the reference report exactly. Road takes no site file (it has no --ground option), so there is no road sample.
 - [x] civil init-region: --tax-label is now required (the label is printed on every BOQ, so the generic placeholder must not ship by accident).
-- [ ] Verify on GitHub: the CI matrix, weekly schedule, profile check step, release workflow, and the new Report diff workflow have not been run. Needs a push and a look at the Actions tab.
+- [ ] Verify on GitHub: CI passed at 63569bd. Still not run: the weekly schedule (review-dates and CI), the Report diff workflow (needs a pull request, and pull requests are not accepted), and the release workflow (needs a v* tag). Pages failed and is fixed locally (c9b4c06), pending a push.
 
 ## Phase 0: Rust scaffold and policy
 - [x] Confirm licence reading (spec 2.2): exclude Apache-2.0-only, keep MIT and dual MIT/Apache. Adopted, with Unicode-3.0 and BSL-1.0 added (needed by the tree). Owner to confirm.
@@ -81,7 +81,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] Add deny.toml: allow list from spec 2.2 (plus the two additions in spec 2.2), deny unknown registries and git sources
 - [x] Add .gitignore for target/ (node_modules/ was never tracked; the ignore entry stays)
 - [x] Run cargo deny check and cargo audit on the workspace; both pass. cargo audit used a separate advisory DB path because the default cache under ~/.cargo was not a git repo.
-- [~] Set up CI: .github/workflows/ci.yml written (fmt, clippy, test, deny, audit). Not yet run on GitHub; the commands pass locally.
+- [x] Set up CI: .github/workflows/ci.yml (fmt, clippy, test, deny, audit). Ran green on GitHub at 63569bd: check, wasm, and tests on Ubuntu, Windows and macOS.
 - [x] crates/tpt-civil-core: AssetModel trait, typed ValidationError (thiserror), validation helpers
 - [x] crates/tpt-civil-core: ParetoFront ported from the prototype, with tests
 - [x] crates/tpt-civil-standards: StandardsSet and provenance type (value, unit, source, clause, date_checked)
