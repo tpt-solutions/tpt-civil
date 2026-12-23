@@ -11,7 +11,7 @@ use tpt_civil_output::csv_table::csv_table;
 use tpt_civil_output::dxf::{dxf_closed_polylines, DxfPolyline};
 use tpt_civil_output::pdf::{text_pdf, PdfLine};
 use tpt_civil_output::OutputError;
-use tpt_civil_standards::{stale_warnings, Date, StandardsError, StandardsSet};
+use tpt_civil_standards::{review_warnings, Date, StandardsError, StandardsSet};
 
 use crate::{boq, derive_from_raw, Derived, Params, RawParams, Standards, WallType};
 
@@ -62,7 +62,7 @@ pub fn build_report(
     let standards = Standards::from_set(set)?;
     let (params, derived) = derive_from_raw(raw, &standards)?;
     let boq = boq(&derived, &standards)?;
-    let mut warnings = stale_warnings(set, "rate_", today);
+    let mut warnings = review_warnings(set, today);
     if derived.rebar_t == 0.0 && params.wall_type == WallType::Cantilever {
         warnings.push("reinforcement quantity is zero for a cantilever wall".into());
     }

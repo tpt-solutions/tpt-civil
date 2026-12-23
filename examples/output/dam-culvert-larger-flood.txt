@@ -30,6 +30,7 @@ Not checked
   - Coefficients are project assumptions, not checked against the applicable culvert and dam safety references
 
 Warnings
+  ! engineering values: 0 of 12 reviewed; the rest are project assumptions, not checked against a source (see docs/engineering-placeholders.md)
   ! rate_culvert_headwall_each: not yet reviewed (date_checked is empty)
   ! rate_culvert_per_m_1050: not yet reviewed (date_checked is empty)
   ! rate_culvert_per_m_1200: not yet reviewed (date_checked is empty)
@@ -41,4 +42,4 @@ Warnings
   ! rate_culvert_per_m_900: not yet reviewed (date_checked is empty)
   ! rate_embankment_per_m3: not yet reviewed (date_checked is empty)
   ! rate_spillway_per_m: not yet reviewed (date_checked is empty)
-Design basis: sha256:e541693c53785d641f96bfe7ae5f42d946c5fc687560fcf92adc92f1cef723f5
+Design basis: sha256:40a3dafe1e041062d9d1e407bf364505e08585912532feca8fd3b4c838217c1c

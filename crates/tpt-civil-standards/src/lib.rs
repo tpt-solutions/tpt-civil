@@ -226,9 +226,99 @@ pub fn stale_warnings(set: &StandardsSet, prefix: &str, today: Date) -> Vec<Stri
         .collect()
 }
 
+/// One warning saying how many non-rate (engineering) values have a review date, when some do
+/// not. `None` when the profile has no such values or every one has `date_checked` set.
+/// Rates are left to [`stale_warnings`].
+pub fn engineering_review_warning(set: &StandardsSet) -> Option<String> {
+    let mut total = 0usize;
+    let mut reviewed = 0usize;
+    for (key, p) in &set.values {
+        if key.starts_with("rate_") {
+            continue;
+        }
+        total += 1;
+        if !p.date_checked.is_empty() {
+            reviewed += 1;
+        }
+    }
+    if total == 0 || reviewed == total {
+        return None;
+    }
+    Some(format!(
+        "engineering values: {reviewed} of {total} reviewed; the rest are project assumptions, \
+         not checked against a source (see docs/engineering-placeholders.md)"
+    ))
+}
+
+/// Everything a report says about the profile's review state: the engineering summary, then the
+/// rate warnings from [`stale_warnings`].
+pub fn review_warnings(set: &StandardsSet, today: Date) -> Vec<String> {
+    let mut out: Vec<String> = engineering_review_warning(set).into_iter().collect();
+    out.extend(stale_warnings(set, "rate_", today));
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn engineering_summary_counts_unreviewed_values() {
+        let text = r#"
+[meta]
+name = "test"
+region = "XX"
+currency = "USD"
+tax_label = "excl. sales tax"
+
+[values.rate_a]
+value = 1.0
+unit = "currency/m"
+source = "quote"
+clause = "q"
+date_checked = "2026-01-01"
+
+[values.k_a]
+value = 2.0
+unit = "-"
+source = "project assumption"
+clause = "placeholder"
+date_checked = ""
+
+[values.k_b]
+value = 3.0
+unit = "-"
+source = "Ref 1 clause 2"
+clause = "2"
+date_checked = "2026-01-01"
+"#;
+        let set = StandardsSet::from_toml_str(text).unwrap();
+        assert_eq!(
+            engineering_review_warning(&set).unwrap(),
+            "engineering values: 1 of 2 reviewed; the rest are project assumptions, not checked \
+             against a source (see docs/engineering-placeholders.md)"
+        );
+    }
+
+    #[test]
+    fn no_summary_when_every_engineering_value_is_reviewed() {
+        let text = r#"
+[meta]
+name = "test"
+region = "XX"
+currency = "USD"
+tax_label = "excl. sales tax"
+
+[values.k_b]
+value = 3.0
+unit = "-"
+source = "Ref 1 clause 2"
+clause = "2"
+date_checked = "2026-01-01"
+"#;
+        let set = StandardsSet::from_toml_str(text).unwrap();
+        assert!(engineering_review_warning(&set).is_none());
+    }
 
     const SAMPLE: &str = r#"
 [meta]

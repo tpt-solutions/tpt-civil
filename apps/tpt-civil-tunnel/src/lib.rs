@@ -17,7 +17,7 @@ use tpt_civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use tpt_civil_core::validate::check_range;
 use tpt_civil_core::ValidationError;
 use tpt_civil_linear::{Alignment, GroundProfile, LinearError, VerticalProfile};
-use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
+use tpt_civil_standards::{review_warnings, Date, Formula, StandardsError, StandardsSet};
 
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
@@ -622,7 +622,7 @@ pub fn build(
         });
     }
     let design = 2;
-    let mut warnings = stale_warnings(set, "rate_", today);
+    let mut warnings = review_warnings(set, today);
     for o in &options {
         warnings.extend(
             o.warnings

@@ -15,7 +15,7 @@ use tpt_civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use tpt_civil_core::validate::check_range;
 use tpt_civil_core::ValidationError;
 use tpt_civil_pavement::Layers;
-use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
+use tpt_civil_standards::{review_warnings, Date, Formula, StandardsError, StandardsSet};
 
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
@@ -344,7 +344,7 @@ pub fn build(
     let std = Std::from_set(set)?;
     let design = design(inputs, &std)?;
     let boq = boq(&design, &std)?;
-    let warnings = stale_warnings(set, "rate_", today);
+    let warnings = review_warnings(set, today);
     Ok(Report {
         name: inputs.name.clone(),
         standards_name: set.meta_text("name").unwrap_or("").to_string(),

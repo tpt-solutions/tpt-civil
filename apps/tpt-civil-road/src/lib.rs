@@ -14,7 +14,7 @@ use tpt_civil_linear::{
     TemplateSchedule, VerticalProfile,
 };
 pub use tpt_civil_pavement::{Layers, LAYER_RANGE_MM};
-use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
+use tpt_civil_standards::{review_warnings, Date, Formula, StandardsError, StandardsSet};
 
 /// Standards file, compiled in so the model is deterministic.
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
@@ -374,7 +374,7 @@ pub fn build_report(
         standards_name: standards.meta_text("name").unwrap_or("").to_string(),
         derived,
         boq,
-        warnings: stale_warnings(standards, "rate_", today),
+        warnings: review_warnings(standards, today),
         layers: road.layers,
     })
 }

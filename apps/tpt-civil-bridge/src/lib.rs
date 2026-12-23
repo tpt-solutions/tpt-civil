@@ -14,7 +14,7 @@ use thiserror::Error;
 use tpt_civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use tpt_civil_core::validate::{check_choice, check_range};
 use tpt_civil_core::ValidationError;
-use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
+use tpt_civil_standards::{review_warnings, Date, Formula, StandardsError, StandardsSet};
 
 /// Concept standards, compiled in so the model is deterministic.
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
@@ -647,7 +647,7 @@ pub fn build(inputs: &BridgeInputs, set: &StandardsSet, today: Date) -> Result<M
         substructure: sub,
         bearings: brg,
         boq,
-        warnings: stale_warnings(set, "rate_", today),
+        warnings: review_warnings(set, today),
         modules,
         formulas,
     })

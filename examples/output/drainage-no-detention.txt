@@ -32,6 +32,7 @@ Not checked
   - Consents and land requirements
 
 Warnings
+  ! engineering values: 0 of 11 reviewed; the rest are project assumptions, not checked against a source (see docs/engineering-placeholders.md)
   ! rate_excavation_per_m3: not yet reviewed (date_checked is empty)
   ! rate_manhole_each: not yet reviewed (date_checked is empty)
   ! rate_pipe_per_m_1050: not yet reviewed (date_checked is empty)

@@ -19,7 +19,7 @@ use serde_json::{json, Value};
 use thiserror::Error;
 use tpt_civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use tpt_civil_core::ValidationError;
-use tpt_civil_standards::{stale_warnings, Date, Formula, StandardsError, StandardsSet};
+use tpt_civil_standards::{review_warnings, Date, Formula, StandardsError, StandardsSet};
 
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
@@ -395,7 +395,7 @@ pub fn build(
     let std = Std::from_set(set)?;
     let design = design(inputs, &std)?;
     let boq = boq(inputs, &design, &std)?;
-    let mut warnings = stale_warnings(set, "rate_", today);
+    let mut warnings = review_warnings(set, today);
     if design.culvert.velocity_ms > std.culvert.max_velocity_ms {
         warnings.push(format!(
             "culvert velocity {:.2} m/s is above the limit",

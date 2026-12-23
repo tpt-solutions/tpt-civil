@@ -26,6 +26,7 @@ Not checked
   - Consents and land requirements
 
 Warnings
+  ! engineering values: 0 of 13 reviewed; the rest are project assumptions, not checked against a source (see docs/engineering-placeholders.md)
   ! rate_airfield_asphalt_per_m3: not yet reviewed (date_checked is empty)
   ! rate_airfield_base_per_m3: not yet reviewed (date_checked is empty)
   ! rate_airfield_subbase_per_m3: not yet reviewed (date_checked is empty)
