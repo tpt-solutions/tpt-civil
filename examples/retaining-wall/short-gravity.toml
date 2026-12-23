@@ -1,0 +1,5 @@
+# Short gravity wall on level ground, low surcharge (plain concrete, no reinforcement).
+wall_type = "gravity"
+height_m = 2.0
+length_m = 15.0
+surcharge_kpa = 5.0

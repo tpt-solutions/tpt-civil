@@ -1,0 +1,9 @@
+# Cantilever wall with sloping retained ground and a water table 1.5 m below the top.
+# Slope, groundwater and batter are optional and default off (see spec 5.8).
+wall_type = "cantilever"
+height_m = 3.5
+length_m = 40.0
+surcharge_kpa = 10.0
+backfill_slope_deg = 10.0
+water_table_depth_m = 1.5
+batter_m = 0.2

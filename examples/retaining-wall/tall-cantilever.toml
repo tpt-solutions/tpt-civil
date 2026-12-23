@@ -1,0 +1,5 @@
+# Tall cantilever wall, for a quick check.
+wall_type = "cantilever"
+height_m = 4.5
+length_m = 60
+surcharge_kpa = 10
