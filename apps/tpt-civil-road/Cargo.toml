@@ -3,6 +3,7 @@ name = "tpt-civil-road"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "Concept-level rural road: pavement layers, earthworks, drainage allowance, indicative BOQ (library and CLI)"
 readme = "README.md"
 keywords = ["civil-engineering", "road", "pavement", "earthworks", "bill-of-quantities"]

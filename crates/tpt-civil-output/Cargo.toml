@@ -3,6 +3,7 @@ name = "tpt-civil-output"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "CSV, XLSX, PDF and DXF writers; golden-output test helper"
 readme = "README.md"
 keywords = ["csv", "xlsx", "pdf", "dxf", "golden-tests"]

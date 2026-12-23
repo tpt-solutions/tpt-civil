@@ -3,6 +3,7 @@ name = "tpt-civil-pavement"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "Shared pavement layer thicknesses and per-area volumes (road and airfield)"
 readme = "README.md"
 keywords = ["civil-engineering", "pavement", "road-design", "airfield", "layers"]

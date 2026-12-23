@@ -3,6 +3,7 @@ name = "tpt-civil-drainage"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "Concept-level stormwater: rational runoff, gravity pipe network sizing, detention pond, indicative BOQ (library and CLI)"
 readme = "README.md"
 keywords = ["civil-engineering", "stormwater", "drainage", "rational-method", "pipe-network"]

@@ -3,6 +3,7 @@ name = "tpt-civil-standards"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "StandardsSet with provenance (value, unit, source, clause, date_checked), loaded from TOML"
 readme = "README.md"
 keywords = ["civil-engineering", "standards", "provenance", "design-values", "toml"]

@@ -3,6 +3,7 @@ name = "tpt-civil-tunnel"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "Concept-level tunnel: alignment and grade line, circular or horseshoe section, bored versus cut-and-cover by cover, excavation and lining quantities, option comparison and BOQ (library and CLI)"
 readme = "README.md"
 keywords = ["civil-engineering", "tunnel", "bored-tunnel", "cut-and-cover", "alignment"]

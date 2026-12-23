@@ -3,6 +3,7 @@ name = "tpt-civil-server"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "HTTP API and web page for the asset models. Local by default (binds 127.0.0.1)."
 readme = "README.md"
 keywords = ["civil-engineering", "http-server", "web-api", "json", "localhost"]

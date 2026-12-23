@@ -3,6 +3,7 @@ name = "tpt-civil-core"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "AssetModel trait, typed validation errors and helpers, Pareto front"
 readme = "README.md"
 keywords = ["civil-engineering", "validation", "pareto", "asset-model", "design"]

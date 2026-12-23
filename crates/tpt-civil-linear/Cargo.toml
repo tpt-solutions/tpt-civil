@@ -3,6 +3,7 @@ name = "tpt-civil-linear"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "Linear works: horizontal alignment, vertical profile, cross-section templates, quantities per chainage"
 readme = "README.md"
 keywords = ["civil-engineering", "alignment", "chainage", "cross-section", "road-design"]
