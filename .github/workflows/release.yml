@@ -56,7 +56,7 @@ jobs:
           cp -r examples dist/${{ matrix.target }}/
           cd dist && tar -czf tpt-civil-${{ matrix.target }}.tar.gz ${{ matrix.target }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: tpt-civil-${{ matrix.target }}
           path: dist/tpt-civil-${{ matrix.target }}.tar.gz
