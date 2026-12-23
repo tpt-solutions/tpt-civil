@@ -13,3 +13,4 @@ tpt-civil-standards = { path = "../tpt-civil-standards" }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 toml = "1.2.3"
+sha2 = "0.10.9"

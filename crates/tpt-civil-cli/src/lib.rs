@@ -17,6 +17,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use sha2::{Digest, Sha256};
 use tpt_civil_standards::Date;
 
 /// Error if the app received arguments it does not take.
@@ -137,6 +138,65 @@ pub fn split(args: &[String]) -> Result<Parsed, String> {
     Ok(Parsed::Run(c))
 }
 
+/// The design basis of one run: a SHA-256 over everything that decides the report. That is the
+/// app, the tool version, the report date, the app's own flags, the `--input` file (or
+/// "reference"), and the standards in use (the `--standards` file, or the app's bundled profile
+/// `default_standards`). The same basis means the same report. Stamped on every text and JSON
+/// report by [`text_with_basis`] and [`json_with_basis`].
+pub fn design_basis(app: &str, common: &Common, default_standards: &str) -> Result<String, String> {
+    let mut h = Sha256::new();
+    feed(&mut h, "app", app.as_bytes());
+    feed(&mut h, "tool", env!("CARGO_PKG_VERSION").as_bytes());
+    feed(&mut h, "as-of", common.as_of().to_string().as_bytes());
+    feed(&mut h, "args", common.rest.join("\n").as_bytes());
+    match &common.input {
+        Some(path) => feed(&mut h, "input", read_text(path)?.as_bytes()),
+        None => feed(&mut h, "input", b"reference"),
+    }
+    match &common.standards {
+        Some(path) => feed(&mut h, "standards", read_text(path)?.as_bytes()),
+        None => feed(&mut h, "standards", default_standards.as_bytes()),
+    }
+    let digest = h.finalize();
+    let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+    Ok(format!("sha256:{hex}"))
+}
+
+fn feed(h: &mut Sha256, label: &str, bytes: &[u8]) {
+    h.update(label.as_bytes());
+    h.update([0u8]);
+    h.update((bytes.len() as u64).to_le_bytes());
+    h.update(bytes);
+}
+
+/// A text report with its design basis as the last line.
+pub fn text_with_basis(mut text: String, basis: &str) -> String {
+    if !text.ends_with('\n') {
+        text.push('\n');
+    }
+    text.push_str(&format!("Design basis: {basis}\n"));
+    text
+}
+
+/// A JSON report with its design basis as a top-level `design_basis` key.
+pub fn json_with_basis(mut value: serde_json::Value, basis: &str) -> serde_json::Value {
+    if let serde_json::Value::Object(map) = &mut value {
+        map.insert(
+            "design_basis".into(),
+            serde_json::Value::String(basis.to_string()),
+        );
+    }
+    value
+}
+
+/// A PDF is a binary file, so it needs `--out FILE` rather than going to the terminal.
+pub fn require_out_for_pdf(common: &Common) -> Result<(), String> {
+    if common.format_or("text") == "pdf" && common.out.is_none() {
+        return Err("pdf is a binary file; give --out FILE".into());
+    }
+    Ok(())
+}
+
 /// Write the rendered report to `--out` or to stdout.
 pub fn write_output(bytes: &[u8], out: Option<&Path>) -> Result<(), String> {
     match out {
@@ -164,7 +224,45 @@ pub fn read_text(path: &Path) -> Result<String, String> {
 
 /// Parse an `--input` file into the app's raw type. Errors name the file's problem.
 pub fn parse_toml<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, String> {
-    toml::from_str(text).map_err(|e| format!("input file: {e}"))
+    toml::from_str(text).map_err(|e| input_error(&e))
+}
+
+/// The message for a bad `--input` file: the parser's message (it gives the line and column),
+/// plus a "did you mean" hint when an unknown key is close to a key the file may use.
+pub fn input_error(err: &toml::de::Error) -> String {
+    let msg = err.to_string();
+    match did_you_mean(&msg) {
+        Some(hint) => format!("input file: {msg}\n  did you mean `{hint}`?"),
+        None => format!("input file: {msg}"),
+    }
+}
+
+/// For a serde "unknown field `x`, expected one of `a`, `b`" message, the listed key closest to `x`
+/// when it is a near miss (at most 3 edits, or a third of the length of `x`).
+pub fn did_you_mean(msg: &str) -> Option<String> {
+    let unknown = msg.split("unknown field `").nth(1)?.split('`').next()?;
+    let listed = msg.split("expected one of ").nth(1)?;
+    let candidates = listed.split('`').skip(1).step_by(2);
+    candidates
+        .map(|c| (edit_distance(unknown, c), c))
+        .filter(|(d, _)| *d <= 3 || *d * 3 <= unknown.chars().count())
+        .min_by_key(|(d, _)| *d)
+        .map(|(_, c)| c.to_string())
+}
+
+/// Levenshtein distance between two strings, counted in characters.
+pub fn edit_distance(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut prev: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.chars().enumerate() {
+        let mut cur = vec![i + 1; b.len() + 1];
+        for (j, cb) in b.iter().enumerate() {
+            let cost = usize::from(ca != *cb);
+            cur[j + 1] = (prev[j] + cost).min(prev[j + 1] + 1).min(cur[j] + 1);
+        }
+        prev = cur;
+    }
+    prev[b.len()]
 }
 
 /// Parse a number for a named flag, with a message that names it.
@@ -267,5 +365,70 @@ mod explain_flag_tests {
         };
         assert!(c.explain);
         assert_eq!(c.rest, vec!["--height".to_string(), "3".to_string()]);
+    }
+}
+
+#[cfg(test)]
+mod basis_tests {
+    use super::*;
+
+    fn common(args: &str) -> Common {
+        Common {
+            as_of: Some(Date::parse("2026-12-23").unwrap()),
+            rest: args.split_whitespace().map(String::from).collect(),
+            ..Common::default()
+        }
+    }
+
+    #[test]
+    fn basis_is_stable_and_changes_with_the_inputs() {
+        let a = design_basis("road", &common("--x 1"), "profile").unwrap();
+        assert_eq!(
+            a,
+            design_basis("road", &common("--x 1"), "profile").unwrap()
+        );
+        assert!(a.starts_with("sha256:") && a.len() == "sha256:".len() + 64);
+        assert_ne!(
+            a,
+            design_basis("road", &common("--x 2"), "profile").unwrap()
+        );
+        assert_ne!(a, design_basis("road", &common("--x 1"), "other").unwrap());
+        assert_ne!(
+            a,
+            design_basis("bridge", &common("--x 1"), "profile").unwrap()
+        );
+    }
+
+    #[test]
+    fn basis_is_stamped_on_text_and_json() {
+        let text = text_with_basis("Report\n".into(), "sha256:abc");
+        assert!(text.ends_with("Design basis: sha256:abc\n"));
+        let v = json_with_basis(serde_json::json!({"a": 1}), "sha256:abc");
+        assert_eq!(v["design_basis"], "sha256:abc");
+    }
+}
+
+#[cfg(test)]
+mod hint_tests {
+    use super::*;
+
+    #[test]
+    fn suggests_the_close_key_for_a_typo() {
+        let msg = "unknown field `hieght_m`, expected one of `wall_type`, `height_m`, `length_m`";
+        assert_eq!(did_you_mean(msg).as_deref(), Some("height_m"));
+    }
+
+    #[test]
+    fn no_hint_for_a_key_nothing_resembles() {
+        let msg = "unknown field `colour`, expected one of `wall_type`, `height_m`";
+        assert_eq!(did_you_mean(msg), None);
+        assert_eq!(did_you_mean("missing field `height_m`"), None);
+    }
+
+    #[test]
+    fn edit_distance_counts_characters() {
+        assert_eq!(edit_distance("kitten", "sitting"), 3);
+        assert_eq!(edit_distance("height", "height"), 0);
+        assert_eq!(edit_distance("", "abc"), 3);
     }
 }
