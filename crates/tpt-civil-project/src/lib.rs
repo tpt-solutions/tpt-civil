@@ -66,7 +66,7 @@ impl Project {
 
     /// Serialise to pretty JSON with a trailing newline. Key order is fixed by the envelope,
     /// and `inputs` keys are sorted by serde_json's map, so output is deterministic.
-    pub fn to_json_string(&self) -> String {
+    pub fn to_json_string(&self) -> Result<String, ProjectError> {
         let doc = json!({
             "schema": SCHEMA,
             "version": VERSION,
@@ -74,9 +74,9 @@ impl Project {
             "title": self.title,
             "inputs": self.inputs,
         });
-        let mut s = serde_json::to_string_pretty(&doc).expect("a JSON value always serialises");
+        let mut s = serde_json::to_string_pretty(&doc).map_err(ProjectError::Json)?;
         s.push('\n');
-        s
+        Ok(s)
     }
 
     /// Parse and check a project file.
@@ -145,16 +145,16 @@ mod tests {
     #[test]
     fn round_trip_is_exact_and_deterministic() {
         let p = sample();
-        let text = p.to_json_string();
+        let text = p.to_json_string().unwrap();
         let back = Project::from_json_str(&text).unwrap();
         assert_eq!(back, p);
-        assert_eq!(back.to_json_string(), text);
+        assert_eq!(back.to_json_string().unwrap(), text);
         assert!(text.ends_with('\n'));
     }
 
     #[test]
     fn writes_the_envelope_fields() {
-        let v: Value = serde_json::from_str(&sample().to_json_string()).unwrap();
+        let v: Value = serde_json::from_str(&sample().to_json_string().unwrap()).unwrap();
         assert_eq!(v["schema"], SCHEMA);
         assert_eq!(v["version"], VERSION);
         assert_eq!(v["app"], "retaining-wall");
@@ -163,7 +163,7 @@ mod tests {
 
     #[test]
     fn rejects_wrong_schema_and_future_version() {
-        let text = sample().to_json_string();
+        let text = sample().to_json_string().unwrap();
         let wrong = text.replace(SCHEMA, "other.format");
         assert!(matches!(
             Project::from_json_str(&wrong),
