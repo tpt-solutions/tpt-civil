@@ -49,8 +49,10 @@ The package is `tpt-civil`. The binary is named `civil`.
   an input file (relative to the corridor file) and a declared chainage (`start_m`, `end_m`). The
   output totals the components' BOQs (only when they share one currency), and lists chainage
   overlaps as notes. A component's `total_path` defaults to `boq.total`; use it for an app whose
-  total is nested (the tunnel's is `design.boq.total`). The apps do not read the chainage back, so
-  each input must agree with it.
+  total is nested (the tunnel's is `design.boq.total`). A component can set `length_path` to the
+  length the app reports (road `derived.length_m`, bridge `span.total_length_m`); the run then fails
+  if that differs from `end_m - start_m` by more than 0.5 m. Without it, the chainage is not checked
+  against the input. For a culvert, `total_path = "boq.by_asset.culvert"` costs the culvert alone.
 - **`project wrap|check|run`** turns a TOML input into a project file (JSON, from `tpt-civil-project`),
   checks the envelope, and runs the project's app on its inputs. Arguments after the file go to the app.
 - **`diff`** compares two saved runs (any app, `--format json`). It lists each changed, added and

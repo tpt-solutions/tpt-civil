@@ -12,6 +12,9 @@ All notable changes to `tpt-civil` are recorded here. The format follows
   are unchanged.
 - `diff` moved to `tpt-civil-output` (`json_diff`). The sweep runs share one runner, `evaluate` and `run_json`.
 - `civil` depends on `tpt-civil-output`, `tpt-civil-project` and `serde`.
+- `corridor`: optional `length_path` reads an app's length and fails when it differs from the declared
+  chainage by more than 0.5 m. `total_path` can name a sub-total (`boq.by_asset.culvert`); the currency
+  is read from the BOQ object that holds it.
 
 ### Added
 

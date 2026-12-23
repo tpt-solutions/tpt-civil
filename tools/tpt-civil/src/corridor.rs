@@ -23,9 +23,12 @@
 //! total_path = "boq.total"     # optional; the BOQ total in the app's JSON (default boq.total)
 //! ```
 //!
-//! Limits (see the crate notes): the chainage in this file is declared, not read from the apps.
-//! Each component's own input must agree with it. Costs are summed only when every component
-//! reports the same currency.
+//! Chainage: the start and end are declared in this file. A component can name its app's length
+//! output with `length_path` (road: "derived.length_m"; bridge: "span.total_length_m"); the run
+//! fails if that length differs from end_m minus start_m by more than 0.5 m. Components without
+//! `length_path` are not read back. Costs are summed only when every component reports the same
+//! currency. A component can cost part of an app's BOQ with `total_path`, for example
+//! "boq.by_asset.culvert" from dam-culvert, which leaves out its dam and weir.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -51,11 +54,27 @@ pub struct Component {
     pub end_m: f64,
     #[serde(default = "default_total_path")]
     pub total_path: String,
+    /// Optional: where the app's JSON gives its length in metres (for example "derived.length_m"
+    /// for road, "span.total_length_m" for bridge). When set, the length must match end_m minus
+    /// start_m to within 0.5 m, so the declared chainage cannot drift from the component's input.
+    #[serde(default)]
+    pub length_path: Option<String>,
 }
 
 fn default_total_path() -> String {
     "boq.total".into()
 }
+
+/// The BOQ object that holds a total's path: "boq.total" -> "boq"; "boq.by_asset.culvert" -> "boq".
+fn boq_object_path(total_path: &str) -> &str {
+    if let Some(i) = total_path.find(".by_asset") {
+        return &total_path[..i];
+    }
+    total_path.rsplit_once('.').map_or("", |(p, _)| p)
+}
+
+/// Tolerance for a read-back length against the declared chainage, in metres.
+pub const LENGTH_TOLERANCE_M: f64 = 0.5;
 
 /// One component's result.
 #[derive(Debug)]
@@ -177,8 +196,21 @@ fn cost(c: &Component, dir: &Path, as_of: Option<&str>) -> Result<Costed, String
         .pointer(&pointer)
         .and_then(Value::as_f64)
         .ok_or_else(|| format!("no number at '{}' in the {} output", c.total_path, c.app))?;
-    // The currency sits next to the total: "boq.total" -> "boq.currency".
-    let parent = c.total_path.rsplit_once('.').map_or("", |(p, _)| p);
+    if let Some(lp) = &c.length_path {
+        let length = report
+            .pointer(&format!("/{}", lp.replace('.', "/")))
+            .and_then(Value::as_f64)
+            .ok_or_else(|| format!("no number at '{lp}' in the {} output", c.app))?;
+        let declared = c.end_m - c.start_m;
+        if (length - declared).abs() > LENGTH_TOLERANCE_M {
+            return Err(format!(
+                "declared chainage is {declared:.1} m ({} to {}) but the {} input gives {length:.1} m",
+                c.start_m, c.end_m, c.app
+            ));
+        }
+    }
+    // The currency sits in the BOQ object next to the total: "boq.total" -> "boq.currency".
+    let parent = boq_object_path(&c.total_path);
     let currency_pointer = if parent.is_empty() {
         "/currency".to_string()
     } else {
@@ -302,5 +334,24 @@ mod tests {
         )
         .unwrap();
         assert_eq!(c.total_path, "boq.total");
+        assert_eq!(c.length_path, None);
+    }
+
+    #[test]
+    fn the_boq_object_holds_the_currency_for_sub_totals() {
+        assert_eq!(boq_object_path("boq.total"), "boq");
+        assert_eq!(boq_object_path("boq.by_asset.culvert"), "boq");
+        assert_eq!(boq_object_path("total"), "");
+    }
+
+    #[test]
+    fn length_path_is_read_when_given() {
+        let c: Component = toml::from_str(
+            "name = \"c\"\napp = \"dam-culvert\"\ninput = \"c.toml\"\nstart_m = 0\nend_m = 30\n\
+             total_path = \"boq.by_asset.culvert\"\nlength_path = \"culvert.length_m\"\n",
+        )
+        .unwrap();
+        assert_eq!(c.total_path, "boq.by_asset.culvert");
+        assert_eq!(c.length_path.as_deref(), Some("culvert.length_m"));
     }
 }
