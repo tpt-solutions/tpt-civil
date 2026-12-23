@@ -196,7 +196,8 @@ Contributions are by issue only; pull requests are not accepted. See
 `rust-toolchain.toml` pins the toolchain. `deny.toml` holds the licence and source policy (see
 spec.txt 2.2). Run `cargo deny check` and `cargo audit`.
 
-No licence file has been added yet. This is an owner decision (see TODO.md).
+Licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+Copyright TPT Solutions.
 
 ## Planning
 
