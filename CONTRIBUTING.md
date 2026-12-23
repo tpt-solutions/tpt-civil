@@ -11,8 +11,6 @@ send a source, correction or review comment. Pull requests are not accepted. Use
 [.github/ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE/): bug, feature, data correction, new app and new
 region. New here? Pick one of the [good first issues](docs/good-first-issues.md).
 
-Security problems are not public issues: see [SECURITY.md](SECURITY.md).
-
 ## Tools for contributors
 
 - `just check` runs the checks CI runs (format, clippy, tests, every bundled profile). `just` lists

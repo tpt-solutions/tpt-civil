@@ -22,7 +22,7 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `tpt-civil-mcp` (`civil-mcp`): a Model Context Protocol server with five tools.
 - Scenario packs (`examples/scenarios/`), a corridor example, tutorials, a cookbook, a glossary, a
   reviewer sign-off template and a good-first-issues list.
-- Issue templates; `SECURITY.md`; `CODE_OF_CONDUCT.md`; a `justfile`; a pre-commit hook; a weekly
+- Issue templates; a `justfile`; a pre-commit hook; a weekly
   review-dates workflow; a Pages workflow; a WebAssembly build in CI.
 
 ### Changed
