@@ -10,7 +10,7 @@ OUT=examples/output
 AS_OF=2026-12-23
 
 APPS="retaining-wall road bridge drainage water-supply dam-culvert tunnel airfield port"
-cargo build -q $(for a in $APPS; do printf -- '-p tpt-civil-%s ' "$a"; done)
+cargo build -q $(for a in $APPS; do printf -- '-p tpt-civil-%s ' "$a"; done) -p tpt-civil
 
 run() { # run APP OUTFILE FORMAT [INPUT]
   local app=$1 out=$2 fmt=$3 input=${4:-}
@@ -45,5 +45,13 @@ run water-supply water-supply-reference.txt text
 run dam-culvert dam-culvert-reference.txt text
 run port port-reference.txt text
 run airfield airfield-reference.txt text
+
+# Scenario packs: starter inputs for common cases (examples/scenarios/).
+run road scenario-small-rural-road.txt text examples/scenarios/small-rural-road.toml
+run bridge scenario-single-span-bridge.txt text examples/scenarios/single-span-bridge.toml
+run drainage scenario-residential-stormwater.txt text examples/scenarios/residential-stormwater.toml
+
+# A corridor: two road sections and a bridge, with the total BOQ and the chainage check.
+./target/debug/civil corridor examples/corridor/option-a.toml --as-of "$AS_OF" > "$OUT/corridor-option-a.txt"
 
 echo "wrote reports to $OUT"

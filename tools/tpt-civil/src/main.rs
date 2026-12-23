@@ -6,13 +6,18 @@
 //!   civil sweep --app APP --vary KEY --from A --to B --steps N --objective PATH:min --objective PATH:max [--input FILE]
 //!   civil apps
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::process::ExitCode;
+use std::process::{Command, ExitCode};
 
-mod diff;
+mod corridor;
+mod project;
+mod status;
 mod sweep;
+mod tornado;
 
 use tpt_civil_cli::{read_text, write_output};
+use tpt_civil_output::json_diff;
 use tpt_civil_standards::{Date, StandardsSet};
 
 /// Each app's shipped profiles, read at build time so this tool needs no app code.
@@ -92,23 +97,46 @@ USAGE:
       --as-of  the date to measure review age from (default: today, UTC)
       --strict treat warnings as failures. A value with a review date over 12 months old is an
                error; a value with no review date is a warning (not yet reviewed)
+  civil profile status FILE [--app NAME] [--as-of DATE]
+      Each value with its state (reviewed, not reviewed, over 12 months, placeholder), review
+      date, owner and source. Always exits 0; use profile check to fail a build.
   civil new APP [--out FILE]
       Print a starter input file for an app (its --input FILE format). See civil apps.
   civil init-region --region CODE --currency ISO --tax-label TEXT [--app NAME] --out FILE
-      Write a region profile from the generic one, with [meta] set. Then fill in every value.
+      Write a region profile from the generic one, with [meta] set and an owner field on every
+      value. Then fill in every value, and list the values still to fill in.
+  civil run APP [ARGS...]
+      Run an app's binary (built with cargo build -p tpt-civil-APP) with ARGS, so you need only
+      the one civil command.
   civil diff A.json B.json
       List what changed between two saved runs (any app's --format json): changed,
       added and removed values, with their paths.
   civil sweep --app APP --vary KEY --from A --to B --steps N --objective PATH:min|max ...
-          [--input FILE] [--format text|json] [--as-of DATE]
+          [--vary2 KEY --from2 A --to2 B --steps2 N] [--input FILE] [--format text|json]
+          [--as-of DATE]
       Run APP (built with cargo build -p APP) for N values of one scalar input, evenly spaced
-      from A to B, and list the Pareto set over the objectives. KEY is a dotted TOML key
-      (height_m, or alignment.start_x_m). PATH is a JSON path in the app's --format json output
-      (boq.total). Give --objective at least once; repeat it for more objectives.
+      from A to B, and list the Pareto set over the objectives. With --vary2 every value is also
+      run at every value of a second input (a grid). KEY is a dotted TOML key (height_m, or
+      alignment.start_x_m). PATH is a JSON path in the app's --format json output (boq.total).
+      Give --objective at least once; repeat it for more objectives.
+  civil tornado --app APP --vary KEY:LOW:HIGH ... --objective PATH:min|max [--input FILE]
+          [--format text|json] [--as-of DATE]
+      For each input, run the app at its low and high value (the rest at the base) and rank the
+      inputs by how far the objective moves. Give --vary at least once.
+  civil corridor FILE [--format text|json] [--as-of DATE]
+      Run several apps as one corridor (see the corridor file format in corridor.rs), total their
+      BOQs, and list the chainage overlaps between components.
+  civil project wrap INPUT.toml --app APP --title TEXT [--out FILE]
+      Turn an app's TOML input into a project file (JSON).
+  civil project check FILE
+      Check a project file's envelope (schema, version, app, title, inputs).
+  civil project run FILE [app flags, e.g. --format json --out FILE --as-of DATE]
+      Run the project's app on its inputs.
   civil apps
       List the apps that have profiles.
 
-Exit status: 0 ok, 1 the check found problems (or diff found changes), 2 bad usage or unreadable file.";
+Exit status: 0 ok, 1 the check found problems (or diff found changes, or a corridor run failed),
+2 bad usage or unreadable file.";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -136,6 +164,11 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
             Ok(ExitCode::SUCCESS)
         }
         ["profile", "check", rest @ ..] => profile_check(&owned(rest)),
+        ["profile", "status", rest @ ..] => status::run(&owned(rest)),
+        ["run", app, rest @ ..] => run_app(app, &owned(rest)),
+        ["tornado", rest @ ..] => tornado::run(&owned(rest)),
+        ["corridor", rest @ ..] => corridor::run(&owned(rest)),
+        ["project", rest @ ..] => project::run(&owned(rest)),
         ["new", app, rest @ ..] => new_input(app, &owned(rest)),
         ["init-region", rest @ ..] => init_region(&owned(rest)),
         ["sweep", rest @ ..] => run_sweep(&owned(rest)),
@@ -204,6 +237,27 @@ fn app_profiles(name: Option<&str>) -> Result<Vec<&'static AppProfiles>, String>
             .map(|a| vec![a])
             .ok_or_else(|| format!("unknown app '{n}'; see civil apps")),
     }
+}
+
+/// The keys an app reads from a profile (from its bundled reference profile).
+fn app_keys(app: &str) -> Result<BTreeSet<String>, String> {
+    let profile = app_profiles(Some(app))?[0];
+    let reference = StandardsSet::from_toml_str(profile.reference)
+        .map_err(|e| format!("bundled profile for {app}: {e}"))?;
+    Ok(reference.values.keys().cloned().collect())
+}
+
+/// `civil run APP ARGS`: run the app's binary with ARGS, passing its exit status back.
+fn run_app(app: &str, args: &[String]) -> Result<ExitCode, String> {
+    app_profiles(Some(app))?;
+    let exe = sweep::app_exe(app)?;
+    let status = Command::new(&exe)
+        .args(args)
+        .status()
+        .map_err(|e| format!("cannot run {}: {e}", exe.display()))?;
+    Ok(ExitCode::from(
+        status.code().unwrap_or(2).clamp(0, 255) as u8
+    ))
 }
 
 fn profile_check(args: &[String]) -> Result<ExitCode, String> {
@@ -364,6 +418,10 @@ fn init_region(args: &[String]) -> Result<ExitCode, String> {
         };
         text.push_str(&line);
         text.push('\n');
+        if line.starts_with("[values.") {
+            // Each value gets an owner field, so the region's work can be split and tracked.
+            text.push_str("owner = \"\"\n");
+        }
     }
     if !has_tax_line {
         text = text.replacen(
@@ -375,9 +433,18 @@ fn init_region(args: &[String]) -> Result<ExitCode, String> {
     // Check the result loads, so a bad --region or --currency is caught now.
     StandardsSet::from_toml_str(&text).map_err(|e| e.to_string())?;
     write_output(text.as_bytes(), Some(&out))?;
+    let set = StandardsSet::from_toml_str(&text).map_err(|e| e.to_string())?;
+    println!("wrote {}", out.display());
     println!(
-        "wrote {}. Next: replace every value with one from a dated source, then run: civil profile check {} --app {}",
+        "values still to fill in (each needs a value, a source, a clause, a review date and an owner):"
+    );
+    for key in set.values.keys() {
+        println!("  {key}  owner: (unassigned)");
+    }
+    println!(
+        "\nNext: replace each value with one from a dated source, set owner, then run:\n  civil profile status {} --app {}\n  civil profile check {} --app {}",
         out.display(),
+        app.name,
         out.display(),
         app.name
     );
@@ -394,6 +461,10 @@ fn run_sweep(args: &[String]) -> Result<ExitCode, String> {
             "--from",
             "--to",
             "--steps",
+            "--vary2",
+            "--from2",
+            "--to2",
+            "--steps2",
             "--objective",
             "--as-of",
             "--format",
@@ -405,20 +476,9 @@ fn run_sweep(args: &[String]) -> Result<ExitCode, String> {
     }
     let app = f.value("--app").ok_or("sweep needs --app APP")?;
     app_profiles(Some(app))?;
-    let vary = f.value("--vary").ok_or("sweep needs --vary KEY")?;
-    let num = |name: &str| -> Result<f64, String> {
-        let v = f.value(name).ok_or(format!("sweep needs {name} N"))?;
-        v.parse::<f64>()
-            .ok()
-            .filter(|x| x.is_finite())
-            .ok_or(format!("{name} must be a number, not '{v}'"))
-    };
-    let (from, to) = (num("--from")?, num("--to")?);
-    let steps = f
-        .value("--steps")
-        .ok_or("sweep needs --steps N")?
-        .parse::<usize>()
-        .map_err(|_| "--steps must be a whole number".to_string())?;
+    let first = axis(&f, "", "--vary", "--from", "--to", "--steps")?
+        .ok_or("sweep needs --vary KEY, --from A, --to B and --steps N")?;
+    let second = axis(&f, "2", "--vary2", "--from2", "--to2", "--steps2")?;
     let objectives = f
         .values
         .iter()
@@ -437,10 +497,8 @@ fn run_sweep(args: &[String]) -> Result<ExitCode, String> {
     let spec = sweep::Sweep {
         app,
         base_input: input.as_deref(),
-        vary,
-        from,
-        to,
-        steps,
+        first,
+        second,
         objectives: &objectives,
         as_of,
     };
@@ -457,6 +515,52 @@ fn run_sweep(args: &[String]) -> Result<ExitCode, String> {
     Ok(ExitCode::SUCCESS)
 }
 
+/// One sweep axis from its flags. `suffix` is "" for the first axis and "2" for the second. The
+/// second axis is optional: if none of its flags is given it is None; if only some are, that is
+/// an error.
+fn axis<'a>(
+    f: &'a Flags,
+    suffix: &str,
+    vary: &str,
+    from: &str,
+    to: &str,
+    steps: &str,
+) -> Result<Option<sweep::Axis<'a>>, String> {
+    let names = [vary, from, to, steps];
+    let given = names.iter().filter(|n| f.value(n).is_some()).count();
+    if given == 0 {
+        return Ok(None);
+    }
+    if given < names.len() {
+        let missing: Vec<&str> = names
+            .iter()
+            .copied()
+            .filter(|n| f.value(n).is_none())
+            .collect();
+        return Err(format!(
+            "sweep axis {suffix:?} needs {}",
+            missing.join(", ")
+        ));
+    }
+    let num = |name: &str| -> Result<f64, String> {
+        let v = f.value(name).ok_or(format!("sweep needs {name} N"))?;
+        v.parse::<f64>()
+            .ok()
+            .filter(|x| x.is_finite())
+            .ok_or(format!("{name} must be a number, not '{v}'"))
+    };
+    let steps_text = f.value(steps).ok_or("sweep needs steps")?;
+    let steps = steps_text
+        .parse::<usize>()
+        .map_err(|_| format!("{steps} must be a whole number"))?;
+    Ok(Some(sweep::Axis {
+        vary: f.value(vary).ok_or("sweep needs the vary key")?,
+        from: num(from)?,
+        to: num(to)?,
+        steps,
+    }))
+}
+
 fn run_diff(args: &[String]) -> Result<ExitCode, String> {
     let f = flags(args, &[], &[])?;
     let [a, b] = f.positional.as_slice() else {
@@ -466,7 +570,7 @@ fn run_diff(args: &[String]) -> Result<ExitCode, String> {
         let text = read_text(Path::new(path))?;
         serde_json::from_str(&text).map_err(|e| format!("{path} is not JSON: {e}"))
     };
-    let changes = diff::diff(&load(a)?, &load(b)?);
+    let changes = json_diff::diff(&load(a)?, &load(b)?);
     for c in &changes {
         println!("{c}");
     }

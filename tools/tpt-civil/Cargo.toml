@@ -3,6 +3,7 @@ name = "tpt-civil"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+repository.workspace = true
 description = "Helpers for tpt-civil: check a region profile, start an input file, start a region profile."
 readme = "README.md"
 keywords = ["civil-engineering", "region-profile", "command-line", "bill-of-quantities", "design-values"]
@@ -15,6 +16,27 @@ path = "src/main.rs"
 [dependencies]
 tpt-civil-cli = { path = "../../crates/tpt-civil-cli" }
 tpt-civil-core = { path = "../../crates/tpt-civil-core" }
+tpt-civil-output = { path = "../../crates/tpt-civil-output" }
+tpt-civil-project = { path = "../../crates/tpt-civil-project" }
 tpt-civil-standards = { path = "../../crates/tpt-civil-standards" }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 toml = "1.2.3"
+
+# `cargo binstall tpt-civil` (once the release is published) downloads the release tarball instead of
+# building. The release workflow (.github/workflows/release.yml) makes one tarball per platform,
+# with the binaries in a folder named linux, windows or macos.
+[package.metadata.binstall]
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-unknown-linux-gnu]
+pkg-url = "{ repo }/releases/download/{ version-tag }/tpt-civil-linux.tar.gz"
+bin-dir = "linux/{ bin }{ binary-ext }"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-url = "{ repo }/releases/download/{ version-tag }/tpt-civil-windows.tar.gz"
+bin-dir = "windows/{ bin }{ binary-ext }"
+
+[package.metadata.binstall.overrides.aarch64-apple-darwin]
+pkg-url = "{ repo }/releases/download/{ version-tag }/tpt-civil-macos.tar.gz"
+bin-dir = "macos/{ bin }{ binary-ext }"

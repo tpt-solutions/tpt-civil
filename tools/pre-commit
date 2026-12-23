@@ -1,0 +1,19 @@
+#!/usr/bin/env sh
+# Pre-commit hook: format and lint the Rust code before a commit is made.
+#
+# Install once, from the repository root:
+#   cp tools/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+#
+# It runs the same format and clippy checks as CI. It does not run the tests (they take longer;
+# run `cargo test --workspace` or `just check` before you push).
+set -eu
+
+if ! cargo fmt --all -- --check >/dev/null 2>&1; then
+  echo "pre-commit: formatting differs. Run: cargo fmt --all" >&2
+  exit 1
+fi
+
+if ! cargo clippy --workspace --all-targets -q -- -D warnings; then
+  echo "pre-commit: clippy reports warnings. Fix them, or see CONTRIBUTING.md." >&2
+  exit 1
+fi
