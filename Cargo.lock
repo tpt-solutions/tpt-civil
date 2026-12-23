@@ -7,6 +7,7 @@ name = "airfield"
 version = "0.1.0"
 dependencies = [
  "civil-boq",
+ "civil-cli",
  "civil-core",
  "civil-output",
  "civil-pavement",
@@ -20,6 +21,7 @@ name = "bridge"
 version = "0.1.0"
 dependencies = [
  "civil-boq",
+ "civil-cli",
  "civil-core",
  "civil-output",
  "civil-standards",
@@ -28,10 +30,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "civil"
+version = "0.1.0"
+dependencies = [
+ "civil-cli",
+ "civil-standards",
+]
+
+[[package]]
 name = "civil-boq"
 version = "0.1.0"
 dependencies = [
  "thiserror",
+]
+
+[[package]]
+name = "civil-cli"
+version = "0.1.0"
+dependencies = [
+ "civil-standards",
+ "serde_json",
 ]
 
 [[package]]
@@ -140,6 +158,7 @@ name = "dam-culvert"
 version = "0.1.0"
 dependencies = [
  "civil-boq",
+ "civil-cli",
  "civil-core",
  "civil-output",
  "civil-standards",
@@ -152,6 +171,7 @@ name = "drainage"
 version = "0.1.0"
 dependencies = [
  "civil-boq",
+ "civil-cli",
  "civil-core",
  "civil-network",
  "civil-output",
@@ -199,6 +219,7 @@ name = "port"
 version = "0.1.0"
 dependencies = [
  "civil-boq",
+ "civil-cli",
  "civil-core",
  "civil-output",
  "civil-standards",
@@ -229,11 +250,14 @@ name = "retaining-wall"
 version = "0.1.0"
 dependencies = [
  "civil-boq",
+ "civil-cli",
  "civil-core",
  "civil-output",
  "civil-standards",
+ "serde",
  "serde_json",
  "thiserror",
+ "toml",
 ]
 
 [[package]]
@@ -241,6 +265,7 @@ name = "road"
 version = "0.1.0"
 dependencies = [
  "civil-boq",
+ "civil-cli",
  "civil-core",
  "civil-linear",
  "civil-output",
@@ -383,6 +408,7 @@ name = "tunnel"
 version = "0.1.0"
 dependencies = [
  "civil-boq",
+ "civil-cli",
  "civil-core",
  "civil-gis",
  "civil-linear",
@@ -403,6 +429,7 @@ name = "water-supply"
 version = "0.1.0"
 dependencies = [
  "civil-boq",
+ "civil-cli",
  "civil-core",
  "civil-network",
  "civil-output",
