@@ -1,6 +1,6 @@
 //! Culvert sizing by headwater (concept level). Headwater is the larger of:
 //!
-//! - inlet control: weir regime Q = Cw·D·H^1.5 when HW/D is at most the transition ratio,
+//! - inlet control, a simplified weir/orifice model (not the HDS-5 form 2 equation): weir regime Q = Cw·D·H^1.5 when HW/D is at most the transition ratio,
 //!   otherwise orifice regime HW = D/2 + (Q / (Cd·A))² / 2g;
 //! - outlet control: HW = max(TW, D) − S·L + h_friction + (1 + ke)·V²/2g, with full-pipe
 //!   friction h_f = L (Q n / (A R^(2/3)))².

@@ -207,7 +207,7 @@ fn formulas(inputs: &AssetInputs, std: &Std, d: &Design) -> Vec<Formula> {
             ),
         ),
         Formula::new(
-            "culvert inlet headwater (m)",
+            "culvert inlet headwater, simplified weir/orifice model (m)",
             format!(
                 "weir: (Q {:.2} / (Cw {:.2} x D {:.3}))^(2/3) = {:.3}; orifice if weir/D > {:.2}: D/2 + V^2/(2g), with Cd {:.2}; governs as used = {:.3}",
                 c.flow_m3s, cc.weir_cw, k.diameter_m, k.inlet_hw_m, cc.transition_hd, cc.orifice_cd, k.inlet_hw_m

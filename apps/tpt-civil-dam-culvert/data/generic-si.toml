@@ -17,14 +17,14 @@ coefficient_basis = "project assumptions; verify against the applicable culvert 
 value = 0.6
 unit = "-"
 source = "generic placeholder"
-clause = "inlet-control orifice discharge coefficient, submerged inlet; check HDS-5"
+clause = "inlet-control orifice discharge coefficient, submerged inlet; simplified model, not HDS-5"
 date_checked = ""
 
 [values.culvert_weir_cw]
 value = 1.7
 unit = "-"
 source = "generic placeholder"
-clause = "inlet-control weir coefficient for a circular barrel, Q = Cw D H^1.5; check HDS-5"
+clause = "inlet-control weir coefficient for a circular barrel, Q = Cw D H^1.5; simplified model, not the HDS-5 form 2 equation (K, M, Ku) that the FHWA method uses"
 date_checked = ""
 
 [values.culvert_transition_hd]
