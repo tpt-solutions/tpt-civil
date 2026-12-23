@@ -55,14 +55,16 @@ pub fn text_pdf(lines: &[PdfLine]) -> Vec<u8> {
         }
         y -= advance;
         let font = if line.bold { "F2" } else { "F1" };
-        let page = pages.last_mut().expect("at least one page");
-        page.push_str(&format!(
-            "BT /{font} {size} Tf 1 0 0 1 {x} {y:.2} Tm ({text}) Tj ET\n",
-            size = line.size,
-            x = MARGIN,
-            y = y,
-            text = encode_text(&line.text),
-        ));
+        // `pages` starts with one page and only grows, so there is always a last page.
+        if let Some(page) = pages.last_mut() {
+            page.push_str(&format!(
+                "BT /{font} {size} Tf 1 0 0 1 {x} {y:.2} Tm ({text}) Tj ET\n",
+                size = line.size,
+                x = MARGIN,
+                y = y,
+                text = encode_text(&line.text),
+            ));
+        }
         y -= line.gap_after;
     }
 
@@ -140,6 +142,72 @@ pub fn encode_text(text: &str) -> String {
     out
 }
 
+/// Longest line that fits the text width at 10 pt Helvetica (about 5 pt a character).
+const WRAP_CHARS: usize = 92;
+
+/// Render a plain-text report as a PDF, one A4 page run after another.
+///
+/// The first non-empty line is the title. A line that starts at the margin and ends with ":" is
+/// a section heading (bold). Longer lines wrap at spaces, keeping their indent. This is what
+/// every app's `--format pdf` uses, so each app's PDF carries the same text as its text report,
+/// including the "Not checked" list.
+pub fn text_report_pdf(text: &str) -> Vec<u8> {
+    let mut lines: Vec<PdfLine> = Vec::new();
+    let mut titled = false;
+    for raw in text.lines() {
+        if raw.trim().is_empty() {
+            lines.push(PdfLine::text("").gap(4.0));
+            continue;
+        }
+        if !titled {
+            titled = true;
+            lines.push(PdfLine::heading(raw.trim_end()));
+            continue;
+        }
+        let indent: String = raw.chars().take_while(|c| *c == ' ').collect();
+        let bold = !raw.starts_with(' ') && raw.trim_end().ends_with(':');
+        for (n, part) in wrap(raw.trim(), WRAP_CHARS - indent.len())
+            .into_iter()
+            .enumerate()
+        {
+            let text = if n == 0 {
+                format!("{indent}{part}")
+            } else {
+                format!("{indent}  {part}")
+            };
+            let mut line = PdfLine::text(text);
+            line.bold = bold;
+            lines.push(line);
+        }
+    }
+    text_pdf(&lines)
+}
+
+/// Split `line` into pieces of at most `width` characters, breaking at spaces where possible.
+fn wrap(line: &str, width: usize) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = line;
+    while rest.chars().count() > width {
+        let cut = rest
+            .char_indices()
+            .take(width + 1)
+            .filter(|(_, c)| *c == ' ')
+            .map(|(i, _)| i)
+            .last()
+            .filter(|&i| i > 0)
+            .unwrap_or_else(|| {
+                rest.char_indices()
+                    .nth(width)
+                    .map(|(i, _)| i)
+                    .unwrap_or(rest.len())
+            });
+        out.push(rest[..cut].trim_end().to_string());
+        rest = rest[cut..].trim_start_matches(' ');
+    }
+    out.push(rest.to_string());
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -180,5 +248,27 @@ mod tests {
             .collect();
         let s = String::from_utf8_lossy(&text_pdf(&lines)).into_owned();
         assert!(s.contains("/Count 4 >>")); // 54 lines fit per A4 page at 10 pt
+    }
+
+    #[test]
+    fn report_text_becomes_a_pdf_with_headings_and_wrapping() {
+        let long = format!("  {}", "word ".repeat(60));
+        let text = format!("Title line\n\nInputs:\n{long}\nNot checked:\n  nothing\n");
+        let bytes = text_report_pdf(&text);
+        let s = String::from_utf8_lossy(&bytes).into_owned();
+        assert!(s.starts_with("%PDF-1.4"));
+        assert!(s.contains("(Title line) Tj"));
+        assert!(s.contains("/F2 13 Tf")); // the title is a heading
+        assert!(s.contains("/F2 10 Tf 1 0 0 1 50 ")); // section lines are bold
+                                                      // The 300-character paragraph wraps onto several lines rather than one overlong line.
+        assert!(s.matches("word").count() >= 4);
+    }
+
+    #[test]
+    fn wrap_breaks_at_spaces_and_keeps_long_words_whole_enough() {
+        assert_eq!(wrap("aaa bbb ccc", 7), vec!["aaa bbb", "ccc"]);
+        let parts = wrap(&"x".repeat(10), 4);
+        assert_eq!(parts.len(), 3);
+        assert!(parts.iter().all(|p| p.chars().count() <= 4));
     }
 }

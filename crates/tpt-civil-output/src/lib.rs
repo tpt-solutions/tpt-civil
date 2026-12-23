@@ -9,6 +9,7 @@
 pub mod csv_table;
 pub mod dxf;
 pub mod golden;
+pub mod json_diff;
 pub mod pdf;
 pub mod xlsx;
 

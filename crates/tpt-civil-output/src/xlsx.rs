@@ -148,7 +148,8 @@ pub fn column_name(mut index: usize) -> String {
         index = index / 26 - 1;
     }
     name.reverse();
-    String::from_utf8(name).expect("ASCII letters")
+    // Only ASCII capitals are pushed above, so this is never lossy.
+    String::from_utf8_lossy(&name).into_owned()
 }
 
 /// XML text escaping for element content and attribute values.

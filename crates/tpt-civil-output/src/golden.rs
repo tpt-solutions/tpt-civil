@@ -65,7 +65,11 @@ impl std::error::Error for GoldenError {}
 /// golden file instead of comparing.
 pub fn check_golden(path: &Path, actual: &Value) -> Result<(), GoldenError> {
     if std::env::var(UPDATE_ENV).as_deref() == Ok("1") {
-        let mut text = serde_json::to_string_pretty(actual).expect("JSON value serialises");
+        let mut text =
+            serde_json::to_string_pretty(actual).map_err(|e| GoldenError::Unreadable {
+                path: path.to_path_buf(),
+                reason: format!("cannot write the JSON: {e}"),
+            })?;
         text.push('\n');
         if let Some(dir) = path.parent() {
             fs::create_dir_all(dir).map_err(|e| GoldenError::Unreadable {

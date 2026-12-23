@@ -69,6 +69,26 @@ impl Date {
         Date { year, month, day }
     }
 
+    /// Add whole days (negative to subtract).
+    pub fn add_days(self, days: i64) -> Self {
+        Self::from_days_since_epoch(self.days_since_epoch() + days)
+    }
+
+    /// Days since 1970-01-01 (Hinnant's days-from-civil algorithm).
+    fn days_since_epoch(self) -> i64 {
+        let y = i64::from(if self.month <= 2 {
+            self.year - 1
+        } else {
+            self.year
+        });
+        let era = y.div_euclid(400);
+        let yoe = y.rem_euclid(400);
+        let m = i64::from(self.month);
+        let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + i64::from(self.day) - 1;
+        let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+        era * 146_097 + doe - 719_468
+    }
+
     /// Days since 1970-01-01 (Howard Hinnant's civil-from-days algorithm, inverted).
     fn from_days_since_epoch(z: i64) -> Self {
         let z = z + 719_468;
@@ -166,5 +186,15 @@ mod tests {
             Date::from_days_since_epoch(20_810).to_string(),
             "2026-12-23"
         );
+    }
+
+    #[test]
+    fn add_days_crosses_months_years_and_leap_days() {
+        let d = |s: &str| Date::parse(s).unwrap();
+        assert_eq!(d("2026-12-23").add_days(60), d("2027-02-21"));
+        assert_eq!(d("2028-02-28").add_days(1), d("2028-02-29"));
+        assert_eq!(d("2027-03-01").add_days(-1), d("2027-02-28"));
+        assert_eq!(d("2026-12-23").add_days(0), d("2026-12-23"));
+        assert_eq!(d("1970-01-01").add_days(0).to_string(), "1970-01-01");
     }
 }

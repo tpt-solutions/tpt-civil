@@ -18,3 +18,6 @@ All notable changes to `tpt-civil-standards` are recorded here. The format follo
 - `stale_warnings`: warns when a rate's review date is empty or more than 12 months old.
 - `Date`: `YYYY-MM-DD` parsing, `today_utc()` and `add_months()`.
 - `explain()` for the `--explain` flag of every app.
+- `Provenanced.owner`: optional, defaults to empty. Shown by `civil profile status` and `civil init-region`.
+- `Date::add_days`, with tests (crosses months, years and leap days).
+

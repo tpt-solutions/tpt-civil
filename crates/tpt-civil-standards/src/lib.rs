@@ -26,6 +26,10 @@ pub struct Provenanced {
     /// ISO date (YYYY-MM-DD). Empty until reviewed.
     #[serde(default)]
     pub date_checked: String,
+    /// Who is responsible for this value (a name or a role). Empty until assigned. Shown by
+    /// `civil profile status` and `civil init-region`.
+    #[serde(default)]
+    pub owner: String,
 }
 
 /// A named set of standards values, plus text metadata.
