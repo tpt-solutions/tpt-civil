@@ -154,7 +154,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 ## Phase 7: Ports, wharves and airfield pavements
 - [x] apps/tpt-civil-port: wharf deck, pile grid, fender units, in-situ dredging (concept)
 - [x] apps/tpt-civil-airfield: runway and taxiway pavement, layers from the shared tpt-civil-pavement crate (extracted from road)
-- [~] Airfield pavement design rules as a standards file: class thicknesses are PLACEHOLDERS, no CBR, traffic or cited design method yet (see docs/engineering-placeholders.md)
+- [~] Airfield pavement design rules as a standards file: class thicknesses are PLACEHOLDERS. Each surface now takes a subgrade CBR and annual movements, which scale the thicknesses by a placeholder rule (factor 1.0 at CBR 5 and 5 000 movements). No cited design method yet (see docs/engineering-placeholders.md)
 - [x] BOQ, report, golden output per app (synthetic reference)
 
 ## Cross-cutting (any phase)

@@ -12,7 +12,7 @@ cost planning until the values below have been replaced from a cited source.
 
 | App | Replace with |
 |---|---|
-| Airfield pavement | Thicknesses from a cited design method, chosen by an airfield pavement engineer, with subgrade CBR and traffic (not yet inputs to the model). |
+| Airfield pavement | Thicknesses from a cited design method, chosen by an airfield pavement engineer. Subgrade CBR and annual movements are inputs now, but they only scale the placeholder thicknesses by a placeholder rule. |
 | Bridge | Loading basis and member rules from the NZTA Bridge Manual or AS 5100 (the loading files are reference only; loads do not drive quantities yet). |
 | Dam, culvert and weir | FHWA HDS-5 for culvert inlet and outlet control, the Francis formula for weirs, and NZ Dam Safety Guidelines for embankments. |
 | Drainage | The council stormwater code of practice (rainfall intensities, runoff coefficients, minimum pipe sizes and cover). |
@@ -26,9 +26,10 @@ Rates (all `rate_*` values) are not listed here. They are rough 2026 NZD figures
 need a dated source before use; the stale-rate warning shows until one is entered.
 
 
+
 ### Airfield pavement (`apps/tpt-civil-airfield/data/reference-nz.toml`)
 
-9 engineering values, none reviewed.
+13 engineering values, none reviewed.
 
 | Key | Value | Unit | What the file says |
 |---|---|---|---|
@@ -41,6 +42,10 @@ need a dated source before use; the stale-rate warning shows until one is entere
 | `heavy_asphalt_mm` | 150.0 | mm | placeholder thickness, heavy aircraft class, asphalt surfacing |
 | `heavy_base_mm` | 350.0 | mm | placeholder thickness, heavy aircraft class, base course |
 | `heavy_subbase_mm` | 450.0 | mm | placeholder thickness, heavy aircraft class, subbase |
+| `ref_cbr_percent` | 5.0 | % | subgrade CBR at which the class thicknesses apply (placeholder) |
+| `cbr_exponent` | 0.5 | - | placeholder exponent on the CBR ratio; not from a cited design method |
+| `ref_annual_movements` | 5000.0 | movements/yr | annual aircraft movements at which the class thicknesses apply (placeholder) |
+| `movement_exponent` | 0.1 | - | placeholder exponent on the traffic ratio; not from a cited design method |
 
 ### Bridge (`apps/tpt-civil-bridge/data/reference-nz.toml`)
 
