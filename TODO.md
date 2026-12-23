@@ -15,6 +15,36 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [ ] LICENSE: the repo has no licence file. Owner decision (which licence, and who holds copyright), then add LICENSE and say so in README.
 - [x] Also corrected in spec.txt (found while doing the above): section 7 project file exists; section 4.1 layout lists tpt-civil-cli and tools/tpt-civil and no longer shows the apps as planned; the README layout lists every crate.
 
+## Platform review 2 (new tasks)
+- [x] CONTRIBUTING.md: contributions are by issue only. Pull requests are not accepted.
+- [x] TODO status hygiene: the statuses below now match the work. Still to merge: the CI item in "Doc fixes" (line 14) and the "Verify on GitHub" item (line 74) describe the same check; keep the line 74 one.
+- [x] Re-run the unwrap/expect audit with `#[cfg(test)]` modules excluded. Result: 0 production sites (the seven are gone: panics became typed errors, see the Phase 5 to 7 notes and the CHANGELOGs).
+- [x] `civil profile status`: per bundled profile, which values are reviewed, which are not, and their review dates. `--due-within DAYS` flags reviews close to the 12-month limit.
+- [x] Decide the fate of `tpt-civil-project`: kept and given a user. `civil project wrap/check/run` uses it.
+- [x] PDF report for every app, with the same "Not checked" page and the design-basis line.
+- [x] `civil run APP` on the `civil` binary.
+- [x] Better errors: TOML errors name the line, and unknown keys get a "did you mean ...?" suggestion.
+- [~] Corridor view: `civil corridor` joins components on one declared chainage (start_m and end_m), with one combined BOQ, a currency check and overlap notes. Limits: the chainage is declared, not read back from the components; the dam-culvert BOQ includes the dam and weir, so the culvert example was removed and the per-asset split is still open.
+- [x] Design-basis stamp in every report: SHA-256 of app, tool version, as-of date, flags, input and standards, shown as a "Design basis:" last line (text and PDF) and a `design_basis` key (JSON). Applied in the app binaries, so the golden files are unchanged.
+- [x] Tornado chart (`civil tornado`: which inputs move the result most) and 2-D sweeps (`civil sweep` with a second axis).
+- [x] Reviewer sign-off checklist: docs/reviewer-signoff.md, with name, date and profile version fields and the "Not checked" list.
+- [~] Browser-only build: tpt-civil-wasm compiles to wasm32 with no imports (about 2.2 MB). tools/build-pages.sh and the Pages workflow are written. Checked locally in Node and in headless Chrome; the Pages workflow has not run on GitHub and the site is not published.
+- [x] MCP server `civil-mcp` (crates/tpt-civil-mcp) with `list_apps`, `get_inputs`, `list_examples`, `run_app` and `diff_reports`. Checked over stdio.
+- [x] Server web page: example dropdown, field-level error highlighting, download buttons for JSON and CSV, and the "Not checked" list beside the report. Checked in headless Chrome against the server and the WebAssembly build (see the Verify item for GitHub).
+- [~] README: the layout and crate index are merged into the README's Layout section, and the screenshot of the page is in the Web page section (docs/images/web-page.png). Still open: the "Crate index" table is a separate section, and a CLI recording is not made.
+- [~] Glossary and a "what this is not" page: docs/glossary.md has the "Not a design tool" entry and the glossary. There is no separate page yet.
+- [~] Automation: weekly job (.github/workflows/review-dates.yml) opens or comments on an issue when a profile review is due within 60 days. Written and YAML-checked; not run on GitHub.
+- [~] Automation: `justfile` with check, build, profiles, golden, examples, release-dry-run and pages. Written; `just` is not installed here, so the recipes were run as their commands, not through `just`.
+- [x] Automation: pre-commit hook (tools/pre-commit) running `cargo fmt --check` and clippy, documented in CONTRIBUTING.md. It is not installed by default; contributors copy it into .git/hooks.
+- [~] Automation: release binaries on GitHub Releases, with `cargo binstall` metadata. The release workflow and metadata are written and not tested.
+- [~] Adoption: three tutorials in `docs/tutorials/` (retaining wall for a real site, rural road and culvert, input to PDF and diff). Every command was run from the repo root and works; the prose still needs a read-through by someone who is not the author. The road tutorial starts from the road template, not a 2 km road, so the "2 km" wording in this item is out of date.
+- [x] Adoption: scenario packs in examples/scenarios/ (small rural road, single-span bridge, residential stormwater), with headline numbers in examples/scenarios/README.md.
+- [x] Adoption: cookbook (`docs/cookbook.md`) with recipes for `sweep`, `diff`, `profile check` and `regenerate-examples`.
+- [x] Adoption: region onboarding. `init-region` writes an `owner` line per value and prints the values still needed. docs/regions.md has an "Owners and review status" section.
+- [x] Adoption: issue templates in `.github/ISSUE_TEMPLATE/` (bug, feature, data correction, new app, new region); blank issues are off.
+- [x] Adoption: root `CHANGELOG.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`. Owner to confirm: private vulnerability reporting is enabled on GitHub, and the contact in the Code of Conduct.
+- [~] Adoption: five good-first-issue tasks are written in docs/good-first-issues.md. The GitHub labels and issues are not created (that needs a decision to publish).
+
 ## Review follow-ups: codework (done in this pass)
 - [x] crates/tpt-civil-cli: shared flags (--format, --out, --standards, --input, --as-of, --explain), output and exit codes. All nine CLIs use it, and their duplicate argument parsers are gone.
 - [x] --as-of DATE on every app. Default is today (UTC). Fixing it makes reports reproducible and sets the date the stale-rate warnings are measured from.
@@ -130,7 +160,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 ## Cross-cutting (any phase)
 - [x] crates/tpt-civil-output: PDF report writer (licence checked: no dependency). Text only, no images or tables yet.
 - [x] crates/tpt-civil-output: DXF writer (hand-written R2000 subset; no dependency)
-- [x] crates/tpt-civil-server: HTTP API, JSON in and out. Standard library only (no axum: its sync_wrapper dependency is Apache-2.0 only, which spec 2.2 forbids). Fixed limits: 8 KiB head, 1 MiB body, 10 s read timeout. Local by default (127.0.0.1), no login. Only the retaining wall takes JSON inputs today; other apps run their reference model.
+- [x] crates/tpt-civil-server: HTTP API, JSON in and out. Standard library only (no axum: its sync_wrapper dependency is Apache-2.0 only, which spec 2.2 forbids). Fixed limits: 8 KiB head, 1 MiB body, 10 s read timeout. Local by default (127.0.0.1), no login. Every app takes JSON inputs (the same keys as its input file), and the web page is built from each app's input template.
 - [x] Web GUI for the server: plain HTML and JavaScript page (crates/tpt-civil-server/static), no framework, no new dependencies
 - [x] crates/tpt-civil-gis: site-context adapter reading chainage and survey CSV files (no network calls); used by the tunnel CLI (--ground, --survey)
 - [x] Versioned generic project file (JSON with schema; crates/tpt-civil-project, format version 1)

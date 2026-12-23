@@ -75,3 +75,23 @@ the `_nzd` names in this release: a profile written before then must rename its 
 own profile against the bundled model, run the apps with `--standards` and compare the output
 structure. A profile that loads and prices every line is structurally valid; it is not thereby
 correct.
+
+## Owners and review status
+
+Each value in a profile can carry an `owner`: the person or role responsible for it. It is empty
+until someone is assigned. `civil init-region` puts an empty `owner` line on every value, and lists
+the values still to fill in.
+
+Check the state of a profile at any time:
+
+```sh
+civil profile status my-region.toml --app road
+```
+
+Each value shows one of: `reviewed`, `due soon` (it reaches its 12-month limit within the days given by
+`--due-within`), `over 12 months`, `not reviewed`, or `placeholder`. The footer counts them and
+the values with no owner.
+
+To catch reviews that are about to lapse, run it with `--due-within DAYS`. It exits 1 when a value
+is due within that many days or is already over. The weekly `review-dates` workflow does this for
+the bundled profiles and opens an issue when it fails.
