@@ -35,13 +35,20 @@ by its inlet and outlet headwater), a weir (its crest length at the design head)
 (its volume and spillway at the design flood).
 
 **Read this before you use its BOQ.** The app reports one bill of quantities for all three. The
-culvert's own lines are the ones that start "Culvert barrel". The dam and weir lines are separate
-items in the same list. The total is therefore the total of the three, not the culvert alone. A
-per-asset split is not in the tool yet; until it is, add the three by hand from the item names.
+text report lists the culvert's lines as the ones that start "Culvert barrel", the weir's as
+"Weir", and the dam's as "Dam". The total is therefore the total of the three, not the culvert
+alone. The JSON output splits the BOQ for you: under `boq.by_asset` there are `culvert`, `weir`
+and `dam` totals.
 
-Change the design flood to see how the culvert size responds. Edit `design_flood_m3s` (120 m3/s in the starter file) and run again, then compare the two runs:
+Change the design flood to see how the culvert size responds. The starter file has
+`design_flood_m3s = 120.0`. Save the current result first, then change the value and save again:
+
+    cargo run -q -p tpt-civil-dam-culvert -- --input my-culvert.toml --as-of 2026-12-23 --format json --out culvert-a.json
+
+Edit `design_flood_m3s` in `my-culvert.toml` (try 150.0), then run:
 
     cargo run -q -p tpt-civil-dam-culvert -- --input my-culvert.toml --as-of 2026-12-23 --format json --out culvert-b.json
+    cargo run -q -p tpt-civil -- diff culvert-a.json culvert-b.json
 
 ## 3. Put the road and the culvert on one stretch
 

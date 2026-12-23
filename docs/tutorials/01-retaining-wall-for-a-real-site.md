@@ -52,8 +52,9 @@ Make a copy, change `height_m` (say to 4.0), and run it to `wall-b.json`. Then:
 
     cargo run -q -p tpt-civil -- sweep --app retaining-wall --input my-wall.toml --vary height_m --from 2 --to 5 --steps 4 --objective boq.total:min --as-of 2026-12-23
 
-The rows show the cost at each height. `*` marks runs that no other run beats on cost (in this
-single-objective case, the cheapest).
+The rows show the cost at each height. `*` marks the Pareto set: the runs that no other run beats
+on every objective. With one objective (cost), that is the cheapest run. The sweep output ends with
+how many runs are in the set and how many failed.
 
 ## 7. Check the standards behind it
 
