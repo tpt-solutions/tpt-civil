@@ -18,7 +18,10 @@ civil-core = { path = "../../crates/civil-core" }
 civil-standards = { path = "../../crates/civil-standards" }
 civil-boq = { path = "../../crates/civil-boq" }
 civil-output = { path = "../../crates/civil-output" }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+toml = "1.2.3"
+civil-cli = { path = "../../crates/civil-cli" }
 thiserror = "2.0.21"
 
 [dev-dependencies]

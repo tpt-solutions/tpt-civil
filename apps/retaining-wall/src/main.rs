@@ -3,12 +3,11 @@
 //! Example:
 //!   retaining-wall --type cantilever --height 3 --length 30 --format json
 //!   retaining-wall --type gravity --height 4 --format pdf --out wall.pdf
+//!   retaining-wall --input examples/retaining-wall/tall-cantilever.toml --as-of 2026-12-23
 
-use std::fs;
-use std::path::PathBuf;
 use std::process::ExitCode;
 
-use civil_standards::Date;
+use civil_cli::{main_with, parse_num, read_text, write_output, Common};
 use retaining_wall::report::{self, Report};
 use retaining_wall::{standards_from, RawParams};
 
@@ -16,11 +15,12 @@ const USAGE: &str = "\
 retaining-wall: concept-level retaining wall sizing (not a design tool)
 
 USAGE:
-  retaining-wall [--type cantilever|gravity] [--height M] [--length M] [--surcharge KPA]
-                 [--slope DEG] [--water-table M] [--batter M]
-                 [--format text|json|csv|pdf|dxf|xlsx] [--out FILE]
+  retaining-wall [--input FILE] [--type cantilever|gravity] [--height M] [--length M]
+                 [--surcharge KPA] [--slope DEG] [--water-table M] [--batter M]
+                 [--format text|json|csv|pdf|dxf|xlsx] [--out FILE] [--as-of DATE]
 
 OPTIONS:
+  --input      inputs from a TOML file (keys as below); flags override it
   --type       cantilever (default) or gravity
   --height     retained height, 0.5 to 12 m (default 3)
   --length     wall length, 1 to 5000 m (default 30)
@@ -29,18 +29,8 @@ OPTIONS:
   --water-table depth from the retained ground to the water table, 0 to the wall height (default: none)
   --batter     front batter of a cantilever stem, 0 to 10% of height (default 0)
   --format     text (default), json, csv (BOQ) to stdout; pdf, dxf and xlsx need --out
-  --out        write to FILE instead of stdout
-  -h, --help   show this help
 
 Values outside the ranges are rejected, not clamped.";
-
-#[derive(Debug, PartialEq)]
-struct Cli {
-    raw: RawParams,
-    format: Format,
-    out: Option<PathBuf>,
-    standards: Option<PathBuf>,
-}
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Format {
@@ -52,18 +42,27 @@ enum Format {
     Xlsx,
 }
 
-/// Parse arguments. `Ok(None)` means help was requested.
-fn parse_args(args: &[String]) -> Result<Option<Cli>, String> {
-    let mut raw = RawParams::default();
-    let mut format = Format::Text;
-    let mut out = None;
-    let mut standards = None;
-    let mut i = 0;
-    while i < args.len() {
-        let arg = &args[i];
-        if arg == "-h" || arg == "--help" {
-            return Ok(None);
+fn parse_format(s: &str) -> Result<Format, String> {
+    Ok(match s {
+        "text" => Format::Text,
+        "json" => Format::Json,
+        "csv" => Format::Csv,
+        "pdf" => Format::Pdf,
+        "dxf" => Format::Dxf,
+        "xlsx" => Format::Xlsx,
+        other => {
+            return Err(format!(
+                "unknown format '{other}'; use text, json, csv, pdf, dxf or xlsx"
+            ))
         }
+    })
+}
+
+/// Apply the wall's own flags on top of `raw` (from `--input`, or the defaults).
+fn apply_flags(raw: &mut RawParams, rest: &[String]) -> Result<(), String> {
+    let mut i = 0;
+    while i < rest.len() {
+        let arg = &rest[i];
         let (name, inline) = match arg.split_once('=') {
             Some((n, v)) if n.starts_with("--") => (n, Some(v.to_string())),
             _ => (arg.as_str(), None),
@@ -73,7 +72,7 @@ fn parse_args(args: &[String]) -> Result<Option<Cli>, String> {
                 return Ok(v.clone());
             }
             i += 1;
-            args.get(i)
+            rest.get(i)
                 .cloned()
                 .ok_or_else(|| format!("{name} needs a value"))
         };
@@ -85,67 +84,29 @@ fn parse_args(args: &[String]) -> Result<Option<Cli>, String> {
             "--slope" => raw.backfill_slope_deg = Some(parse_num(name, &value()?)?),
             "--water-table" => raw.water_table_depth_m = Some(parse_num(name, &value()?)?),
             "--batter" => raw.batter_m = Some(parse_num(name, &value()?)?),
-            "--format" => {
-                format = match value()?.as_str() {
-                    "text" => Format::Text,
-                    "json" => Format::Json,
-                    "csv" => Format::Csv,
-                    "pdf" => Format::Pdf,
-                    "dxf" => Format::Dxf,
-                    "xlsx" => Format::Xlsx,
-                    other => {
-                        return Err(format!(
-                            "unknown format '{other}'; use text, json, csv, pdf, dxf or xlsx"
-                        ))
-                    }
-                }
-            }
-            "--out" => out = Some(PathBuf::from(value()?)),
-            "--standards" => standards = Some(PathBuf::from(value()?)),
             other => return Err(format!("unknown option '{other}'\n\n{USAGE}")),
         }
         i += 1;
     }
-    if matches!(format, Format::Pdf | Format::Dxf | Format::Xlsx) && out.is_none() {
-        return Err(format!(
-            "--format {} writes a binary or drawing file; give --out FILE",
-            format_name(format)
-        ));
+    Ok(())
+}
+
+fn run(common: &Common, rest: &[String]) -> Result<(), String> {
+    let format = parse_format(common.format_or("text"))?;
+    if matches!(format, Format::Pdf | Format::Dxf | Format::Xlsx) && common.out.is_none() {
+        return Err("this format writes a binary or drawing file; give --out FILE".into());
     }
-    Ok(Some(Cli {
-        raw,
-        format,
-        out,
-        standards,
-    }))
-}
-
-fn format_name(f: Format) -> &'static str {
-    match f {
-        Format::Text => "text",
-        Format::Json => "json",
-        Format::Csv => "csv",
-        Format::Pdf => "pdf",
-        Format::Dxf => "dxf",
-        Format::Xlsx => "xlsx",
-    }
-}
-
-fn parse_num(name: &str, s: &str) -> Result<f64, String> {
-    s.parse::<f64>()
-        .map_err(|_| format!("{name} must be a number; got '{s}'"))
-}
-
-fn run(args: &[String]) -> Result<(), String> {
-    let Some(cli) = parse_args(args)? else {
-        println!("{USAGE}");
-        return Ok(());
+    let mut raw = match &common.input {
+        Some(path) => RawParams::from_toml_str(&read_text(path)?)?,
+        None => RawParams::default(),
     };
-    let set = standards_from(cli.standards.as_deref()).map_err(|e| e.to_string())?;
-    let report: Report =
-        report::build_report(cli.raw, &set, Date::today_utc()).map_err(|e| e.to_string())?;
+    apply_flags(&mut raw, rest)?;
 
-    let bytes: Vec<u8> = match cli.format {
+    let set = standards_from(common.standards.as_deref()).map_err(|e| e.to_string())?;
+    let report: Report =
+        report::build_report(raw, &set, common.as_of()).map_err(|e| e.to_string())?;
+
+    let bytes: Vec<u8> = match format {
         Format::Text => report::to_text(&report).into_bytes(),
         Format::Json => {
             let mut s = serde_json::to_string_pretty(&report::to_json(&report))
@@ -160,30 +121,11 @@ fn run(args: &[String]) -> Result<(), String> {
         Format::Dxf => report::cross_section_dxf(&report.derived).into_bytes(),
         Format::Xlsx => report::boq_xlsx(&report),
     };
-
-    match cli.out {
-        Some(path) => {
-            fs::write(&path, &bytes).map_err(|e| format!("cannot write {}: {e}", path.display()))?
-        }
-        None => {
-            use std::io::Write;
-            std::io::stdout()
-                .write_all(&bytes)
-                .map_err(|e| e.to_string())?;
-        }
-    }
-    Ok(())
+    write_output(&bytes, common.out.as_deref())
 }
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    match run(&args) {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(msg) => {
-            eprintln!("error: {msg}");
-            ExitCode::from(2)
-        }
-    }
+    main_with(USAGE, run)
 }
 
 #[cfg(test)]
@@ -195,26 +137,34 @@ mod tests {
     }
 
     #[test]
-    fn parses_flags_with_separate_and_inline_values() {
-        let cli = parse_args(&args("--type gravity --height=4 --length 20 --format json"))
-            .unwrap()
-            .unwrap();
-        assert_eq!(cli.raw.wall_type.as_deref(), Some("gravity"));
-        assert_eq!(cli.raw.height_m, Some(4.0));
-        assert_eq!(cli.format, Format::Json);
-        assert!(cli.out.is_none());
+    fn flags_apply_with_separate_and_inline_values() {
+        let mut raw = RawParams::default();
+        apply_flags(&mut raw, &args("--type gravity --height=4 --length 20")).unwrap();
+        assert_eq!(raw.wall_type.as_deref(), Some("gravity"));
+        assert_eq!(raw.height_m, Some(4.0));
+        assert_eq!(raw.length_m, Some(20.0));
     }
 
     #[test]
-    fn help_and_errors() {
-        assert!(parse_args(&args("--help")).unwrap().is_none());
-        assert!(parse_args(&args("--height")).is_err());
-        assert!(parse_args(&args("--height abc")).is_err());
-        assert!(parse_args(&args("--format xml")).is_err());
-        assert!(
-            parse_args(&args("--format pdf")).is_err(),
-            "pdf needs --out"
-        );
-        assert!(parse_args(&args("--frobnicate 1")).is_err());
+    fn flags_override_the_input_file() {
+        let mut raw = RawParams::from_toml_str("height_m = 3.0\nlength_m = 30.0\n").unwrap();
+        apply_flags(&mut raw, &args("--height 5")).unwrap();
+        assert_eq!(raw.height_m, Some(5.0));
+        assert_eq!(raw.length_m, Some(30.0));
+    }
+
+    #[test]
+    fn input_file_rejects_unknown_keys_and_bad_values() {
+        assert!(RawParams::from_toml_str("hieght_m = 3.0\n").is_err());
+        assert!(RawParams::from_toml_str("height_m = \"tall\"\n").is_err());
+    }
+
+    #[test]
+    fn bad_flags_are_errors() {
+        let mut raw = RawParams::default();
+        assert!(apply_flags(&mut raw, &args("--height")).is_err());
+        assert!(apply_flags(&mut raw, &args("--height abc")).is_err());
+        assert!(apply_flags(&mut raw, &args("--frobnicate 1")).is_err());
+        assert!(parse_format("xml").is_err());
     }
 }

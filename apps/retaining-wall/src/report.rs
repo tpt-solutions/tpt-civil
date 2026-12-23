@@ -142,12 +142,27 @@ pub fn to_text(r: &Report) -> String {
     s.push_str("RETAINING WALL: CONCEPT-LEVEL ESTIMATE\n");
     s.push_str(&format!("{CAVEAT}\n\n"));
     s.push_str(&format!(
-        "Inputs: {} wall, height {:.2} m, length {:.2} m, surcharge {:.2} kPa\n\n",
+        "Inputs: {} wall, height {:.2} m, length {:.2} m, surcharge {:.2} kPa\n",
         p.wall_type.as_str(),
         p.height_m,
         p.length_m,
         p.surcharge_kpa
     ));
+    // Optional inputs are shown only when they are used, so the reference output is unchanged.
+    let mut options = Vec::new();
+    if p.backfill_slope_deg > 0.0 {
+        options.push(format!("backfill slope {:.1} deg", p.backfill_slope_deg));
+    }
+    if let Some(depth) = p.water_table_depth_m {
+        options.push(format!("water table {:.2} m below top", depth));
+    }
+    if p.batter_m > 0.0 {
+        options.push(format!("front batter {:.2} m", p.batter_m));
+    }
+    if !options.is_empty() {
+        s.push_str(&format!("Options: {}\n", options.join(", ")));
+    }
+    s.push('\n');
     s.push_str("Derived\n");
     s.push_str(&format!(
         "  stem thickness        {:>10.3} m\n",

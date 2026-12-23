@@ -57,7 +57,11 @@ impl WallType {
 }
 
 /// Unvalidated input. `None` means "use the default" (spec 5.2).
-#[derive(Debug, Clone, Default, PartialEq)]
+///
+/// Also the `--input` file format: a flat TOML file with these keys (see `examples/`).
+/// Unknown keys are an error, so a misspelt key is reported rather than ignored.
+#[derive(Debug, Clone, Default, PartialEq, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct RawParams {
     pub wall_type: Option<String>,
     pub height_m: Option<f64>,
@@ -70,6 +74,13 @@ pub struct RawParams {
     pub water_table_depth_m: Option<f64>,
     /// Optional. Front-face batter of a cantilever stem, metres. Default 0.
     pub batter_m: Option<f64>,
+}
+
+impl RawParams {
+    /// Read the `--input` file format. Missing keys take their defaults.
+    pub fn from_toml_str(text: &str) -> Result<Self, String> {
+        toml::from_str(text).map_err(|e| format!("input file: {e}"))
+    }
 }
 
 /// Validated parameters.
