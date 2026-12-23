@@ -1,12 +1,14 @@
 //! civil: helpers for tpt-civil users (TODO.md, review follow-ups).
 //!
 //!   civil profile check my-region.toml [--app retaining-wall] [--as-of DATE] [--strict]
-//!   civil new retaining-wall [--out FILE]
+//!   civil new APP [--out FILE]
 //!   civil init-region --region AU --currency AUD [--tax-label "ex GST"] [--app road] --out FILE
 //!   civil apps
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+
+mod diff;
 
 use civil_cli::{read_text, write_output};
 use civil_standards::{Date, StandardsSet};
@@ -16,6 +18,8 @@ struct AppProfiles {
     name: &'static str,
     reference: &'static str,
     generic: &'static str,
+    /// Starter input file for `civil new`.
+    template: &'static str,
 }
 
 const APPS: [AppProfiles; 9] = [
@@ -23,46 +27,55 @@ const APPS: [AppProfiles; 9] = [
         name: "retaining-wall",
         reference: include_str!("../../../apps/retaining-wall/data/reference-nz.toml"),
         generic: include_str!("../../../apps/retaining-wall/data/generic-si.toml"),
+        template: include_str!("../../../apps/retaining-wall/data/input-template.toml"),
     },
     AppProfiles {
         name: "road",
         reference: include_str!("../../../apps/road/data/reference-nz.toml"),
         generic: include_str!("../../../apps/road/data/generic-si.toml"),
+        template: include_str!("../../../apps/road/data/input-template.toml"),
     },
     AppProfiles {
         name: "bridge",
         reference: include_str!("../../../apps/bridge/data/reference-nz.toml"),
         generic: include_str!("../../../apps/bridge/data/generic-si.toml"),
+        template: include_str!("../../../apps/bridge/data/input-template.toml"),
     },
     AppProfiles {
         name: "drainage",
         reference: include_str!("../../../apps/drainage/data/reference-nz.toml"),
         generic: include_str!("../../../apps/drainage/data/generic-si.toml"),
+        template: include_str!("../../../apps/drainage/data/input-template.toml"),
     },
     AppProfiles {
         name: "water-supply",
         reference: include_str!("../../../apps/water-supply/data/reference-nz.toml"),
         generic: include_str!("../../../apps/water-supply/data/generic-si.toml"),
+        template: include_str!("../../../apps/water-supply/data/input-template.toml"),
     },
     AppProfiles {
         name: "dam-culvert",
         reference: include_str!("../../../apps/dam-culvert/data/reference-nz.toml"),
         generic: include_str!("../../../apps/dam-culvert/data/generic-si.toml"),
+        template: include_str!("../../../apps/dam-culvert/data/input-template.toml"),
     },
     AppProfiles {
         name: "tunnel",
         reference: include_str!("../../../apps/tunnel/data/reference-nz.toml"),
         generic: include_str!("../../../apps/tunnel/data/generic-si.toml"),
+        template: include_str!("../../../apps/tunnel/data/input-template.toml"),
     },
     AppProfiles {
         name: "airfield",
         reference: include_str!("../../../apps/airfield/data/reference-nz.toml"),
         generic: include_str!("../../../apps/airfield/data/generic-si.toml"),
+        template: include_str!("../../../apps/airfield/data/input-template.toml"),
     },
     AppProfiles {
         name: "port",
         reference: include_str!("../../../apps/port/data/reference-nz.toml"),
         generic: include_str!("../../../apps/port/data/generic-si.toml"),
+        template: include_str!("../../../apps/port/data/input-template.toml"),
     },
 ];
 
@@ -75,31 +88,19 @@ USAGE:
       --app    check against one app's keys (default: every app's keys, for a profile
                that covers all apps; a single-app profile needs --app)
       --as-of  the date to measure review age from (default: today, UTC)
-      --strict treat warnings as failures
-  civil new retaining-wall [--out FILE]
-      Print a starter input file for the retaining wall (--input FILE).
+      --strict treat warnings as failures. A value with a review date over 12 months old is an
+               error; a value with no review date is a warning (not yet reviewed)
+  civil new APP [--out FILE]
+      Print a starter input file for an app (its --input FILE format). See civil apps.
   civil init-region --region CODE --currency ISO [--tax-label TEXT] [--app NAME] --out FILE
       Write a region profile from the generic one, with [meta] set. Then fill in every value.
+  civil diff A.json B.json
+      List what changed between two saved runs (any app's --format json): changed,
+      added and removed values, with their paths.
   civil apps
       List the apps that have profiles.
 
-Exit status: 0 ok, 1 the check found problems, 2 bad usage or unreadable file.";
-
-const RETAINING_WALL_TEMPLATE: &str = "\
-# Retaining wall input file. Use it with: retaining-wall --input THIS_FILE
-# Every key is optional; a missing key takes its default. Unknown keys are an error.
-# Ranges: height 0.5 to 12 m, length 1 to 5000 m, surcharge 0 to 50 kPa,
-# backfill slope 0 to 20 degrees, batter 0 to 10% of height.
-
-wall_type = \"cantilever\"    # \"cantilever\" or \"gravity\"
-height_m = 3.0             # retained height, m
-length_m = 30.0            # wall length, m
-surcharge_kpa = 10.0       # live surcharge behind the wall, kPa
-
-# backfill_slope_deg = 0.0   # slope of the retained ground above level, degrees
-# water_table_depth_m = 1.5  # depth from the retained ground to the water table, m
-# batter_m = 0.0             # front batter of a cantilever stem, m
-";
+Exit status: 0 ok, 1 the check found problems (or diff found changes), 2 bad usage or unreadable file.";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -119,6 +120,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
             println!("{USAGE}");
             Ok(ExitCode::SUCCESS)
         }
+        ["diff", rest @ ..] => run_diff(&owned(rest)),
         ["apps"] => {
             for app in &APPS {
                 println!("{}", app.name);
@@ -126,7 +128,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
             Ok(ExitCode::SUCCESS)
         }
         ["profile", "check", rest @ ..] => profile_check(&owned(rest)),
-        ["new", "retaining-wall", rest @ ..] => new_retaining_wall(&owned(rest)),
+        ["new", app, rest @ ..] => new_input(app, &owned(rest)),
         ["init-region", rest @ ..] => init_region(&owned(rest)),
         _ => Err("unknown command; see civil --help".into()),
     }
@@ -274,7 +276,7 @@ fn profile_check(args: &[String]) -> Result<ExitCode, String> {
         } else if let Ok(checked) = Date::parse(&p.date_checked) {
             if checked.add_months(12) < as_of {
                 report(
-                    "warning",
+                    "error",
                     format!(
                         "'{key}' was last checked {} (over 12 months before {as_of})",
                         p.date_checked
@@ -296,7 +298,8 @@ fn profile_check(args: &[String]) -> Result<ExitCode, String> {
     })
 }
 
-fn new_retaining_wall(args: &[String]) -> Result<ExitCode, String> {
+fn new_input(app: &str, args: &[String]) -> Result<ExitCode, String> {
+    let app = app_profiles(Some(app))?[0];
     let f = flags(args, &["--out"], &[])?;
     if !f.positional.is_empty() {
         return Err("civil new takes no positional arguments".into());
@@ -310,7 +313,7 @@ fn new_retaining_wall(args: &[String]) -> Result<ExitCode, String> {
             ));
         }
     }
-    write_output(RETAINING_WALL_TEMPLATE.as_bytes(), out.as_deref())?;
+    write_output(app.template.as_bytes(), out.as_deref())?;
     Ok(ExitCode::SUCCESS)
 }
 
@@ -371,4 +374,25 @@ fn init_region(args: &[String]) -> Result<ExitCode, String> {
         app.name
     );
     Ok(ExitCode::SUCCESS)
+}
+
+fn run_diff(args: &[String]) -> Result<ExitCode, String> {
+    let f = flags(args, &[], &[])?;
+    let [a, b] = f.positional.as_slice() else {
+        return Err("diff needs two files: civil diff A.json B.json".into());
+    };
+    let load = |path: &str| -> Result<serde_json::Value, String> {
+        let text = read_text(Path::new(path))?;
+        serde_json::from_str(&text).map_err(|e| format!("{path} is not JSON: {e}"))
+    };
+    let changes = diff::diff(&load(a)?, &load(b)?);
+    for c in &changes {
+        println!("{c}");
+    }
+    println!("\n{} change(s) between {a} and {b}", changes.len());
+    Ok(if changes.is_empty() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    })
 }

@@ -12,6 +12,7 @@ dependencies = [
  "civil-output",
  "civil-pavement",
  "civil-standards",
+ "serde",
  "serde_json",
  "thiserror",
 ]
@@ -25,6 +26,7 @@ dependencies = [
  "civil-core",
  "civil-output",
  "civil-standards",
+ "serde",
  "serde_json",
  "thiserror",
 ]
@@ -35,6 +37,7 @@ version = "0.1.0"
 dependencies = [
  "civil-cli",
  "civil-standards",
+ "serde_json",
 ]
 
 [[package]]
@@ -49,7 +52,9 @@ name = "civil-cli"
 version = "0.1.0"
 dependencies = [
  "civil-standards",
+ "serde",
  "serde_json",
+ "toml",
 ]
 
 [[package]]
@@ -71,6 +76,7 @@ name = "civil-linear"
 version = "0.1.0"
 dependencies = [
  "civil-core",
+ "serde",
  "thiserror",
 ]
 
@@ -162,6 +168,7 @@ dependencies = [
  "civil-core",
  "civil-output",
  "civil-standards",
+ "serde",
  "serde_json",
  "thiserror",
 ]
@@ -176,6 +183,7 @@ dependencies = [
  "civil-network",
  "civil-output",
  "civil-standards",
+ "serde",
  "serde_json",
  "thiserror",
 ]
@@ -223,6 +231,7 @@ dependencies = [
  "civil-core",
  "civil-output",
  "civil-standards",
+ "serde",
  "serde_json",
  "thiserror",
 ]
@@ -271,6 +280,7 @@ dependencies = [
  "civil-output",
  "civil-pavement",
  "civil-standards",
+ "serde",
  "serde_json",
  "thiserror",
 ]
@@ -414,6 +424,7 @@ dependencies = [
  "civil-linear",
  "civil-output",
  "civil-standards",
+ "serde",
  "serde_json",
  "thiserror",
 ]
@@ -434,6 +445,7 @@ dependencies = [
  "civil-network",
  "civil-output",
  "civil-standards",
+ "serde",
  "serde_json",
  "thiserror",
 ]

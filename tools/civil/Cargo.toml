@@ -8,3 +8,4 @@ description = "Helpers for tpt-civil: check a region profile, start an input fil
 [dependencies]
 civil-cli = { path = "../../crates/civil-cli" }
 civil-standards = { path = "../../crates/civil-standards" }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
