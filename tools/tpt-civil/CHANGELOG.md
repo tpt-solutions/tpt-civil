@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to `tpt-civil` are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Changed
+
+- Renamed the package from `civil` to `tpt-civil`, and the directory to `tools/tpt-civil`. The
+  binary is still named `civil`, so `civil profile check`, `civil new` and the other commands
+  are unchanged.
+
+### Added
+
+- `civil apps`, `civil profile check` (with `--strict`), `civil new APP` and `civil init-region`
+  (commit `5735e05`).
+- `civil new` for every app (commit `2e85e2d`).
+- `civil diff`: compares two saved JSON reports and exits 1 on any change (commit `2e85e2d`).
+- `civil sweep`: varies one input over a range and lists the Pareto set over named objectives.
+- Review-date policy in `profile check`: a review date more than 12 months old is an error.
