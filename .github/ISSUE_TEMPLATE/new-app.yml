@@ -1,0 +1,29 @@
+name: New app (a new asset model)
+description: A new kind of civil work for the tool.
+labels: ["new-app"]
+body:
+  - type: markdown
+    attributes:
+      value: "Read CONTRIBUTING.md, 'Checklist: adding an app', first. A new app is one issue."
+  - type: textarea
+    id: asset
+    attributes:
+      label: The asset, and the decisions it answers (what the estimate is for)
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Inputs (with ranges) and outputs (with the BOQ lines)
+    validations:
+      required: true
+  - type: textarea
+    id: standards
+    attributes:
+      label: Which design rules and standards it would use, and which of them are available to the project
+  - type: checkboxes
+    id: chainage
+    attributes:
+      label: Shape
+      options:
+        - label: The design runs along a chainage (like the road and tunnel)

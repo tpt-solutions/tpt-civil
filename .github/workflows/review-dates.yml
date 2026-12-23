@@ -1,0 +1,61 @@
+name: Review dates
+
+# Weekly: warns before a standards value's review lapses. For each bundled profile, `civil profile
+# status --due-within 60` exits 1 when a value is due within 60 days or is already over 12 months.
+# When that happens, the job opens (or adds a comment to) one issue, so the owner can review.
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  due:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.1
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build the civil helper
+        run: cargo build -q -p tpt-civil
+
+      - name: Check review dates (60 days ahead)
+        id: check
+        run: |
+          set +e
+          report=""
+          failed=0
+          for app in retaining-wall road bridge drainage water-supply dam-culvert tunnel airfield port; do
+            for file in "apps/tpt-civil-$app/data/reference-nz.toml"; do
+              out=$(./target/debug/civil profile status "$file" --app "$app" --due-within 60 --as-of "$(date -u +%F)")
+              if [ $? -ne 0 ]; then
+                failed=1
+                report="$report\n### $app\n\`\`\`\n$out\n\`\`\`\n"
+              fi
+            done
+          done
+          {
+            echo "failed=$failed"
+          } >> "$GITHUB_OUTPUT"
+          printf '%b' "$report" > review-report.md
+
+      - name: Open or update the issue
+        if: steps.check.outputs.failed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Review dates: standards values due or over 12 months"
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ] && [ "$existing" != "null" ]; then
+            gh issue comment "$existing" --body-file review-report.md
+          else
+            gh issue create --title "$title" --body-file review-report.md
+          fi

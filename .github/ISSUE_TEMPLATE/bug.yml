@@ -1,0 +1,39 @@
+name: Bug
+description: Something the tool does wrong, or a crash or panic.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Contributions are by issue only. Please attach the smallest input file that shows the problem."
+  - type: input
+    id: app
+    attributes:
+      label: App or tool
+      placeholder: "road, retaining-wall, civil sweep, civil-mcp, ..."
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command run
+      description: The exact command, with the flags.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input file (or the part that causes the problem)
+      render: toml
+  - type: textarea
+    id: output
+    attributes:
+      label: What happened, and what you expected
+      description: Paste the output, including the "Design basis" line if there is one.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "output of civil --version, or the commit hash"

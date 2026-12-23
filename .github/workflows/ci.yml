@@ -69,3 +69,19 @@ jobs:
 
       - name: Test
         run: cargo test --workspace
+
+  # The static page's model builds for the browser target (tools/build-pages.sh does the same).
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.1
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build the WebAssembly model
+        run: cargo build -p tpt-civil-wasm --target wasm32-unknown-unknown --release

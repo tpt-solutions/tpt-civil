@@ -1,0 +1,24 @@
+name: New region (a standards profile)
+description: Adding a region's standards profile, or updating one.
+labels: ["region"]
+body:
+  - type: markdown
+    attributes:
+      value: "A region is a profile, not code. See docs/regions.md. Attach the source documents' titles, clauses and dates. Do not paste proprietary text."
+  - type: input
+    id: region
+    attributes:
+      label: Region code, currency and tax label
+      placeholder: "AU, AUD, ex GST"
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources (document, edition, clause, date you checked)
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Who owns the values for this region

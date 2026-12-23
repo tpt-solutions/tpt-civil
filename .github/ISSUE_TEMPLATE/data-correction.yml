@@ -1,0 +1,30 @@
+name: Data correction (a value, source or review date)
+description: A standards value, rate or source is wrong, out of date, or missing a source.
+labels: ["standards"]
+body:
+  - type: markdown
+    attributes:
+      value: "Give the source document, the clause, and the date you checked it. A correction without a source cannot be applied."
+  - type: input
+    id: profile
+    attributes:
+      label: Profile and key
+      placeholder: "apps/tpt-civil-road/data/reference-nz.toml, rate_fill_per_m3"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current value and its source
+    validations:
+      required: true
+  - type: textarea
+    id: proposed
+    attributes:
+      label: Proposed value, its source and clause, and the date checked
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner (who is responsible for this value)

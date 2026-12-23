@@ -1,0 +1,22 @@
+name: Feature or change
+description: A new capability, a change to a model, or a usability improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need, and why
+      description: Describe the job you are trying to do. The approach can come later.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: It changes a model's results (say why in the issue; golden outputs will change)
+        - label: It only changes the command line, the page or the docs
