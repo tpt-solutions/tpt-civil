@@ -9,7 +9,7 @@ name = "nz_airfield"
 region = "NZ"
 currency = "NZD"
 tax_label = "ex GST"
-design_basis = "PLACEHOLDER class thicknesses; no CBR, traffic or aircraft loading method applied"
+design_basis = "PLACEHOLDER class thicknesses, scaled by a placeholder CBR and traffic rule; no aircraft loading or cited design method applied"
 
 [values.light_asphalt_mm]
 value = 80.0
@@ -100,4 +100,34 @@ value = 4.0
 unit = "currency/m2"
 source = "project assumption"
 clause = "2026 placeholder: subgrade proof-rolling and preparation"
+date_checked = ""
+
+# Placeholder CBR and traffic rule (not a design method). Thickness x (ref CBR / CBR)^cbr_exponent
+# x (movements / ref movements)^movement_exponent. At the reference CBR and movements the factor is 1.
+[values.ref_cbr_percent]
+value = 5.0
+unit = "%"
+source = "project assumption"
+clause = "subgrade CBR at which the class thicknesses apply (placeholder)"
+date_checked = ""
+
+[values.cbr_exponent]
+value = 0.5
+unit = "-"
+source = "project assumption"
+clause = "placeholder exponent on the CBR ratio; not from a cited design method"
+date_checked = ""
+
+[values.ref_annual_movements]
+value = 5000.0
+unit = "movements/yr"
+source = "project assumption"
+clause = "annual aircraft movements at which the class thicknesses apply (placeholder)"
+date_checked = ""
+
+[values.movement_exponent]
+value = 0.1
+unit = "-"
+source = "project assumption"
+clause = "placeholder exponent on the traffic ratio; not from a cited design method"
 date_checked = ""

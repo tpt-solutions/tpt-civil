@@ -39,4 +39,4 @@ Warnings
   ! rate_excavation_per_m3: not yet reviewed (date_checked is empty)
   ! rate_formwork_per_m2: not yet reviewed (date_checked is empty)
   ! rate_rebar_per_t: not yet reviewed (date_checked is empty)
-Design basis: sha256:9634808eb8c917049bf62c4bb2260353f1b2abc8e1e38cbe6e63199d6c5d8481
+Design basis: sha256:13bec5520f40ca042c757d8729bce1475aaa121b0fe71b465b91704fd4660647

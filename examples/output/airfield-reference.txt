@@ -1,10 +1,10 @@
 AIRFIELD PAVEMENT: CONCEPT-LEVEL ESTIMATE (Reference airfield pavement (synthetic))
 Concept-level airfield pavement estimate for option comparison and cost planning. Not a design. The layer thicknesses are placeholders by aircraft class, subgrade strength is not modelled, and rates are indicative. An airfield pavement engineer must design and check the pavement before use.
 
-Surfaces (placeholder class thicknesses)
-  surface   class    area m2   asphalt mm  base mm  subbase mm  total mm
-  Runway    medium       54000         120      300         350       770
-  Taxiway   light        18000          80      200         250       530
+Surfaces (placeholder class thicknesses, scaled by a placeholder CBR and traffic rule)
+  surface   class    area m2   CBR %  moves/yr  factor  asphalt mm  base mm  subbase mm  total mm
+  Runway    medium       54000    5.0      5000   1.000         120      300         350       770
+  Taxiway   light        18000    5.0      5000   1.000          80      200         250       530
 
 Indicative BOQ (NZD ex GST)
 Asphalt surfacing                 7920.00 m3      280.00     2217600.00
@@ -15,9 +15,9 @@ Total (NZD ex GST)                                            6087600.00
 Cost per m2                      84.55
 
 Not checked
-  - Subgrade strength (CBR or modulus) and drainage: not measured or modelled
-  - Aircraft loading, traffic forecast and design life: no design method is applied
-  - Thickness is a placeholder class table, not a cited design procedure
+  - Subgrade CBR scales the thickness by a placeholder rule: no field test, modulus or drainage
+  - Traffic scales the thickness by a placeholder rule: no aircraft loading, pass count or design life
+  - Thickness is a placeholder class table with a placeholder CBR and traffic rule, not a cited design procedure
   - Runway strip, shoulders, blast protection and taxiway shoulders
   - Grading, drainage, ground lighting, markings and navaids
   - Joint layout, surface friction, rubber removal and pavement condition
@@ -30,4 +30,4 @@ Warnings
   ! rate_airfield_base_per_m3: not yet reviewed (date_checked is empty)
   ! rate_airfield_subbase_per_m3: not yet reviewed (date_checked is empty)
   ! rate_subgrade_per_m2: not yet reviewed (date_checked is empty)
-Design basis: sha256:f01e676b442c7d81ef76ad9c30f5cdea63e75e24bd07d848d8dec24716c08e70
+Design basis: sha256:306fb5911d109708a7c76df1933dda7c3a51dd9cf2863fa8308823c32cae402f

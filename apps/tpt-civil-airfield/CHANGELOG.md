@@ -5,6 +5,15 @@ All notable changes to `tpt-civil-airfield` are recorded here. The format follow
 
 ## [Unreleased]
 
+### Added
+
+- Subgrade CBR (`cbr_percent`, 2 to 15) and annual movements (`annual_movements`, 100 to 100 000)
+  per surface. They scale the class thicknesses by a placeholder rule, factor
+  `(ref CBR / CBR)^cbr_exponent x (movements / ref movements)^movement_exponent`, with the four
+  parameters in the standards profile. Not a cited design method. The reference values give a
+  factor of 1, so the reference thicknesses are unchanged. A layer pushed outside 50 to 1000 mm is
+  an error.
+
 ### Changed
 
 - Renamed from `airfield` to `tpt-civil-airfield` (library `tpt_civil_airfield`). The binary is

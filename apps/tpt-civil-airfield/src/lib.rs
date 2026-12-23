@@ -2,8 +2,9 @@
 //! layer set chosen by aircraft class from a design-rule table, layer volumes from the shared
 //! `tpt-civil-pavement` crate, subgrade area, and an indicative BOQ.
 //!
-//! The class table is a placeholder, not a design: no CBR, traffic, or aircraft loading is
-//! applied. Concept level only.
+//! The class table is a placeholder, not a design. Each surface also has a subgrade CBR and
+//! annual aircraft movements, which scale the class thicknesses by a placeholder rule (see
+//! `design_factor`). No aircraft loading or design method is applied. Concept level only.
 
 pub mod input_file;
 use std::collections::BTreeMap;
@@ -35,9 +36,9 @@ pub fn standards_from(path: Option<&std::path::Path>) -> Result<StandardsSet, St
 pub const CLASSES: [&str; 3] = ["light", "medium", "heavy"];
 
 pub const NOT_CHECKED: [&str; 9] = [
-    "Subgrade strength (CBR or modulus) and drainage: not measured or modelled",
-    "Aircraft loading, traffic forecast and design life: no design method is applied",
-    "Thickness is a placeholder class table, not a cited design procedure",
+    "Subgrade CBR scales the thickness by a placeholder rule: no field test, modulus or drainage",
+    "Traffic scales the thickness by a placeholder rule: no aircraft loading, pass count or design life",
+    "Thickness is a placeholder class table with a placeholder CBR and traffic rule, not a cited design procedure",
     "Runway strip, shoulders, blast protection and taxiway shoulders",
     "Grading, drainage, ground lighting, markings and navaids",
     "Joint layout, surface friction, rubber removal and pavement condition",
@@ -51,6 +52,11 @@ pub const CAVEAT: &str =
 design. The layer thicknesses are placeholders by aircraft class, subgrade strength is not \
 modelled, and rates are indicative. An airfield pavement engineer must design and check the \
 pavement before use.";
+
+/// Subgrade CBR used when a surface gives none. Equal to the profile's `ref_cbr_percent`.
+pub const DEFAULT_CBR_PERCENT: f64 = 5.0;
+/// Annual movements used when a surface gives none. Equal to the profile's `ref_annual_movements`.
+pub const DEFAULT_ANNUAL_MOVEMENTS: f64 = 5_000.0;
 
 #[derive(Debug, Error)]
 pub enum AirfieldError {
@@ -73,6 +79,19 @@ pub struct Std {
     pub currency_label: String,
     pub classes: BTreeMap<String, Layers>,
     pub rates: BTreeMap<String, f64>,
+    /// Placeholder CBR and traffic rule: the CBR and movements at which the class table applies.
+    pub ref_cbr_percent: f64,
+    pub cbr_exponent: f64,
+    pub ref_annual_movements: f64,
+    pub movement_exponent: f64,
+}
+
+/// Placeholder scaling of the class thicknesses:
+/// (ref CBR / CBR)^cbr_exponent x (movements / ref movements)^movement_exponent.
+/// Weaker subgrade and more traffic both give a factor above one. It is not a design method.
+pub fn design_factor(cbr_percent: f64, annual_movements: f64, std: &Std) -> f64 {
+    (std.ref_cbr_percent / cbr_percent).powf(std.cbr_exponent)
+        * (annual_movements / std.ref_annual_movements).powf(std.movement_exponent)
 }
 
 impl Std {
@@ -96,6 +115,10 @@ impl Std {
             currency_label: set.currency_label(),
             classes,
             rates,
+            ref_cbr_percent: set.value("ref_cbr_percent")?,
+            cbr_exponent: set.value("cbr_exponent")?,
+            ref_annual_movements: set.value("ref_annual_movements")?,
+            movement_exponent: set.value("movement_exponent")?,
         })
     }
 }
@@ -116,6 +139,20 @@ pub struct Surface {
     pub length_m: f64,
     pub width_m: f64,
     pub class: String,
+    /// Subgrade CBR, %. Input to the placeholder scaling rule only.
+    #[serde(default = "default_cbr")]
+    pub cbr_percent: f64,
+    /// Design aircraft movements per year. Input to the placeholder scaling rule only.
+    #[serde(default = "default_movements")]
+    pub annual_movements: f64,
+}
+
+fn default_cbr() -> f64 {
+    DEFAULT_CBR_PERCENT
+}
+
+fn default_movements() -> f64 {
+    DEFAULT_ANNUAL_MOVEMENTS
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -136,12 +173,16 @@ impl AirfieldInputs {
                     length_m: 1800.0,
                     width_m: 30.0,
                     class: "medium".into(),
+                    cbr_percent: DEFAULT_CBR_PERCENT,
+                    annual_movements: DEFAULT_ANNUAL_MOVEMENTS,
                 },
                 Surface {
                     name: "Taxiway".into(),
                     length_m: 1200.0,
                     width_m: 15.0,
                     class: "light".into(),
+                    cbr_percent: DEFAULT_CBR_PERCENT,
+                    annual_movements: DEFAULT_ANNUAL_MOVEMENTS,
                 },
             ],
         }
@@ -152,6 +193,10 @@ impl AirfieldInputs {
 pub struct SurfaceDesign {
     pub name: String,
     pub class: String,
+    pub cbr_percent: f64,
+    pub annual_movements: f64,
+    /// Placeholder CBR and traffic factor applied to the class thicknesses (1.0 at the reference).
+    pub design_factor: f64,
     pub area_m2: f64,
     pub layers: Layers,
     pub asphalt_m3: f64,
@@ -173,13 +218,22 @@ pub fn design(inputs: &AirfieldInputs, std: &Std) -> Result<Design, AirfieldErro
     for s in &inputs.surfaces {
         check_range("length_m", s.length_m, 10.0, 10_000.0)?;
         check_range("width_m", s.width_m, 5.0, 500.0)?;
-        let layers = *std
-            .classes
-            .get(&s.class)
-            .ok_or_else(|| AirfieldError::UnknownClass {
-                surface: s.name.clone(),
-                class: s.class.clone(),
-            })?;
+        check_range("cbr_percent", s.cbr_percent, 2.0, 15.0)?;
+        check_range("annual_movements", s.annual_movements, 100.0, 100_000.0)?;
+        let class_layers =
+            *std.classes
+                .get(&s.class)
+                .ok_or_else(|| AirfieldError::UnknownClass {
+                    surface: s.name.clone(),
+                    class: s.class.clone(),
+                })?;
+        let factor = design_factor(s.cbr_percent, s.annual_movements, std);
+        // Scaled layers are checked against the layer range; a combination that leaves it fails here.
+        let layers = Layers::new(
+            class_layers.asphalt_mm * factor,
+            class_layers.base_mm * factor,
+            class_layers.subbase_mm * factor,
+        )?;
         let area = s.length_m * s.width_m;
         let (a, b, sb) = layers.volumes_m3(area);
         formulas.push(Formula::new(
@@ -190,15 +244,35 @@ pub fn design(inputs: &AirfieldInputs, std: &Std) -> Result<Design, AirfieldErro
             ),
         ));
         formulas.push(Formula::new(
+            &format!("{} design factor", s.name),
+            format!(
+                "(ref CBR {:.1} / CBR {:.1})^{:.2} x (movements {:.0} / ref {:.0})^{:.2} = {factor:.3}",
+                std.ref_cbr_percent,
+                s.cbr_percent,
+                std.cbr_exponent,
+                s.annual_movements,
+                std.ref_annual_movements,
+                std.movement_exponent
+            ),
+        ));
+        formulas.push(Formula::new(
             &format!("{} layers (m3)", s.name),
             format!(
-                "area {area:.3} x (asphalt {:.0} / base {:.0} / subbase {:.0} mm) / 1000 = {a:.3} / {b:.3} / {sb:.3}",
-                layers.asphalt_mm, layers.base_mm, layers.subbase_mm
+                "area {area:.3} x (asphalt {:.0} / base {:.0} / subbase {:.0} mm, class {:.0} / {:.0} / {:.0} x factor) / 1000 = {a:.3} / {b:.3} / {sb:.3}",
+                layers.asphalt_mm,
+                layers.base_mm,
+                layers.subbase_mm,
+                class_layers.asphalt_mm,
+                class_layers.base_mm,
+                class_layers.subbase_mm
             ),
         ));
         surfaces.push(SurfaceDesign {
             name: s.name.clone(),
             class: s.class.clone(),
+            cbr_percent: s.cbr_percent,
+            annual_movements: s.annual_movements,
+            design_factor: factor,
             area_m2: area,
             layers,
             asphalt_m3: a,
@@ -288,6 +362,8 @@ pub fn to_json(r: &Report) -> Value {
         "total_area_m2": r.design.total_area_m2,
         "surfaces": r.design.surfaces.iter().map(|s| json!({
             "name": s.name, "class": s.class, "area_m2": s.area_m2,
+            "cbr_percent": s.cbr_percent, "annual_movements": s.annual_movements,
+            "design_factor": s.design_factor,
             "asphalt_mm": s.layers.asphalt_mm, "base_mm": s.layers.base_mm,
             "subbase_mm": s.layers.subbase_mm, "total_mm": s.layers.total_mm(),
             "asphalt_m3": s.asphalt_m3, "base_m3": s.base_m3, "subbase_m3": s.subbase_m3,
@@ -309,14 +385,21 @@ pub fn to_text(r: &Report) -> String {
         "AIRFIELD PAVEMENT: CONCEPT-LEVEL ESTIMATE ({})\n{CAVEAT}\n\n",
         r.name
     );
-    s.push_str("Surfaces (placeholder class thicknesses)\n");
-    s.push_str("  surface   class    area m2   asphalt mm  base mm  subbase mm  total mm\n");
+    s.push_str(
+        "Surfaces (placeholder class thicknesses, scaled by a placeholder CBR and traffic rule)\n",
+    );
+    s.push_str(
+        "  surface   class    area m2   CBR %  moves/yr  factor  asphalt mm  base mm  subbase mm  total mm\n",
+    );
     for sf in &r.design.surfaces {
         s.push_str(&format!(
-            "  {:<9} {:<8} {:>9.0}  {:>10.0}  {:>7.0}  {:>10.0}  {:>8.0}\n",
+            "  {:<9} {:<8} {:>9.0}  {:>5.1}  {:>8.0}  {:>6.3}  {:>10.0}  {:>7.0}  {:>10.0}  {:>8.0}\n",
             sf.name,
             sf.class,
             sf.area_m2,
+            sf.cbr_percent,
+            sf.annual_movements,
+            sf.design_factor,
             sf.layers.asphalt_mm,
             sf.layers.base_mm,
             sf.layers.subbase_mm,
@@ -435,5 +518,66 @@ mod tests {
         let b = build(&AirfieldInputs::reference(), &set(), today()).unwrap();
         assert_eq!(a.design, b.design);
         assert_eq!(a.boq, b.boq);
+    }
+
+    #[test]
+    fn reference_cbr_and_traffic_give_factor_one() {
+        let std = Std::from_set(&set()).unwrap();
+        let d = design(&AirfieldInputs::reference(), &std).unwrap();
+        for s in &d.surfaces {
+            assert!((s.design_factor - 1.0).abs() < 1e-12);
+        }
+        assert_eq!(DEFAULT_CBR_PERCENT, std.ref_cbr_percent);
+        assert_eq!(DEFAULT_ANNUAL_MOVEMENTS, std.ref_annual_movements);
+    }
+
+    #[test]
+    fn weaker_subgrade_thickens_the_layers() {
+        // CBR 2.5 against the reference 5: factor (5 / 2.5)^0.5 = 1.41421.
+        // Medium asphalt 120 mm x 1.41421 = 169.706 mm.
+        let mut inputs = AirfieldInputs::reference();
+        inputs.surfaces[0].cbr_percent = 2.5;
+        let r = build(&inputs, &set(), today()).unwrap();
+        let rw = &r.design.surfaces[0];
+        assert!((rw.design_factor - 2f64.sqrt()).abs() < 1e-9);
+        assert!((rw.layers.asphalt_mm - 120.0 * 2f64.sqrt()).abs() < 1e-9);
+    }
+
+    #[test]
+    fn more_traffic_thickens_the_layers() {
+        // 50 000 movements against the reference 5 000: factor 10^0.1 = 1.25893.
+        let mut inputs = AirfieldInputs::reference();
+        inputs.surfaces[0].annual_movements = 50_000.0;
+        let r = build(&inputs, &set(), today()).unwrap();
+        assert!((r.design.surfaces[0].design_factor - 10f64.powf(0.1)).abs() < 1e-9);
+        assert!(r.design.surfaces[0].layers.subbase_mm > 350.0);
+    }
+
+    #[test]
+    fn cbr_and_traffic_out_of_range_are_rejected() {
+        let mut inputs = AirfieldInputs::reference();
+        inputs.surfaces[0].cbr_percent = 1.0;
+        assert!(matches!(
+            build(&inputs, &set(), today()),
+            Err(AirfieldError::Validation(_))
+        ));
+        let mut inputs = AirfieldInputs::reference();
+        inputs.surfaces[1].annual_movements = 50.0;
+        assert!(matches!(
+            build(&inputs, &set(), today()),
+            Err(AirfieldError::Validation(_))
+        ));
+    }
+
+    #[test]
+    fn a_layer_outside_its_range_is_rejected_not_clipped() {
+        // Light asphalt 80 mm x (5 / 15)^0.5 x (100 / 5000)^0.1 is below the 50 mm minimum.
+        let mut inputs = AirfieldInputs::reference();
+        inputs.surfaces[1].cbr_percent = 15.0;
+        inputs.surfaces[1].annual_movements = 100.0;
+        assert!(matches!(
+            build(&inputs, &set(), today()),
+            Err(AirfieldError::Validation(_))
+        ));
     }
 }
