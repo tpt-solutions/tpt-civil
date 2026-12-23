@@ -7,7 +7,7 @@
   },
   "boq": {
     "cost_per_m2_deck": 1451.65,
-    "currency": "NZD ex GST",
+    "currency": "CUR placeholder",
     "lines": [
       {
         "cost": 412533.33,

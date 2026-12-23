@@ -27,7 +27,7 @@ Formats: `text`, `json`, `csv`. Run `dam-culvert --help` for the flags.
 
 ## Standards
 
-- Reference profile: `data/reference-nz.toml`, built-in placeholders with provenance. It is not a
+- Default profile: `data/generic-si.toml`, placeholders with provenance, not from any country's code. It is not a
   design basis.
 - Generic profile: `data/generic-si.toml`.
 - The culvert uses a standard catalogue of concrete barrel sizes, in ascending order. Each size has

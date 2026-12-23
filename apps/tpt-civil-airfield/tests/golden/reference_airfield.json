@@ -2,7 +2,7 @@
   "airfield": "Reference airfield pavement (synthetic)",
   "boq": {
     "cost_per_m2": 84.55,
-    "currency": "NZD ex GST",
+    "currency": "CUR placeholder",
     "lines": [
       {
         "cost": 2217600.0,
@@ -50,7 +50,7 @@
       "Consents and land requirements"
     ]
   },
-  "standards": "nz_airfield",
+  "standards": "generic_airfield",
   "surfaces": [
     {
       "annual_movements": 5000.0,

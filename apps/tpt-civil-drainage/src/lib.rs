@@ -17,9 +17,13 @@ use tpt_civil_standards::{review_warnings, Date, Formula, StandardsError, Standa
 
 pub const REFERENCE_NZ_TOML: &str = include_str!("../data/reference-nz.toml");
 
+/// The default standards: generic placeholders (region GEN, currency CUR), no country's code.
+/// Use `REFERENCE_NZ_TOML` for the NZ example, or an engineer's profile with --standards.
+pub const DEFAULT_TOML: &str = include_str!("../data/generic-si.toml");
+
 /// Reference profile: built-in NZ placeholder values with provenance. Not a design basis.
 pub fn reference_standards() -> Result<StandardsSet, StandardsError> {
-    StandardsSet::from_toml_str(REFERENCE_NZ_TOML)
+    StandardsSet::from_toml_str(DEFAULT_TOML)
 }
 
 /// Standards for this app: the region profile at `path` when given, else the reference profile.

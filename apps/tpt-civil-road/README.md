@@ -30,7 +30,7 @@ simplification.
 
 ## Standards
 
-- Reference profile: `data/reference-nz.toml` (placeholders, with provenance).
+- Default profile: `data/generic-si.toml` (placeholders, with provenance). The NZ example is `data/reference-nz.toml`.
 - Generic profile: `data/generic-si.toml`.
 - `--standards FILE` uses another profile. Rates have review dates, and stale rates are warned
   about in the report.

@@ -1,7 +1,7 @@
 {
   "design": {
     "boq": {
-      "currency": "NZD ex GST",
+      "currency": "CUR placeholder",
       "lines": [
         {
           "cost": 49592680.81,
@@ -1009,7 +1009,7 @@
       "bored_m": 1130.8996938995747,
       "box_concrete_m3": 0.0,
       "cost_per_m": 78784.45,
-      "currency": "NZD ex GST",
+      "currency": "CUR placeholder",
       "cut_and_cover_m": 0.0,
       "open_excavation_m3": 0.0,
       "option": "all bored",
@@ -1022,7 +1022,7 @@
       "bored_m": 0.0,
       "box_concrete_m3": 9653.015167870313,
       "cost_per_m": 23808.51,
-      "currency": "NZD ex GST",
+      "currency": "CUR placeholder",
       "cut_and_cover_m": 1130.8996938995747,
       "open_excavation_m3": 246977.3432187866,
       "option": "all cut-and-cover",
@@ -1035,7 +1035,7 @@
       "bored_m": 870.0,
       "box_concrete_m3": 2226.9602831185894,
       "cost_per_m": 64333.46,
-      "currency": "NZD ex GST",
+      "currency": "CUR placeholder",
       "cut_and_cover_m": 260.8996938995747,
       "open_excavation_m3": 28414.92595441184,
       "option": "mixed by cover",
@@ -1054,7 +1054,7 @@
     "type": "horseshoe",
     "width_m": 6.0
   },
-  "standards": "nz_tunnel",
+  "standards": "generic_tunnel",
   "tunnel": "Reference 1.1 km tunnel (synthetic)",
   "warnings": [
     "engineering values: 0 of 7 reviewed; the rest are project assumptions, not checked against a source (see docs/engineering-placeholders.md)",

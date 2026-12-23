@@ -6,12 +6,12 @@ Piles: 41 x 6 grid = 246 piles, 6150 m of 25 m piles
 Fender units: 17
 Dredging: 15600 m2, cut 6.5 m (incl. overdredge): 101400 m3
 
-Indicative BOQ (NZD ex GST)
+Indicative BOQ (CUR placeholder)
 Marine piles (length)             6150.00 m      2200.00    13530000.00
 Deck concrete                     3000.00 m3     1000.00     3000000.00
 Fender units                        17.00 each   85000.00     1445000.00
 Dredging, in situ (incl. overdredge)    101400.00 m3       25.00     2535000.00
-Total (NZD ex GST)                                           20510000.00
+Total (CUR placeholder)                                      20510000.00
 Cost per m2                    4102.00
 
 Not checked
@@ -32,4 +32,4 @@ Warnings
   ! rate_dredging_per_m3: not yet reviewed (date_checked is empty)
   ! rate_fender_each: not yet reviewed (date_checked is empty)
   ! rate_pile_per_m: not yet reviewed (date_checked is empty)
-Design basis: sha256:585f66616f534cd255a541757cfd6ed74b784acc71ad079977729a562593d755
+Design basis: sha256:2d7c87117a2e79cc0275dd98a7d4580e27b98a41f238eb4d248be2c9cb471932

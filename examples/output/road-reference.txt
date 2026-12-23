@@ -4,7 +4,7 @@ Concept-level road estimate for option comparison and cost planning. Not a desig
 Length 2000.0 m; formation 10.0 m wide; end at E 1728.3, N 771.2
 Pavement layers (mm): asphalt 100, base 250, subbase 300
 
-Indicative BOQ (NZD ex GST)
+Indicative BOQ (CUR placeholder)
 Excavation (cut to waste)         9808.94 m3       12.00      117707.32
 Fill (embankment)                14953.03 m3       18.00      269154.54
 Subbase                           6000.00 m3       55.00      330000.00
@@ -12,7 +12,7 @@ Base course                       5000.00 m3       75.00      375000.00
 Asphalt                           2000.00 m3      230.00      460000.00
 Table drains (both sides)         4000.00 m        45.00      180000.00
 Subsoil drains                    2000.00 m        60.00      120000.00
-Total (NZD ex GST)                                            1851861.86
+Total (CUR placeholder)                                       1851861.86
 Cost per m                     925.93
 
 Not checked
@@ -33,4 +33,4 @@ Warnings
   ! rate_subbase_per_m3: not yet reviewed (date_checked is empty)
   ! rate_subsoil_drain_per_m: not yet reviewed (date_checked is empty)
   ! rate_table_drain_per_m: not yet reviewed (date_checked is empty)
-Design basis: sha256:4b1bd244fc841792ce0be5a6cfba28bfbc13f71c96ee7974e50d2fbd498a60d8
+Design basis: sha256:b72a0e4e8e090bd740f65216e2ce764954fc3a35f2fbc2b3ea289e5744aaf5e1

@@ -1,7 +1,7 @@
 {
   "boq": {
     "cost_per_m2_face": 765.68,
-    "currency": "NZD ex GST",
+    "currency": "CUR placeholder",
     "lines": [
       {
         "cost": 40320.0,
@@ -12,7 +12,7 @@
       },
       {
         "cost": 87480.0,
-        "item": "Concrete N32 (f'c = 32 MPa)",
+        "item": "Concrete C32 (f'c = 32 MPa)",
         "quantity": 194.4,
         "rate": 450.0,
         "unit": "m3"
@@ -60,7 +60,7 @@
     "ultimate_thrust_kn_per_m": 102.2625,
     "wall_type": "cantilever"
   },
-  "design_basis": "sha256:35ec475af8b4cf750c922eb12bc26162274ef9e9edc4db447ab4205981d2b1ad",
+  "design_basis": "sha256:88633b408947f4ba8aea7bba1518b77498a9d76d5d61548c072b90be87d147a1",
   "inputs": {
     "backfill_slope_deg": 0.0,
     "batter_m": 0.0,
@@ -86,7 +86,7 @@
       "Reinforcement detailing"
     ]
   },
-  "standards": "nz_retaining_wall",
+  "standards": "generic_retaining_wall",
   "warnings": [
     "engineering values: 0 of 12 reviewed; the rest are project assumptions, not checked against a source (see docs/engineering-placeholders.md)",
     "rate_concrete_per_m3: not yet reviewed (date_checked is empty)",

@@ -1,11 +1,11 @@
 CORRIDOR: Option A (example)
   component            app           chainage (m)        BOQ total
-  Road section A       road                 0 to 1200          1207550.93 NZD ex GST
-  Bridge               bridge            1200 to 1280          1243438.13 NZD ex GST
-  Road section B       road              1280 to 2000           651929.88 NZD ex GST
+  Road section A       road                 0 to 1200          1207550.93 CUR placeholder
+  Bridge               bridge            1200 to 1280          1243438.13 CUR placeholder
+  Road section B       road              1280 to 2000           651929.88 CUR placeholder
 
 No chainage overlaps.
 
-Total BOQ: 3102918.94 NZD ex GST
+Total BOQ: 3102918.94 CUR placeholder
 
 Each app's BOQ is indicative (concept level). See each component's "Not checked" list.

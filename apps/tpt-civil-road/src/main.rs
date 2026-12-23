@@ -30,7 +30,7 @@ fn run(common: &Common, rest: &[String]) -> Result<(), String> {
     let report = build_report(&road, &standards, common.as_of()).map_err(|e| e.to_string())?;
     tpt_civil_cli::explain(common, &standards, &report.derived.formulas);
     require_out_for_pdf(common)?;
-    let basis = design_basis("road", common, tpt_civil_road::REFERENCE_NZ_TOML)?;
+    let basis = design_basis("road", common, tpt_civil_road::DEFAULT_TOML)?;
     let bytes: Vec<u8> = match common.format_or("text") {
         "text" => text_with_basis(to_text(&report), &basis).into_bytes(),
         "json" => json_bytes(&json_with_basis(to_json(&report), &basis))?,

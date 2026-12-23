@@ -12,13 +12,13 @@ Pipes
 
 Detention at outfall: 34 m3 storage, critical duration 10 min, peak inflow 0.143 m3/s, allowable outflow 0.086 m3/s
 
-Indicative BOQ (NZD ex GST)
+Indicative BOQ (CUR placeholder)
 Concrete pipe DN300                270.00 m       180.00       48600.00
 Concrete pipe DN375                280.00 m       230.00       64400.00
 Trench excavation                 1849.20 m3       40.00       73968.00
 Manholes                             5.00 each    6500.00       32500.00
 Detention pond excavation           34.33 m3       28.00         961.22
-Total (NZD ex GST)                                             220429.22
+Total (CUR placeholder)                                        220429.22
 Cost per ha                  220429.22
 
 Not checked
@@ -46,4 +46,4 @@ Warnings
   ! rate_pipe_per_m_750: not yet reviewed (date_checked is empty)
   ! rate_pipe_per_m_900: not yet reviewed (date_checked is empty)
   ! rate_pond_excavation_per_m3: not yet reviewed (date_checked is empty)
-Design basis: sha256:01c2aa06f09c149100248caba525177e2ada48aef4dd94b178fcf6cb202c34bf
+Design basis: sha256:70b8153763c2afb487dc1b443b8787f92c00a3a2ec97e9e7fc05015144ac4a18

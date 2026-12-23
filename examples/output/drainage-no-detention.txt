@@ -10,14 +10,14 @@ Pipes
   C-D          1.774    1050  0.0070    2.64     2.285     200.0
   D-O          1.917    1050  0.0112    3.34     2.896      80.0
 
-Indicative BOQ (NZD ex GST)
+Indicative BOQ (CUR placeholder)
 Concrete pipe DN600                120.00 m       450.00       54000.00
 Concrete pipe DN750                150.00 m       650.00       97500.00
 Concrete pipe DN1050               280.00 m      1150.00      322000.00
 Trench excavation                 2902.88 m3       40.00      116115.00
 Manholes                             5.00 each    6500.00       32500.00
 Detention pond excavation            0.00 m3       28.00           0.00
-Total (NZD ex GST)                                             622115.00
+Total (CUR placeholder)                                        622115.00
 Cost per ha                   62211.50
 
 Not checked
@@ -45,4 +45,4 @@ Warnings
   ! rate_pipe_per_m_750: not yet reviewed (date_checked is empty)
   ! rate_pipe_per_m_900: not yet reviewed (date_checked is empty)
   ! rate_pond_excavation_per_m3: not yet reviewed (date_checked is empty)
-Design basis: sha256:1c0ed327fd40250a4d6928b4f79b09e1b7f37aff9f4aedc39ac56aec07ca383f
+Design basis: sha256:03483178d0a86ed8ad0ae7bb2eb23e7e50efa00757925637de08d7dc13b8aeb5

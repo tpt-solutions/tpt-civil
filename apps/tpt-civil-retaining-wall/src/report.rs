@@ -451,7 +451,7 @@ mod tests {
         let rows: Vec<&str> = csv.lines().collect();
         assert_eq!(rows[0], "item,quantity,unit,rate,cost");
         assert_eq!(rows.len(), 1 + 5 + 1);
-        assert!(rows.last().unwrap().starts_with("Total (NZD ex GST),"));
+        assert!(rows.last().unwrap().starts_with("Total ("));
     }
 
     #[test]

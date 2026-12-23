@@ -1,7 +1,7 @@
 {
   "boq": {
     "cost_per_m2": 3946.0,
-    "currency": "NZD ex GST",
+    "currency": "CUR placeholder",
     "lines": [
       {
         "cost": 13530000.0,
@@ -71,7 +71,7 @@
     "length_m": 25.0,
     "total_length_m": 6150.0
   },
-  "standards": "nz_port",
+  "standards": "generic_port",
   "warnings": [
     "engineering values: 0 of 3 reviewed; the rest are project assumptions, not checked against a source (see docs/engineering-placeholders.md)",
     "rate_deck_concrete_per_m3: not yet reviewed (date_checked is empty)",

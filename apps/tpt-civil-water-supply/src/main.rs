@@ -31,11 +31,7 @@ fn run(common: &Common, rest: &[String]) -> Result<(), String> {
     let report = build(&inputs, &set, common.as_of()).map_err(|e| e.to_string())?;
     tpt_civil_cli::explain(common, &set, &report.design.formulas);
     require_out_for_pdf(common)?;
-    let basis = design_basis(
-        "water-supply",
-        common,
-        tpt_civil_water_supply::REFERENCE_NZ_TOML,
-    )?;
+    let basis = design_basis("water-supply", common, tpt_civil_water_supply::DEFAULT_TOML)?;
     let bytes: Vec<u8> = match common.format_or("text") {
         "text" => text_with_basis(to_text(&report), &basis).into_bytes(),
         "json" => json_bytes(&json_with_basis(to_json(&report), &basis))?,

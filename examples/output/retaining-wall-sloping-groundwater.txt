@@ -13,13 +13,13 @@ Derived
   earth thrust               43.24 kN/m
   ultimate thrust            84.87 kN/m
 
-Indicative BOQ (NZD ex GST)
+Indicative BOQ (CUR placeholder)
 Excavation                         431.60 m3       40.00       17264.00
-Concrete N32 (f'c = 32 MPa)         92.40 m3      450.00       41580.00
+Concrete C32 (f'c = 32 MPa)         92.40 m3      450.00       41580.00
 Formwork                           308.00 m2       65.00       20020.00
 Reinforcement                       10.16 t      2600.00       26426.40
 Subsoil drain                       40.00 m        90.00        3600.00
-Total (NZD ex GST)                                             108890.40
+Total (CUR placeholder)                                        108890.40
 Cost per m2                     707.08
 
 Not checked
@@ -41,4 +41,4 @@ Warnings
   ! rate_excavation_per_m3: not yet reviewed (date_checked is empty)
   ! rate_formwork_per_m2: not yet reviewed (date_checked is empty)
   ! rate_rebar_per_t: not yet reviewed (date_checked is empty)
-Design basis: sha256:3f278ed72944ef9784d2969f987e3047c0f91052745195527d55d990b146fd96
+Design basis: sha256:2b91b080c36b1a97b389fdf63206db01aee8d946c72ae7574d150dabde436549

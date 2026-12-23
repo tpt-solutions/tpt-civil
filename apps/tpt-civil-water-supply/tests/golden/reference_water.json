@@ -1,7 +1,7 @@
 {
   "boq": {
     "cost_per_km": 661760.0,
-    "currency": "NZD ex GST",
+    "currency": "CUR placeholder",
     "lines": [
       {
         "cost": 128000.0,
@@ -214,7 +214,7 @@
     "node": "R",
     "twl_m": 90.0
   },
-  "standards": "nz_water",
+  "standards": "generic_water",
   "warnings": [
     "engineering values: 0 of 12 reviewed; the rest are project assumptions, not checked against a source (see docs/engineering-placeholders.md)",
     "rate_excavation_per_m3: not yet reviewed (date_checked is empty)",

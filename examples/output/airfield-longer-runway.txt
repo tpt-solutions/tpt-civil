@@ -6,12 +6,12 @@ Surfaces (placeholder class thicknesses, scaled by a placeholder CBR and traffic
   Runway    medium      108000    5.0      5000   1.000         120      300         350       770
   Taxiway   light        18000    5.0      5000   1.000          80      200         250       530
 
-Indicative BOQ (NZD ex GST)
+Indicative BOQ (CUR placeholder)
 Asphalt surfacing                14400.00 m3      280.00     4032000.00
 Base course                      36000.00 m3      110.00     3960000.00
 Subbase course                   42300.00 m3       60.00     2538000.00
 Subgrade preparation            126000.00 m2        4.00      504000.00
-Total (NZD ex GST)                                           11034000.00
+Total (CUR placeholder)                                      11034000.00
 Cost per m2                      87.57
 
 Not checked
@@ -31,4 +31,4 @@ Warnings
   ! rate_airfield_base_per_m3: not yet reviewed (date_checked is empty)
   ! rate_airfield_subbase_per_m3: not yet reviewed (date_checked is empty)
   ! rate_subgrade_per_m2: not yet reviewed (date_checked is empty)
-Design basis: sha256:3c08d7fc5255c9ba90780a23962d11fe3569bec27ae441b1c6bb7b4e3c9432c5
+Design basis: sha256:a1f9b370aae63ba3b75de77829d9fd3c3a4e6b913dff5cfa1aed8b1b6b953e72

@@ -33,7 +33,7 @@ Formats: `text`, `json`, `csv`. Run `water-supply --help` for the flags.
 
 ## Standards
 
-- Reference profile: `data/reference-nz.toml`, with provenance. It is not a design basis.
+- Default profile: `data/generic-si.toml`, placeholders with provenance, not from any country's code. It is not a design basis. The NZ example is `data/reference-nz.toml`.
 - Generic profile: `data/generic-si.toml`.
 - Standard water main sizes, in millimetres, each with a rate key.
 

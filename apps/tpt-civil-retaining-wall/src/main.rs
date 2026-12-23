@@ -12,7 +12,7 @@ use tpt_civil_cli::{
     write_output, Common,
 };
 use tpt_civil_retaining_wall::report::{self, Report};
-use tpt_civil_retaining_wall::REFERENCE_NZ_TOML;
+use tpt_civil_retaining_wall::DEFAULT_TOML;
 use tpt_civil_retaining_wall::{standards_from, RawParams};
 
 const USAGE: &str = "\
@@ -111,7 +111,7 @@ fn run(common: &Common, rest: &[String]) -> Result<(), String> {
         report::build_report(raw, &set, common.as_of()).map_err(|e| e.to_string())?;
 
     tpt_civil_cli::explain(common, &set, &report.derived.formulas);
-    let basis = design_basis("retaining-wall", common, REFERENCE_NZ_TOML)?;
+    let basis = design_basis("retaining-wall", common, DEFAULT_TOML)?;
     let bytes: Vec<u8> = match format {
         Format::Text => text_with_basis(report::to_text(&report), &basis).into_bytes(),
         Format::Json => json_bytes(&json_with_basis(report::to_json(&report), &basis))?,

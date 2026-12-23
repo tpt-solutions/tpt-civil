@@ -35,7 +35,7 @@ cantilever batter are optional, and off by default.
 
 ## Standards
 
-- Reference profile: `data/reference-nz.toml`, built-in placeholders with provenance. It is not a
+- Default profile: `data/generic-si.toml`, placeholders with provenance, not from any country's code. It is not a
   design basis.
 - Generic profile: `data/generic-si.toml`, currency-neutral.
 - Use another profile with `--standards FILE`. See [docs/regions.md](../../docs/regions.md).

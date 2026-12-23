@@ -1,7 +1,7 @@
 {
   "boq": {
     "cost_per_ha": 64071.17,
-    "currency": "NZD ex GST",
+    "currency": "CUR placeholder",
     "lines": [
       {
         "cost": 54000.0,
@@ -127,7 +127,7 @@
       "velocity_ms": 3.3449203502796676
     }
   ],
-  "standards": "nz_drainage",
+  "standards": "generic_drainage",
   "warnings": [
     "engineering values: 0 of 11 reviewed; the rest are project assumptions, not checked against a source (see docs/engineering-placeholders.md)",
     "rate_excavation_per_m3: not yet reviewed (date_checked is empty)",

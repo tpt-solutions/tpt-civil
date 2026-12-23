@@ -25,7 +25,7 @@ Selected: synthetic large (curve B) (gives 37.00 m at duty)
 
 Fire flow 25.0 L/s at H1: residual -76.1 m
 
-Indicative BOQ (NZD ex GST)
+Indicative BOQ (CUR placeholder)
 Water main DN100                   800.00 m       160.00      128000.00
 Water main DN150                   750.00 m       210.00      157500.00
 Water main DN200                   300.00 m       280.00       84000.00
@@ -33,7 +33,7 @@ Trench excavation                 1635.00 m3       40.00       65400.00
 Reservoir storage                 1209.60 m3      600.00      725760.00
 Pump station                         1.00 each   45000.00       45000.00
 Pump duty                            3.51 kW     2500.00        8778.07
-Total (NZD ex GST)                                            1214438.07
+Total (CUR placeholder)                                       1214438.07
 Cost per m                     656.45
 
 Not checked
@@ -62,4 +62,4 @@ Warnings
   ! rate_water_main_per_m_450: not yet reviewed (date_checked is empty)
   ! rate_water_main_per_m_600: not yet reviewed (date_checked is empty)
   ! fire flow of 25.0 L/s at H1 cannot be delivered: residual is -76.1 m (pipes are sized for peak demand, not fire flow)
-Design basis: sha256:614947acd06821b2a253b2a154026ef8791decc52014e32dc5e1eba0203dd238
+Design basis: sha256:5b6800774d8ddcb61cbd733d3771ae0a1c12079b01a2b5f5cdb6f0fab70bcf5a

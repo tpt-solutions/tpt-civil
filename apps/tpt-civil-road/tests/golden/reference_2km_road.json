@@ -1,7 +1,7 @@
 {
   "boq": {
     "cost_per_m": 925.93,
-    "currency": "NZD ex GST",
+    "currency": "CUR placeholder",
     "lines": [
       {
         "cost": 117707.32,
@@ -89,7 +89,7 @@
     ]
   },
   "road": "Reference 2 km rural road (synthetic)",
-  "standards": "nz_road",
+  "standards": "generic_road",
   "warnings": [
     "rate_asphalt_per_m3: not yet reviewed (date_checked is empty)",
     "rate_base_per_m3: not yet reviewed (date_checked is empty)",

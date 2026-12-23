@@ -3,7 +3,7 @@ Concept-level tunnel estimate for option comparison and cost planning. Not a des
 
 Length 1130.9 m; section circular, 8.00 m internal diameter; lining 0.48 m; internal area 50.27 m2
 
-Options (NZD ex GST)
+Options (CUR placeholder)
   option                 bored m  C&C m    lining m3  open exc m3   total
   all bored               1130.9     0.0      14461            0  128047454.31
   all cut-and-cover          0.0  1130.9          0       321204   36752676.08
@@ -15,14 +15,14 @@ Method by chainage (design)
     150.0-980.0   m  bored
     980.0-1130.9  m  cut-and-cover
 
-Indicative BOQ (NZD ex GST), design option
+Indicative BOQ (CUR placeholder), design option
 Bored excavation (TBM)           55897.19 m3     1200.00    67076623.53
 Precast segmental lining         10613.66 m3     2500.00    26534142.88
 Cut-and-cover excavation         45586.36 m3       40.00     1823454.56
 Cut-and-cover reinforced box      3847.77 m3     1100.00     4232543.14
 Backfill over cut-and-cover box     26613.73 m3       30.00      798411.88
 Tunnel portals                       2.00 each  250000.00      500000.00
-Total (NZD ex GST)                                          100965175.99
+Total (CUR placeholder)                                     100965175.99
 Cost per m                   89278.63
 
 Not checked
@@ -46,4 +46,4 @@ Warnings
   ! rate_tbm_excavation_per_m3: not yet reviewed (date_checked is empty)
   ! all cut-and-cover: chainage 120-130 m: open cut depth 15.3 m exceeds 15 m
   ! mixed by cover: chainage 120-130 m: open cut depth 15.3 m exceeds 15 m
-Design basis: sha256:639a7f4d1d013a4c7db63b3e947e691f41cb6f2fd56ac2afa933e0e1b158b777
+Design basis: sha256:de35bf8bf5b3432ae28bbcc7357721ddf8b0a548a8ab3986007e6354edb76a5a

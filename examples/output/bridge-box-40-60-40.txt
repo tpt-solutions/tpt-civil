@@ -4,7 +4,7 @@ Concept-level bridge estimate for option comparison and cost planning. Not a str
 box superstructure on 3 spans, total 140.0 m, 4 supports, skew support length 12.00 m
 Depth 3.00 m; deck area 1680.0 m2; pier height 8.00 m; foundations piles
 
-Indicative BOQ (NZD ex GST)
+Indicative BOQ (CUR placeholder)
 Superstructure concrete           2184.00 m3      520.00     1135680.00
 Substructure concrete N40 (f'c = 40 MPa)       477.57 m3      520.00      248336.53
 Reinforcement                      399.24 t      2600.00     1038012.40
@@ -13,7 +13,7 @@ Formwork (soffit and pier faces)      1833.60 m2       95.00      174192.00
 Piles                              384.00 m       420.00      161280.00
 Bearings                            20.00 each    4500.00       90000.00
 Expansion joints                    24.00 m      1800.00       43200.00
-Total (NZD ex GST)                                            2890700.93
+Total (CUR placeholder)                                       2890700.93
 Cost per m2                    1720.66
 
 Not checked
@@ -36,4 +36,4 @@ Warnings
   ! rate_pile_per_m: not yet reviewed (date_checked is empty)
   ! rate_reinforcing_per_t: not yet reviewed (date_checked is empty)
   ! rate_structural_steel_per_t: not yet reviewed (date_checked is empty)
-Design basis: sha256:bb9deba0d1a241602ddbcbd7e17bf5bb7c8330abf0e053705d5d050d3aecca32
+Design basis: sha256:1da6d01fa6f75f8d57b806fd40329b0a22d3e49574ed27ab98e9f3c170e5a8f9

@@ -29,7 +29,7 @@ Flags: `--type` (the superstructure type), `--spans` (comma-separated span lengt
 
 ## Standards
 
-- Reference profile: `data/reference-nz.toml`, built-in placeholders with provenance. It is not a
+- Default profile: `data/generic-si.toml`, placeholders with provenance, not from any country's code. It is not a
   design basis.
 - Generic profile: `data/generic-si.toml`.
 - `--standards FILE` uses another profile.
