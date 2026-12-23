@@ -135,13 +135,13 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] apps/tpt-civil-water-supply: pipelines (tree from reservoir), reservoir storage, pump station (head from largest downstream deficit, power)
 - [x] Share the network model between drainage and water supply: tpt-civil-network holds the converging Network (drainage) and the outward Tree (water)
 - [x] BOQ, report, golden output for each app: drainage and water supply done (synthetic reference)
-- [~] Water supply: built: pump selection from candidate curves (curve points in the input; synthetic in the reference), PRV reduction per node, fire flow check at one node at a time, population demand helper. Placeholder values: fire flow, minimum fire residual, per-capita use. Still open: real pump curves, pressure zone design, peak factor and demand from site data.
+- [~] Water supply: built: pump selection from candidate curves (curve points in the input; synthetic in the reference), PRV reduction per node, fire flow check at one node at a time, population demand helper. Placeholder values: fire flow, minimum fire residual, per-capita use. Still open: real pump curves, pressure zone design, peak factor and demand from site data. Values are listed in docs/engineering-placeholders.md.
 
 ## Phase 5: Culverts, weirs and dams
 - [x] apps/tpt-civil-dam-culvert: culvert (single barrel sized by inlet and outlet control headwater)
 - [x] apps/tpt-civil-dam-culvert: weir (Francis crest length at design head)
 - [x] apps/tpt-civil-dam-culvert: dam (lumped volume, trapezoidal embankment, spillway head from design flood)
-- [~] Flow and headwater rules as standards files with references: coefficients are in the file but flagged as project assumptions; check against HDS-5, Francis and NZ dam guidelines
+- [~] Flow and headwater rules as standards files with references: coefficients are in the file but flagged as project assumptions; check against HDS-5, Francis and NZ dam guidelines. All values are listed in docs/engineering-placeholders.md (still unchecked).
 - [x] BOQ, report, golden output per asset (synthetic reference)
 
 ## Phase 6: Tunnels
@@ -154,7 +154,7 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 ## Phase 7: Ports, wharves and airfield pavements
 - [x] apps/tpt-civil-port: wharf deck, pile grid, fender units, in-situ dredging (concept)
 - [x] apps/tpt-civil-airfield: runway and taxiway pavement, layers from the shared tpt-civil-pavement crate (extracted from road)
-- [~] Airfield pavement design rules as a standards file: class thicknesses are PLACEHOLDERS, no CBR, traffic or cited design method yet
+- [~] Airfield pavement design rules as a standards file: class thicknesses are PLACEHOLDERS, no CBR, traffic or cited design method yet (see docs/engineering-placeholders.md)
 - [x] BOQ, report, golden output per app (synthetic reference)
 
 ## Cross-cutting (any phase)
