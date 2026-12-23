@@ -1,0 +1,12 @@
+# Wharf input file. Use it with: port --input THIS_FILE
+# Every key is optional; a missing key takes the reference wharf. Dimensions in metres.
+
+name = "My project"
+length_m = 200.0            # berth length along the face, 10 to 5000 m
+width_m = 25.0              # deck width from the face to the landward edge
+deck_thickness_m = 0.6
+pile_spacing_long_m = 5.0   # along the face
+pile_spacing_across_m = 5.0 # across the deck
+pile_length_m = 25.0        # from deck soffit to toe
+dredge_depth_m = 8.0        # design depth below chart datum at the berth
+seabed_m = 4.0              # existing seabed below chart datum; dredging is the cut below this

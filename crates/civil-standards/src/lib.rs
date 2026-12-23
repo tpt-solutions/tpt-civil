@@ -7,7 +7,8 @@
 
 mod date;
 
-use std::collections::BTreeMap;
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -34,6 +35,9 @@ pub struct StandardsSet {
     pub meta: BTreeMap<String, String>,
     #[serde(default)]
     pub values: BTreeMap<String, Provenanced>,
+    /// Keys read through `provenanced` (and so `value`) since the set was loaded, for `explain`.
+    #[serde(skip)]
+    reads: RefCell<BTreeSet<String>>,
 }
 
 #[derive(Debug, Error)]
@@ -99,9 +103,52 @@ impl StandardsSet {
 
     /// Value with provenance by key.
     pub fn provenanced(&self, key: &str) -> Result<&Provenanced, StandardsError> {
-        self.values.get(key).ok_or_else(|| StandardsError::Missing {
-            key: key.to_string(),
-        })
+        let p = self
+            .values
+            .get(key)
+            .ok_or_else(|| StandardsError::Missing {
+                key: key.to_string(),
+            })?;
+        self.reads.borrow_mut().insert(key.to_string());
+        Ok(p)
+    }
+
+    /// What the run used: each value read so far, with its unit and provenance. Written to
+    /// stderr by `--explain`. Values the model never reads are left out.
+    pub fn explain(&self) -> String {
+        let reads = self.reads.borrow();
+        let mut s = format!(
+            "Standards values used (region {}, {}):\n",
+            self.region(),
+            self.currency_label()
+        );
+        if reads.is_empty() {
+            s.push_str("  none\n");
+        }
+        for key in reads.iter() {
+            if let Some(p) = self.values.get(key) {
+                let checked = if p.date_checked.is_empty() {
+                    "not reviewed".to_string()
+                } else {
+                    format!("checked {}", p.date_checked)
+                };
+                let clause = if p.clause.is_empty() {
+                    String::new()
+                } else {
+                    format!("; {}", p.clause)
+                };
+                let unit = if p.unit.is_empty() || p.unit == "-" {
+                    String::new()
+                } else {
+                    format!(" {}", p.unit)
+                };
+                s.push_str(&format!(
+                    "  {key} = {}{unit}  [{}{clause}; {checked}]\n",
+                    p.value, p.source
+                ));
+            }
+        }
+        s
     }
 
     /// Currency and tax basis for printing, from the profile's `currency` and `tax_label`
@@ -263,5 +310,51 @@ date_checked = ""
         let fresh_today = Date::parse("2025-07-01").unwrap();
         let w2 = stale_warnings(&set, "rate_", fresh_today);
         assert!(!w2.iter().any(|s| s.starts_with("rate_a")));
+    }
+}
+
+#[cfg(test)]
+mod explain_tests {
+    use super::*;
+
+    const PROFILE: &str = r#"
+[meta]
+region = "NZ"
+currency = "NZD"
+tax_label = "ex GST"
+
+[values.rate_used]
+value = 450.0
+unit = "NZD/m3"
+source = "Supplier quote"
+clause = "Q-17"
+date_checked = "2026-01-10"
+
+[values.rate_unused]
+value = 9.0
+unit = "NZD/m3"
+source = "project assumption"
+clause = "placeholder"
+"#;
+
+    #[test]
+    fn explain_lists_only_the_values_that_were_read() {
+        let set = StandardsSet::from_toml_str(PROFILE).unwrap();
+        assert!(set.explain().contains("  none"));
+        set.value("rate_used").unwrap();
+        let text = set.explain();
+        assert!(text.contains("rate_used = 450 NZD/m3"), "{text}");
+        assert!(
+            text.contains("Supplier quote; Q-17; checked 2026-01-10"),
+            "{text}"
+        );
+        assert!(!text.contains("rate_unused"), "{text}");
+    }
+
+    #[test]
+    fn a_value_never_reviewed_says_so() {
+        let set = StandardsSet::from_toml_str(PROFILE).unwrap();
+        set.value("rate_unused").unwrap();
+        assert!(set.explain().contains("not reviewed"));
     }
 }

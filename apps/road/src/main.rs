@@ -5,7 +5,7 @@
 
 use std::process::ExitCode;
 
-use civil_cli::{json_bytes, main_with, reject_extra, write_output, Common};
+use civil_cli::{json_bytes, main_with, read_text, reject_extra, write_output, Common};
 use road::{boq_csv, build_report, standards_from, to_json, to_text, RoadInputs};
 
 const USAGE: &str = "\
@@ -17,10 +17,14 @@ USAGE:
   text (default) and json go to stdout unless --out is given. csv is the BOQ.";
 
 fn run(common: &Common, rest: &[String]) -> Result<(), String> {
-    reject_extra(common, rest)?;
-    let road = RoadInputs::reference_rural_2km().map_err(|e| e.to_string())?;
+    reject_extra(rest)?;
+    let road = match &common.input {
+        Some(path) => road::input_file::from_toml_str(&read_text(path)?)?,
+        None => RoadInputs::reference_rural_2km().map_err(|e| e.to_string())?,
+    };
     let standards = standards_from(common.standards.as_deref()).map_err(|e| e.to_string())?;
     let report = build_report(&road, &standards, common.as_of()).map_err(|e| e.to_string())?;
+    civil_cli::explain(common, &standards);
     let bytes: Vec<u8> = match common.format_or("text") {
         "text" => to_text(&report).into_bytes(),
         "json" => json_bytes(&to_json(&report))?,

@@ -1,0 +1,92 @@
+# Tunnel input file. Use it with: tunnel --input THIS_FILE
+# Every key is optional; a missing key takes the reference 1.1 km tunnel. Lists given here replace
+# the reference lists. The grade line must total the alignment length (within 0.5 m).
+# --ground and --survey on the command line still replace the ground after this file.
+
+name = "My project"
+interval_m = 10.0           # chainage step for quantities, m
+
+[alignment]
+start_x_m = 0.0
+start_y_m = 0.0
+heading_deg = 0.0
+elements = [
+    { tangent_m = 600.0 },
+    { radius_m = 250.0, deflection_deg = 30.0 },
+    { tangent_m = 400.0 },
+]
+
+# Tunnel axis (centreline) elevation: chainage, elevation, and vertical curve length (0 for none).
+[[grade]]
+chainage_m = 0.0
+elevation_m = 45.0
+curve_length_m = 0.0
+
+[[grade]]
+chainage_m = 800.0
+elevation_m = 30.0
+curve_length_m = 0.0
+
+[[grade]]
+chainage_m = 1130.8996938995747
+elevation_m = 34.0
+curve_length_m = 0.0
+
+# Existing ground: chainage and elevation, in chainage order.
+[[ground]]
+chainage_m = 0.0
+elevation_m = 50.0
+
+[[ground]]
+chainage_m = 100.0
+elevation_m = 52.0
+
+[[ground]]
+chainage_m = 200.0
+elevation_m = 58.0
+
+[[ground]]
+chainage_m = 300.0
+elevation_m = 63.0
+
+[[ground]]
+chainage_m = 400.0
+elevation_m = 68.0
+
+[[ground]]
+chainage_m = 500.0
+elevation_m = 70.0
+
+[[ground]]
+chainage_m = 600.0
+elevation_m = 66.0
+
+[[ground]]
+chainage_m = 700.0
+elevation_m = 62.0
+
+[[ground]]
+chainage_m = 800.0
+elevation_m = 55.0
+
+[[ground]]
+chainage_m = 900.0
+elevation_m = 48.0
+
+[[ground]]
+chainage_m = 1000.0
+elevation_m = 44.0
+
+[[ground]]
+chainage_m = 1100.0
+elevation_m = 42.0
+
+[[ground]]
+chainage_m = 1130.8996938995747
+elevation_m = 41.5
+
+# The shape: circular (diameter_m) or horseshoe (width_m, height_m). Internal dimensions, metres.
+[shape]
+type = "horseshoe"
+width_m = 6.0
+height_m = 6.5

@@ -6,6 +6,7 @@
 //! for all pipe; pump head equals the largest deficit below it (no pump curve, no pressure
 //! management); no fire flow; no pressure transients. Concept level only.
 
+pub mod input_file;
 use std::collections::BTreeMap;
 
 use civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};

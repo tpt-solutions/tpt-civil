@@ -20,5 +20,6 @@ civil-boq = { path = "../../crates/civil-boq" }
 civil-pavement = { path = "../../crates/civil-pavement" }
 civil-output = { path = "../../crates/civil-output" }
 civil-cli = { path = "../../crates/civil-cli" }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 thiserror = "2.0.21"

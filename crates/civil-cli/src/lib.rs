@@ -19,13 +19,8 @@ use std::process::ExitCode;
 
 use civil_standards::Date;
 
-/// Error if the app received arguments it does not take (apps with no inputs of their own).
-pub fn reject_extra(common: &Common, rest: &[String]) -> Result<(), String> {
-    if common.input.is_some() {
-        return Err(
-            "this app does not read --input files yet; use its own flags, see --help".into(),
-        );
-    }
+/// Error if the app received arguments it does not take.
+pub fn reject_extra(rest: &[String]) -> Result<(), String> {
     match rest.first() {
         None => Ok(()),
         Some(arg) => Err(format!("unknown option '{arg}'; see --help")),
@@ -46,6 +41,7 @@ COMMON OPTIONS:
   --out FILE         write to FILE instead of stdout
   --standards FILE   region profile to price and check against (default: the reference profile)
   --as-of DATE       report date, YYYY-MM-DD (default: today, UTC). Fix it for reproducible output
+  --explain          list the standards values used, with their sources, on stderr
   -h, --help         show this help";
 
 /// The common flags, plus the app's own arguments in their original order.
@@ -56,6 +52,8 @@ pub struct Common {
     pub standards: Option<PathBuf>,
     pub input: Option<PathBuf>,
     pub as_of: Option<Date>,
+    /// `--explain`: write the standards values the run used to stderr.
+    pub explain: bool,
     /// Arguments the app must parse itself. A flag's value stays with the flag.
     pub rest: Vec<String>,
 }
@@ -92,6 +90,11 @@ pub fn split(args: &[String]) -> Result<Parsed, String> {
             Some((n, v)) if n.starts_with("--") => (n, Some(v.to_string())),
             _ => (arg, None),
         };
+        if name == "--explain" {
+            c.explain = true;
+            i += 1;
+            continue;
+        }
         if !matches!(
             name,
             "--format" | "--out" | "--standards" | "--input" | "--as-of"
@@ -146,9 +149,22 @@ pub fn write_output(bytes: &[u8], out: Option<&Path>) -> Result<(), String> {
     }
 }
 
+/// `--explain`: print the standards values the run read, with their provenance, to stderr.
+/// Stderr, so that stdout stays a clean report in every format.
+pub fn explain(common: &Common, set: &civil_standards::StandardsSet) {
+    if common.explain {
+        eprintln!("{}", set.explain());
+    }
+}
+
 /// Read an `--input` file as text.
 pub fn read_text(path: &Path) -> Result<String, String> {
     fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))
+}
+
+/// Parse an `--input` file into the app's raw type. Errors name the file's problem.
+pub fn parse_toml<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, String> {
+    toml::from_str(text).map_err(|e| format!("input file: {e}"))
 }
 
 /// Parse a number for a named flag, with a message that names it.
@@ -236,5 +252,20 @@ mod tests {
         };
         assert_eq!(fixed.as_of(), Date::parse("2025-01-02").unwrap());
         assert_eq!(Common::default().format_or("text"), "text");
+    }
+}
+
+#[cfg(test)]
+mod explain_flag_tests {
+    use super::*;
+
+    #[test]
+    fn explain_is_a_switch_and_takes_no_value() {
+        let args: Vec<String> = ["--explain", "--height", "3"].map(String::from).to_vec();
+        let Parsed::Run(c) = split(&args).unwrap() else {
+            panic!("expected a run");
+        };
+        assert!(c.explain);
+        assert_eq!(c.rest, vec!["--height".to_string(), "3".to_string()]);
     }
 }

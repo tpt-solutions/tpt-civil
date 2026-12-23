@@ -1,0 +1,92 @@
+# Water supply input file. Use it with: water-supply --input THIS_FILE
+# Every key is optional. The nodes, links, demands and pump_curves lists, if given, replace the
+# reference lists as a whole. The network is a tree from the reservoir (the first node is the
+# reservoir). Levels in metres, flows in L/s for demands and m3/s for pump curves.
+
+name = "My project"
+reservoir_twl_m = 90.0    # top water level of the reservoir
+pump_at = "J1"            # node where the pump station lifts water downstream
+
+[[nodes]]
+id = "R"
+ground_m = 70.0
+invert_m = 68.8
+
+[[nodes]]
+id = "J1"
+ground_m = 66.0
+invert_m = 64.8
+
+[[nodes]]
+id = "N1"
+ground_m = 60.0
+invert_m = 58.8
+
+[[nodes]]
+id = "N2"
+ground_m = 58.0
+invert_m = 56.8
+
+[[nodes]]
+id = "N3"
+ground_m = 62.0
+invert_m = 60.8
+
+[[nodes]]
+id = "H1"
+ground_m = 85.0
+invert_m = 83.8
+
+[[links]]
+id = "R-J1"
+from = "R"
+to = "J1"
+length_m = 300.0
+
+[[links]]
+id = "J1-N1"
+from = "J1"
+to = "N1"
+length_m = 400.0
+
+[[links]]
+id = "J1-N2"
+from = "J1"
+to = "N2"
+length_m = 350.0
+
+[[links]]
+id = "N1-N3"
+from = "N1"
+to = "N3"
+length_m = 200.0
+
+[[links]]
+id = "J1-H1"
+from = "J1"
+to = "H1"
+length_m = 600.0
+
+[[demands]]
+node = "N1"
+avg_lps = 5.0
+
+[[demands]]
+node = "N2"
+avg_lps = 4.0
+
+[[demands]]
+node = "N3"
+avg_lps = 3.0
+
+[[demands]]
+node = "H1"
+avg_lps = 2.0
+
+[[pump_curves]]
+name = "synthetic small (curve A)"
+points = [[0.0, 40.0], [0.010, 32.0], [0.020, 20.0]]
+
+[[pump_curves]]
+name = "synthetic large (curve B)"
+points = [[0.0, 60.0], [0.015, 50.0], [0.030, 35.0]]

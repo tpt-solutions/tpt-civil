@@ -53,12 +53,12 @@ fn ground_flags(rest: &[String]) -> Result<(Option<PathBuf>, Option<PathBuf>), S
 }
 
 fn run(common: &Common, rest: &[String]) -> Result<(), String> {
-    if common.input.is_some() {
-        return Err("tunnel does not read --input files yet; use --ground or --survey".into());
-    }
     let (ground, survey) = ground_flags(rest)?;
     let set = standards_from(common.standards.as_deref()).map_err(|e| e.to_string())?;
-    let mut inputs = TunnelInputs::reference().map_err(|e| e.to_string())?;
+    let mut inputs = match &common.input {
+        Some(path) => tunnel::input_file::from_toml_str(&read_text(path)?)?,
+        None => TunnelInputs::reference().map_err(|e| e.to_string())?,
+    };
     if let Some(path) = survey.as_ref().or(ground.as_ref()) {
         let text = read_text(path)?;
         let points = if survey.is_some() {
@@ -69,6 +69,7 @@ fn run(common: &Common, rest: &[String]) -> Result<(), String> {
         inputs.ground = GroundProfile::new(&points).map_err(|e| e.to_string())?;
     }
     let report = build(&inputs, &set, common.as_of()).map_err(|e| e.to_string())?;
+    civil_cli::explain(common, &set);
     let bytes: Vec<u8> = match common.format_or("text") {
         "text" => to_text(&report).into_bytes(),
         "json" => json_bytes(&to_json(&report))?,

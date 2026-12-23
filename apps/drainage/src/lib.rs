@@ -5,6 +5,7 @@
 //! concentration iteration); full-bore capacity; placeholder IDF curve; level-free cover check
 //! only at upstream ends. Concept level only.
 
+pub mod input_file;
 use civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use civil_core::validate::check_range;
 use civil_core::ValidationError;

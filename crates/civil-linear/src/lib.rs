@@ -2,6 +2,7 @@
 //! and earthworks quantities per chainage interval. Concept level; not a design check.
 
 pub mod horizontal;
+pub mod input;
 pub mod quantities;
 pub mod section;
 pub mod vertical;

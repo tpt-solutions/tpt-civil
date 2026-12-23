@@ -3,6 +3,7 @@
 //! allowances, and an indicative BOQ. Concept level only: no pavement design, no
 //! sight-distance or superelevation check, no drainage sizing.
 
+pub mod input_file;
 use civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
 use civil_core::validate::check_range;
 use civil_core::ValidationError;

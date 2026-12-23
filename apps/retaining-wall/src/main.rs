@@ -106,6 +106,7 @@ fn run(common: &Common, rest: &[String]) -> Result<(), String> {
     let report: Report =
         report::build_report(raw, &set, common.as_of()).map_err(|e| e.to_string())?;
 
+    civil_cli::explain(common, &set);
     let bytes: Vec<u8> = match format {
         Format::Text => report::to_text(&report).into_bytes(),
         Format::Json => {
@@ -130,6 +131,16 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_starter_file_parses_to_the_default_wall() {
+        let raw = RawParams::from_toml_str(include_str!("../data/input-template.toml")).unwrap();
+        assert_eq!(raw.wall_type.as_deref(), Some("cantilever"));
+        assert_eq!(raw.height_m, Some(3.0));
+        assert_eq!(raw.length_m, Some(30.0));
+        assert_eq!(raw.surcharge_kpa, Some(10.0));
+        assert_eq!(raw.backfill_slope_deg, None);
+    }
+
     use super::*;
 
     fn args(s: &str) -> Vec<String> {

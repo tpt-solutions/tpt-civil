@@ -5,6 +5,7 @@
 //!   span -> superstructure -> substructure -> bearings -> BOQ.
 //! Concept level only. Loads, stability, bearing capacity, seismic and durability are NOT checked.
 
+pub mod input_file;
 use std::collections::BTreeMap;
 use std::f64::consts::PI;
 

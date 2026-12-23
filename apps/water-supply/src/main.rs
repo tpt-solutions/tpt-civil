@@ -5,7 +5,8 @@
 
 use std::process::ExitCode;
 
-use civil_cli::{json_bytes, main_with, reject_extra, write_output, Common};
+use civil_cli::{json_bytes, main_with, read_text, reject_extra, write_output, Common};
+use water_supply::input_file;
 use water_supply::{boq_csv, build, standards_from, to_json, to_text, WaterInputs};
 
 const USAGE: &str = "\
@@ -17,10 +18,14 @@ USAGE:
   text (default) and json go to stdout unless --out is given. csv is the BOQ.";
 
 fn run(common: &Common, rest: &[String]) -> Result<(), String> {
-    reject_extra(common, rest)?;
+    reject_extra(rest)?;
     let set = standards_from(common.standards.as_deref()).map_err(|e| e.to_string())?;
-    let report =
-        build(&WaterInputs::reference(), &set, common.as_of()).map_err(|e| e.to_string())?;
+    let inputs = match &common.input {
+        Some(path) => input_file::from_toml_str(&read_text(path)?)?,
+        None => WaterInputs::reference(),
+    };
+    let report = build(&inputs, &set, common.as_of()).map_err(|e| e.to_string())?;
+    civil_cli::explain(common, &set);
     let bytes: Vec<u8> = match common.format_or("text") {
         "text" => to_text(&report).into_bytes(),
         "json" => json_bytes(&to_json(&report))?,

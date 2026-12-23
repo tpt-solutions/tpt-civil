@@ -10,6 +10,7 @@
 
 pub mod culvert;
 pub mod dam;
+pub mod input_file;
 pub mod weir;
 
 use std::collections::BTreeMap;

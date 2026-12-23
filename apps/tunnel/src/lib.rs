@@ -7,6 +7,7 @@
 //! thickness from a span rule, not a ground load check; quantities by segment midpoint; cover
 //! to crown only, with no ground classes, groundwater or settlement. Concept level only.
 
+pub mod input_file;
 use std::collections::BTreeMap;
 use std::f64::consts::PI;
 

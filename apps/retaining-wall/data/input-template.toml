@@ -1,0 +1,13 @@
+# Retaining wall input file. Use it with: retaining-wall --input THIS_FILE
+# Every key is optional; a missing key takes its default. Unknown keys are an error.
+# Ranges: height 0.5 to 12 m, length 1 to 5000 m, surcharge 0 to 50 kPa,
+# backfill slope 0 to 20 degrees, batter 0 to 10% of height.
+
+wall_type = "cantilever"    # "cantilever" or "gravity"
+height_m = 3.0              # retained height, m
+length_m = 30.0             # wall length, m
+surcharge_kpa = 10.0        # live surcharge behind the wall, kPa
+
+# backfill_slope_deg = 0.0   # slope of the retained ground above level, degrees
+# water_table_depth_m = 1.5  # depth from the retained ground to the water table, m
+# batter_m = 0.0             # front batter of a cantilever stem, m

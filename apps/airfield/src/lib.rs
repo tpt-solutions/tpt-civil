@@ -5,6 +5,7 @@
 //! The class table is a placeholder, not a design: no CBR, traffic, or aircraft loading is
 //! applied. Concept level only.
 
+pub mod input_file;
 use std::collections::BTreeMap;
 
 use civil_boq::{build_boq, Boq, BoqError, BoqInput, RateCatalogue};
@@ -109,7 +110,7 @@ impl RateCatalogue for Std {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Deserialize)]
 pub struct Surface {
     pub name: String,
     pub length_m: f64,

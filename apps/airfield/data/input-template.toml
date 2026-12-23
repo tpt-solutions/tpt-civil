@@ -1,0 +1,17 @@
+# Airfield pavement input file. Use it with: airfield --input THIS_FILE
+# A [[surfaces]] table replaces the whole reference list. class is the aircraft class used by
+# the layer thickness table in the standards file (for example light, medium).
+
+name = "My project"
+
+[[surfaces]]
+name = "Runway"
+length_m = 1800.0
+width_m = 30.0
+class = "medium"
+
+[[surfaces]]
+name = "Taxiway"
+length_m = 1200.0
+width_m = 15.0
+class = "light"

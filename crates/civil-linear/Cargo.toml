@@ -7,4 +7,5 @@ publish.workspace = true
 
 [dependencies]
 civil-core = { path = "../civil-core" }
+serde = { version = "1.0.230", features = ["derive"] }
 thiserror = "2.0.21"

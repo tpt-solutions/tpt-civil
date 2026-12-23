@@ -1,0 +1,13 @@
+# Bridge input file. Use it with: bridge --input THIS_FILE
+# Every key is optional; a missing key takes the reference 3-span beam bridge.
+# Command-line flags, if given, override this file.
+
+name = "My project"
+type = "beam"                 # slab, beam, box, truss, arch or cable
+spans = [30.0, 40.0, 30.0]    # span lengths, m; 1 to 12 spans, each 1 to 500 m
+skew_deg = 0.0                # -45 to 45 degrees
+deck_width_m = 10.5           # 4 to 30 m
+clearance_m = 5.0             # soffit to ground or water, 0 to 30 m
+column_width_m = 1.2          # square column, 0.6 to 3 m
+foundation = "piles"          # piles or pads
+pile_length_m = 12.0          # 3 to 40 m

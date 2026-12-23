@@ -1,0 +1,146 @@
+# Rural road input file. Use it with: road --input THIS_FILE
+# Every key is optional; a missing key takes the reference 2 km road. Each list given here
+# replaces the reference list as a whole. Chainages in metres; the alignment must total the same
+# length as the vertical profile (within 0.5 m), and the ground must cover the profile.
+
+name = "My project"
+interval_m = 20.0            # earthworks interval, m
+
+[alignment]
+start_x_m = 0.0
+start_y_m = 0.0
+heading_deg = 0.0
+# Each element is a tangent (tangent_m) or a curve (radius_m with deflection_deg, positive left).
+elements = [
+    { tangent_m = 700.0 },
+    { radius_m = 300.0, deflection_deg = 40.0 },
+    { tangent_m = 1090.5605 },
+]
+
+# Points of intersection of the vertical profile: chainage, elevation, and the length of the
+# vertical curve centred on that point (0 for none; ignored at the first and last PVI).
+[[vertical]]
+chainage_m = 0.0
+elevation_m = 50.5
+curve_length_m = 0.0
+
+[[vertical]]
+chainage_m = 500.0
+elevation_m = 51.0
+curve_length_m = 80.0
+
+[[vertical]]
+chainage_m = 1000.0
+elevation_m = 50.0
+curve_length_m = 100.0
+
+[[vertical]]
+chainage_m = 1500.0
+elevation_m = 51.5
+curve_length_m = 120.0
+
+[[vertical]]
+chainage_m = 2000.0
+elevation_m = 50.0
+curve_length_m = 0.0
+
+# Existing ground: chainage and elevation, in chainage order, from 0 to the profile end.
+[[ground]]
+chainage_m = 0.0
+elevation_m = 50.0
+
+[[ground]]
+chainage_m = 100.0
+elevation_m = 50.8
+
+[[ground]]
+chainage_m = 200.0
+elevation_m = 51.9
+
+[[ground]]
+chainage_m = 300.0
+elevation_m = 52.4
+
+[[ground]]
+chainage_m = 400.0
+elevation_m = 51.7
+
+[[ground]]
+chainage_m = 500.0
+elevation_m = 50.9
+
+[[ground]]
+chainage_m = 600.0
+elevation_m = 50.2
+
+[[ground]]
+chainage_m = 700.0
+elevation_m = 49.1
+
+[[ground]]
+chainage_m = 800.0
+elevation_m = 48.6
+
+[[ground]]
+chainage_m = 900.0
+elevation_m = 49.5
+
+[[ground]]
+chainage_m = 1000.0
+elevation_m = 50.6
+
+[[ground]]
+chainage_m = 1100.0
+elevation_m = 51.4
+
+[[ground]]
+chainage_m = 1200.0
+elevation_m = 52.2
+
+[[ground]]
+chainage_m = 1300.0
+elevation_m = 52.0
+
+[[ground]]
+chainage_m = 1400.0
+elevation_m = 51.1
+
+[[ground]]
+chainage_m = 1500.0
+elevation_m = 50.4
+
+[[ground]]
+chainage_m = 1600.0
+elevation_m = 49.7
+
+[[ground]]
+chainage_m = 1700.0
+elevation_m = 48.8
+
+[[ground]]
+chainage_m = 1800.0
+elevation_m = 48.9
+
+[[ground]]
+chainage_m = 1900.0
+elevation_m = 49.6
+
+[[ground]]
+chainage_m = 2000.0
+elevation_m = 50.5
+
+# Cross-section templates from a chainage onward. One template here: two lanes, 3.5 m wide,
+# 1.5 m shoulders, batters of 2 horizontal to 1 vertical in cut and fill.
+[[templates]]
+from_m = 0.0
+lanes = 2
+lane_width_m = 3.5
+shoulder_m = 1.5
+cut_batter_h_per_v = 2.0
+fill_batter_h_per_v = 2.0
+
+# Pavement layer thicknesses, mm.
+[layers]
+asphalt_mm = 100.0
+base_mm = 250.0
+subbase_mm = 300.0

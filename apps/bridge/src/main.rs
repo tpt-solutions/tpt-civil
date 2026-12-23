@@ -8,7 +8,7 @@ use std::process::ExitCode;
 use bridge::{
     boq_csv, build, standards_from, to_json, to_text, BridgeInputs, Foundation, SuperType,
 };
-use civil_cli::{json_bytes, main_with, parse_num, write_output, Common};
+use civil_cli::{json_bytes, main_with, parse_num, read_text, write_output, Common};
 
 const USAGE: &str = "\
 bridge: concept-level road bridge estimate (not a structural design)
@@ -72,15 +72,18 @@ fn apply_flags(inputs: &mut BridgeInputs, rest: &[String]) -> Result<bool, Strin
 }
 
 fn run(common: &Common, rest: &[String]) -> Result<(), String> {
-    if common.input.is_some() {
-        return Err("bridge does not read --input files yet; use its flags, see --help".into());
-    }
-    let mut inputs = BridgeInputs::reference_three_span_beam();
-    if apply_flags(&mut inputs, rest)? {
+    let mut inputs = match &common.input {
+        Some(path) => bridge::input_file::from_toml_str(&read_text(path)?)?,
+        None => BridgeInputs::reference_three_span_beam(),
+    };
+    // Flags override the file. Without a file, a bridge given by flags is named as custom.
+    let flags_given = apply_flags(&mut inputs, rest)?;
+    if flags_given && common.input.is_none() {
         inputs.name = "Custom bridge".into();
     }
     let set = standards_from(common.standards.as_deref()).map_err(|e| e.to_string())?;
     let model = build(&inputs, &set, common.as_of()).map_err(|e| e.to_string())?;
+    civil_cli::explain(common, &set);
     let bytes: Vec<u8> = match common.format_or("text") {
         "text" => to_text(&model).into_bytes(),
         "json" => json_bytes(&to_json(&model))?,
