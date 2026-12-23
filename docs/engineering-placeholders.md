@@ -1,7 +1,11 @@
 # Engineering placeholders
 
 Every engineering value in the reference profiles, with its current value and what would replace it.
-Generated from `apps/tpt-civil-*/data/reference-nz.toml`; regenerate it when a value changes.
+Hand-maintained: there is no generator in the repo. Update this file with any change to the values
+in `apps/tpt-civil-*/data/reference-nz.toml` (and the input templates listed below). On 2026-12-24 all
+117 non-rate values in the reference profiles were compared with this file, and all match.
+
+The defaults stay in place until an engineer supplies values. See [engineer-review.md](engineer-review.md) for how to supply a profile, and how reports show what has been reviewed.
 
 **None of these values is checked.** They are rough, plausible numbers chosen so the models run and
 the reports show sensible shapes. Each one is labelled `project assumption` with an empty
@@ -26,6 +30,39 @@ Rates (all `rate_*` values) are not listed here. They are rough 2026 NZD figures
 need a dated source before use; the stale-rate warning shows until one is entered.
 
 
+
+## Review pass, 2026-12-24
+
+This is a desk check of the placeholders against published sources where I could reach them. It is
+not an engineering review, and no value below is marked as checked.
+
+What was checked:
+- Values: every non-rate value in the nine reference profiles matches the tables here.
+- Rankine active coefficient at phi' = 30 deg: (1 - sin 30) / (1 + sin 30) = 0.333. Matches `active_earth_coefficient_ka`.
+- Francis weir: Q = 1.84 (L - 0.1 n H) H^1.5 in SI, with 0.1 per contracted end. The code (`weir.rs`, `capacity_m3s`) uses the same form, and `cargo test -p tpt-civil-dam-culvert` passes. The 1.84 and 0.1 values are the textbook SI constants, not checked against a specific edition.
+
+Problems found (to fix or to decide):
+1. **Culvert inlet control does not match HDS-5 as written.** The `culvert_weir_cw` row gives Q = Cw D H^1.5 and says "check HDS-5". HDS-5 does not present unsubmerged inlet control in that form. It uses the K, M, c and Y regression coefficients (HDS-5 appendix, Table 17), with Ku = 1.811 in SI. The code (`apps/tpt-civil-dam-culvert/src/culvert.rs`, `inlet_headwater_m`) is a simple switch: weir flow Q = Cw D H^1.5 at low head, orifice flow above `culvert_transition_hd`. That is a generic weir/orifice model, not HDS-5. HDS-5 form 2 unsubmerged inlet control (the FHWA box culvert report, figure 14) is HW_i/D = K (Ku Q / (A D^0.5))^M, with Ku = 1.811 in SI, and K and M set per inlet shape in its Table 17. The exponent differs by shape (0.667 for the box culverts). **Done 2026-12-24:** the model is now labelled as the simplified weir/orifice model in the profiles, the `--explain` text and the module docs. The numbers are unchanged. Replacing it with the HDS-5 form needs the K and M table values, which an engineer must supply. Sources: [FHWA HDS-5, chapter 3](https://www.fhwa.dot.gov/publications/research/infrastructure/hydraulics/06138/chapt3.cfm) and the [HDS-5 appendix](https://www.fhwa.dot.gov/publications/research/infrastructure/hydraulics/06138/appendc.cfm). The K, M values for circular inlets were not retrieved; they need the HDS-5 tables.
+2. **Drainage IDF.** The `idf_*` values are placeholders. The NZ source to use is NIWA's High Intensity Rainfall Design System (HIRDS v4), or the council's own IDF. Check the licence before commercial use: a search result says the HIRDS data is CC-BY-NC 4.0. NIWA merged into Earth Sciences New Zealand on 1 July 2025, so the hosting URL may have moved. Source: [HIRDS](https://www.niwa.co.nz/software/hirds).
+3. **Same name, two meanings.** `max_velocity_ms` is 6.0 in the culvert profile and 2.5 in the water supply profile. The profiles are separate, so the numbers are not wrong, but the names are confusing in `--explain` and diff output. Renaming would change output keys, so it is left for a deliberate change.
+4. **Road was missing from this table.** Its pavement layers, shoulder and batters are placeholders in `apps/tpt-civil-road/data/input-template.toml`. They are listed below.
+5. **Header.** The old "generated from" line was wrong. There is no generator in the repo.
+
+Not checked in this pass: the load factor 1.35 (AS/NZS 1170.0), the water supply limits and peak factor
+(NZS 4404), the pump and fire-flow values, the dam slopes and crest, the bridge rules of thumb, and every
+rate. These need an engineer with the clause in hand.
+
+### Road (inputs, `apps/tpt-civil-road/data/input-template.toml`)
+
+These are inputs in the template, not standards values. Rates are not listed here.
+
+| Key | Value | Unit | What the file says |
+|---|---|---|---|
+| `layers.asphalt_mm` | 100.0 | mm | asphalt surfacing thickness, placeholder; set by the road authority's pavement design method |
+| `layers.base_mm` | 250.0 | mm | granular base thickness, placeholder |
+| `layers.subbase_mm` | 300.0 | mm | granular subbase thickness, placeholder |
+| `shoulder_m` | 1.5 | m | shoulder width, placeholder |
+| `cut_batter_h_per_v` / `fill_batter_h_per_v` | 2.0 | H:V | cut and fill batters, placeholder |
 
 ### Airfield pavement (`apps/tpt-civil-airfield/data/reference-nz.toml`)
 
@@ -166,13 +203,6 @@ need a dated source before use; the stale-rate warning shows until one is entere
 | `gravity_top_width_m` | 0.3 | m | gravity wall top width |
 | `excavation_width_allowance_m` | 0.5 | m | working space added to the base width |
 | `excavation_depth_allowance_m` | 0.3 | m | over-excavation added to the wall height |
-
-### Road (`apps/tpt-civil-road/data/reference-nz.toml`)
-
-0 engineering values, none reviewed.
-
-| Key | Value | Unit | What the file says |
-|---|---|---|---|
 
 ### Tunnel (`apps/tpt-civil-tunnel/data/reference-nz.toml`)
 
