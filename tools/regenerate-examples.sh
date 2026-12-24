@@ -2,7 +2,7 @@
 # Regenerate every report in examples/output/ from the inputs in examples/.
 # All reports use --as-of 2026-12-23, so a run with no code change gives identical files.
 # Run from the repository root:  tools/regenerate-examples.sh
-# CI runs this on each pull request and comments with the diff if anything changed.
+# CI (reports.yml) runs this on each push to master and fails if anything changed.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

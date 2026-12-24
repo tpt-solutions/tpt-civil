@@ -1,9 +1,13 @@
 name: Report diff
 
-# Regenerates examples/output on each pull request. If any report changed, the diff is posted as
-# a pull request comment and the check fails, so the change is reviewed on purpose.
+# Regenerates examples/output on each push to master and on manual runs. If any report changed,
+# the diff is printed in the job log and the run fails, so a code change that alters the example
+# reports is either regenerated on purpose (tools/regenerate-examples.sh) or fixed. Pull requests
+# are not accepted (see CONTRIBUTING.md), so this does not run on them.
 on:
-  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -32,38 +36,6 @@ jobs:
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Post diff as a comment
-        if: steps.diff.outputs.changed == 'true'
-        # Pull requests from forks get a read-only token, so this step may fail there. The check
-        # still fails below and the diff is in the job log.
-        continue-on-error: true
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const path = `${process.env.RUNNER_TEMP}/report.diff`;
-            let diff = fs.readFileSync(path, 'utf8');
-            const max = 60000;
-            if (diff.length > max) {
-              diff = diff.slice(0, max) + '\n... (truncated; see the job log or run tools/regenerate-examples.sh)';
-            }
-            const body = [
-              '### Example reports changed',
-              '',
-              'Regenerating `examples/output` with this change gives different reports. If the change is',
-              'intended, update the reports in this pull request and say why. Otherwise, check the code.',
-              '',
-              '```diff',
-              diff,
-              '```',
-            ].join('\n');
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body,
-            });
 
       - name: Fail if reports changed
         if: steps.diff.outputs.changed == 'true'
