@@ -150,17 +150,37 @@ pub fn design_basis(app: &str, common: &Common, default_standards: &str) -> Resu
     feed(&mut h, "tool", env!("CARGO_PKG_VERSION").as_bytes());
     feed(&mut h, "as-of", common.as_of().to_string().as_bytes());
     feed(&mut h, "args", common.rest.join("\n").as_bytes());
+    // Line endings are not content: a CRLF copy of a file (a Windows checkout) and its LF original
+    // must give the same basis, or the same report would carry two different stamps.
     match &common.input {
-        Some(path) => feed(&mut h, "input", read_text(path)?.as_bytes()),
+        Some(path) => feed(
+            &mut h,
+            "input",
+            normalise_newlines(&read_text(path)?).as_bytes(),
+        ),
         None => feed(&mut h, "input", b"reference"),
     }
     match &common.standards {
-        Some(path) => feed(&mut h, "standards", read_text(path)?.as_bytes()),
-        None => feed(&mut h, "standards", default_standards.as_bytes()),
+        Some(path) => feed(
+            &mut h,
+            "standards",
+            normalise_newlines(&read_text(path)?).as_bytes(),
+        ),
+        None => feed(
+            &mut h,
+            "standards",
+            normalise_newlines(default_standards).as_bytes(),
+        ),
     }
     let digest = h.finalize();
     let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
     Ok(format!("sha256:{hex}"))
+}
+
+/// Text with CRLF line endings turned into LF. Used before hashing, so line endings do not change
+/// a design basis.
+pub fn normalise_newlines(text: &str) -> String {
+    text.replace("\r\n", "\n")
 }
 
 fn feed(h: &mut Sha256, label: &str, bytes: &[u8]) {
@@ -409,6 +429,28 @@ mod basis_tests {
             a,
             design_basis("bridge", &common("--x 1"), "profile").unwrap()
         );
+    }
+
+    #[test]
+    fn basis_ignores_line_endings() {
+        let dir = std::env::temp_dir().join(format!("tpt-civil-basis-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let lf = dir.join("lf.toml");
+        let crlf = dir.join("crlf.toml");
+        std::fs::write(&lf, "height_m = 3.0\nlength_m = 30.0\n").unwrap();
+        std::fs::write(&crlf, "height_m = 3.0\r\nlength_m = 30.0\r\n").unwrap();
+        let with = |p: &PathBuf| Common {
+            input: Some(p.clone()),
+            ..common("")
+        };
+        let a = design_basis("road", &with(&lf), "profile").unwrap();
+        let b = design_basis("road", &with(&crlf), "profile").unwrap();
+        assert_eq!(a, b, "CRLF and LF copies must give the same basis");
+        assert_eq!(
+            design_basis("road", &common(""), "a\r\nb").unwrap(),
+            design_basis("road", &common(""), "a\nb").unwrap()
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
