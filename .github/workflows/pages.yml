@@ -1,11 +1,10 @@
 name: Pages
 
-# Publishes the static page with the WebAssembly model (no server needed). Runs on pushes to
-# master and can be started by hand. Needs Pages enabled for the repository (Settings > Pages >
-# Source: GitHub Actions).
+# Publishes the static page with the WebAssembly model (no server needed). Manual only: it does
+# not run on pushes, so a push to master never changes the public site. Start it from the Actions
+# tab (Run workflow) or with `gh workflow run pages.yml` once the owner decides to publish.
+# Needs Pages enabled for the repository (Settings > Pages > Source: GitHub Actions).
 on:
-  push:
-    branches: [master]
   workflow_dispatch:
 
 permissions:
