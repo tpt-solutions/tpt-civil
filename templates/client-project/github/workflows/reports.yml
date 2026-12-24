@@ -21,7 +21,7 @@ jobs:
       # token with read access as `token:`.
       - uses: actions/checkout@v7
         with:
-          repository: PhillipC05/tpt-civil
+          repository: tpt-solutions/tpt-civil
           ref: master
           path: tpt-civil
 

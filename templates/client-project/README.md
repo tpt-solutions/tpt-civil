@@ -11,7 +11,7 @@ Written for: an estimator or engineer starting their first project, with no Rust
 2. Install the tool (once). Either download the release archive and unpack it, or build it from
    the tool repository:
 
-       git clone https://github.com/PhillipC05/tpt-civil
+       git clone https://github.com/tpt-solutions/tpt-civil
        cd tpt-civil
        cargo build --release
 
