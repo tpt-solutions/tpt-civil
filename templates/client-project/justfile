@@ -1,0 +1,39 @@
+# Reports for this project. Run `just` to list the recipes.
+#
+# Needs the `civil` tool and the app binaries on PATH (see README.md).
+# The reports are written to reports/ and are the files you send or sign off.
+
+# Fix the report date so the same inputs always give the same files. Change it when you
+# rerun on purpose, and say why in reports/ or the sign-off page.
+as_of := "2026-12-23"
+
+# A standards profile for your region or project (see standards/README.md). Empty means the
+# generic placeholder profile, which is not a design basis.
+profile := ""
+
+# Turns the profile setting into the flag, or nothing when it is empty.
+standards_flag := if profile == "" { "" } else { "--standards " + profile }
+
+default: report
+
+# Every report in this project.
+report: wall
+
+# Retaining wall: text, JSON and PDF reports for inputs/wall.toml.
+wall:
+    mkdir -p reports
+    civil run retaining-wall --input inputs/wall.toml --as-of {{as_of}} {{standards_flag}} --format text --out reports/wall.txt
+    civil run retaining-wall --input inputs/wall.toml --as-of {{as_of}} {{standards_flag}} --format json --out reports/wall.json
+    civil run retaining-wall --input inputs/wall.toml --as-of {{as_of}} {{standards_flag}} --format pdf --out reports/wall.pdf
+
+# Shows which standards values are reviewed, and which are due or overdue. Needs profile=FILE.
+status:
+    civil profile status {{profile}} --app retaining-wall --due-within 60
+
+# Checks the profile: missing values, placeholders and review dates. Needs profile=FILE.
+check:
+    civil profile check {{profile}} --app retaining-wall
+
+# Removes the generated reports. The inputs and sign-off page are kept.
+clean:
+    rm -rf reports

@@ -1,0 +1,51 @@
+# Builds the tool and makes this project's reports on each push. Move this file to
+# .github/workflows/reports.yml in your project repository. The reports are uploaded as a
+# build artifact; download them from the run.
+name: Project reports
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The tool. Pin `ref` to a release tag (for example v0.1.0) once one is published, so the
+      # reports do not change when the tool changes. If the tool repository is private, add a
+      # token with read access as `token:`.
+      - uses: actions/checkout@v7
+        with:
+          repository: PhillipC05/tpt-civil
+          ref: master
+          path: tpt-civil
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.1
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tpt-civil
+
+      - uses: extractions/setup-just@v2
+
+      - name: Build the tool and the wall model
+        working-directory: tpt-civil
+        run: cargo build --release -p tpt-civil -p tpt-civil-retaining-wall
+
+      - name: Put the tool on PATH
+        run: echo "$GITHUB_WORKSPACE/tpt-civil/target/release" >> "$GITHUB_PATH"
+
+      - name: Make the reports
+        run: just report
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: project-reports
+          path: reports/

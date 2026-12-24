@@ -141,6 +141,7 @@ so the results match. See [crates/tpt-civil-mcp](crates/tpt-civil-mcp/README.md)
 - `tools/tpt-civil` the `civil` helper (profile check and status, starter files, region profiles,
   sweep, tornado, corridor, project, diff).
 - `examples/` input files and the reports they produce, scenario packs and a corridor example.
+- `templates/client-project/` a starting folder for a project: inputs, a standards profile, a justfile that makes the reports, a sign-off page and an optional CI workflow. See its [README](templates/client-project/README.md).
 - `docs/` how to use and extend the project: [tutorials](docs/tutorials/), [cookbook](docs/cookbook.md),
   [glossary](docs/glossary.md), [what this is not](docs/what-this-is-not.md), [regions](docs/regions.md), [reviewer sign-off](docs/reviewer-signoff.md),
   [good first issues](docs/good-first-issues.md), and the release and standards-update checklists.
