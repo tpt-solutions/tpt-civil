@@ -23,7 +23,9 @@
 
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
-use std::time::Duration;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 use tpt_civil_standards::{Date, StandardsSet};
@@ -36,8 +38,12 @@ pub const WASM_BRIDGE_JS: &str = include_str!("../static/wasm-bridge.js");
 pub const MAX_HEAD_BYTES: usize = 8 * 1024;
 /// Largest request body accepted, bytes. A profile file is far below this.
 pub const MAX_BODY_BYTES: usize = 1024 * 1024;
-/// How long a connection may stay silent before it is dropped.
+/// How long a request may take to arrive, in total, before it is dropped with 408. This is a
+/// deadline for the whole request, not a per-read timeout, so a client that sends one byte at a
+/// time cannot hold a connection open.
 pub const READ_TIMEOUT: Duration = Duration::from_secs(10);
+/// Most connections served at once. Further connections get 503 until one finishes.
+pub const MAX_CONNECTIONS: usize = 32;
 
 /// Apps the server can run, in display order.
 pub const APPS: [(&str, &str); 9] = [
@@ -463,10 +469,13 @@ fn reason(status: u16) -> &'static str {
     match status {
         200 => "OK",
         400 => "Bad Request",
+        403 => "Forbidden",
         404 => "Not Found",
         405 => "Method Not Allowed",
+        408 => "Request Timeout",
         413 => "Payload Too Large",
         431 => "Request Header Fields Too Large",
+        503 => "Service Unavailable",
         _ => "Internal Server Error",
     }
 }
@@ -560,11 +569,50 @@ fn report(body: &[u8], today: Date) -> HttpResponse {
 }
 
 /// Read one request from the stream, enforcing the head and body limits.
-fn read_request(stream: &mut TcpStream) -> Result<(String, String, Vec<u8>), HttpResponse> {
-    let bad = |status, msg| json_error(status, msg);
+/// Read up to one chunk, waiting no longer than the time left before the request deadline.
+fn read_within_deadline(
+    stream: &mut TcpStream,
+    chunk: &mut [u8],
+    started: Instant,
+) -> Result<usize, HttpResponse> {
+    let left = READ_TIMEOUT
+        .checked_sub(started.elapsed())
+        .filter(|d| !d.is_zero())
+        .ok_or_else(|| json_error(408, "request took too long to arrive"))?;
     stream
-        .set_read_timeout(Some(READ_TIMEOUT))
-        .map_err(|_| bad(400, "cannot set timeout"))?;
+        .set_read_timeout(Some(left))
+        .map_err(|_| json_error(400, "cannot set timeout"))?;
+    stream.read(chunk).map_err(|e| match e.kind() {
+        io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut => {
+            json_error(408, "request took too long to arrive")
+        }
+        _ => json_error(400, "could not read request"),
+    })
+}
+
+/// True when a `Host` header value names this machine's loopback address (with or without a
+/// port). Anything else is refused on a loopback server, which blocks DNS rebinding: a web page
+/// cannot reach 127.0.0.1 under its own hostname.
+pub fn is_loopback_host(value: &str) -> bool {
+    let name = match value.strip_prefix('[') {
+        Some(rest) => match rest.split_once(']') {
+            Some((ip, _)) => format!("[{ip}]"),
+            None => return false,
+        },
+        None => value.split(':').next().unwrap_or("").to_string(),
+    };
+    matches!(
+        name.to_ascii_lowercase().as_str(),
+        "localhost" | "127.0.0.1" | "[::1]"
+    )
+}
+
+fn read_request(
+    stream: &mut TcpStream,
+    loopback_only: bool,
+) -> Result<(String, String, Vec<u8>), HttpResponse> {
+    let bad = |status, msg| json_error(status, msg);
+    let started = Instant::now();
     let mut buf: Vec<u8> = Vec::new();
     let mut chunk = [0u8; 4096];
     let head_end = loop {
@@ -577,9 +625,7 @@ fn read_request(stream: &mut TcpStream) -> Result<(String, String, Vec<u8>), Htt
         if buf.len() > MAX_HEAD_BYTES {
             return Err(bad(431, "request head too large"));
         }
-        let n = stream
-            .read(&mut chunk)
-            .map_err(|_| bad(400, "could not read request"))?;
+        let n = read_within_deadline(stream, &mut chunk, started)?;
         if n == 0 {
             return Err(bad(
                 400,
@@ -601,8 +647,12 @@ fn read_request(stream: &mut TcpStream) -> Result<(String, String, Vec<u8>), Htt
         return Err(bad(400, "only HTTP/1.x is supported"));
     }
     let mut content_length = 0usize;
+    let mut host: Option<&str> = None;
     for line in lines {
         if let Some((name, value)) = line.split_once(':') {
+            if name.trim().eq_ignore_ascii_case("host") {
+                host = Some(value.trim());
+            }
             if name.trim().eq_ignore_ascii_case("content-length") {
                 content_length = value
                     .trim()
@@ -617,14 +667,22 @@ fn read_request(stream: &mut TcpStream) -> Result<(String, String, Vec<u8>), Htt
             }
         }
     }
+    if loopback_only {
+        if let Some(h) = host {
+            if !is_loopback_host(h) {
+                return Err(bad(
+                    403,
+                    "this server answers only on localhost; the Host header is not allowed",
+                ));
+            }
+        }
+    }
     if content_length > MAX_BODY_BYTES {
         return Err(bad(413, "request body too large"));
     }
     let mut body: Vec<u8> = buf[head_end + 4..].to_vec();
     while body.len() < content_length {
-        let n = stream
-            .read(&mut chunk)
-            .map_err(|_| bad(400, "could not read request body"))?;
+        let n = read_within_deadline(stream, &mut chunk, started)?;
         if n == 0 {
             return Err(bad(400, "connection closed before the body was complete"));
         }
@@ -651,22 +709,92 @@ fn write_response(stream: &mut TcpStream, resp: &HttpResponse) -> io::Result<()>
     stream.flush()
 }
 
-/// Handle one connection: read, route, respond, close.
-pub fn handle_connection(mut stream: TcpStream, today: Date) -> io::Result<()> {
-    let resp = match read_request(&mut stream) {
+/// Handle one connection: read, route, respond, close. Refuses non-loopback `Host` values
+/// (see [`is_loopback_host`]).
+pub fn handle_connection(stream: TcpStream, today: Date) -> io::Result<()> {
+    handle_connection_with(stream, today, true)
+}
+
+/// As [`handle_connection`], with the `Host` check set by the caller. `serve` passes `false` when
+/// the listener is bound to a public address, because a remote client's `Host` is then the
+/// machine's own name.
+pub fn handle_connection_with(
+    mut stream: TcpStream,
+    today: Date,
+    loopback_only: bool,
+) -> io::Result<()> {
+    let resp = match read_request(&mut stream, loopback_only) {
         Ok((method, target, body)) => route(&method, &target, &body, today),
         Err(resp) => resp,
     };
     write_response(&mut stream, &resp)
 }
 
-/// Accept connections forever, one thread each. Errors on single connections are dropped.
+/// Caps the number of connections served at once. A slot is held for as long as its
+/// [`ConnectionSlot`] lives.
+pub struct ConnectionLimit {
+    active: Arc<AtomicUsize>,
+    max: usize,
+}
+
+/// One connection's place under a [`ConnectionLimit`]; released when dropped.
+pub struct ConnectionSlot {
+    active: Arc<AtomicUsize>,
+}
+
+impl ConnectionLimit {
+    pub fn new(max: usize) -> Self {
+        Self {
+            active: Arc::new(AtomicUsize::new(0)),
+            max,
+        }
+    }
+
+    /// A slot, or `None` when `max` connections are already being served.
+    pub fn try_acquire(&self) -> Option<ConnectionSlot> {
+        if self.active.fetch_add(1, Ordering::SeqCst) >= self.max {
+            self.active.fetch_sub(1, Ordering::SeqCst);
+            None
+        } else {
+            Some(ConnectionSlot {
+                active: Arc::clone(&self.active),
+            })
+        }
+    }
+}
+
+impl Drop for ConnectionSlot {
+    fn drop(&mut self) {
+        self.active.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+/// Accept connections forever, one thread each, at most [`MAX_CONNECTIONS`] at a time. Extra
+/// connections get a 503 at once. The `Host` check is on when the listener is bound to loopback.
+/// Errors on single connections are dropped.
 pub fn serve(listener: TcpListener) -> io::Result<()> {
-    for stream in listener.incoming() {
-        let stream = stream?;
-        std::thread::spawn(move || {
-            let _ = handle_connection(stream, Date::today_utc());
-        });
+    let loopback_only = listener.local_addr().map_or(true, |a| a.ip().is_loopback());
+    let limit = ConnectionLimit::new(MAX_CONNECTIONS);
+    for accepted in listener.incoming() {
+        let mut stream = match accepted {
+            Ok(s) => s,
+            Err(_) => continue,
+        };
+        match limit.try_acquire() {
+            Some(slot) => {
+                std::thread::spawn(move || {
+                    let _slot = slot;
+                    let _ = handle_connection_with(stream, Date::today_utc(), loopback_only);
+                });
+            }
+            None => {
+                let _ = stream.set_write_timeout(Some(READ_TIMEOUT));
+                let _ = write_response(
+                    &mut stream,
+                    &json_error(503, "server busy; try again in a moment"),
+                );
+            }
+        }
     }
     Ok(())
 }
@@ -892,6 +1020,103 @@ mod tests {
             "a".repeat(MAX_HEAD_BYTES + 10)
         );
         assert!(exchange(huge_head.as_bytes()).starts_with("HTTP/1.1 431"));
+    }
+
+    /// Like `exchange`, with the `Host` policy set by the caller.
+    fn exchange_with(raw: &[u8], loopback_only: bool) -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let payload = raw.to_vec();
+        let client = std::thread::spawn(move || {
+            use std::io::{Read as _, Write as _};
+            let mut s = TcpStream::connect(addr).unwrap();
+            s.write_all(&payload).unwrap();
+            let mut out = String::new();
+            s.read_to_string(&mut out).unwrap();
+            out
+        });
+        let (stream, _) = listener.accept().unwrap();
+        handle_connection_with(stream, today(), loopback_only).unwrap();
+        client.join().unwrap()
+    }
+
+    fn get_with_host(host: &str) -> Vec<u8> {
+        format!("GET /api/apps HTTP/1.1\r\nHost: {host}\r\n\r\n").into_bytes()
+    }
+
+    #[test]
+    fn loopback_host_names_are_recognised() {
+        for ok in [
+            "localhost",
+            "localhost:8080",
+            "LOCALHOST",
+            "127.0.0.1",
+            "127.0.0.1:8080",
+            "[::1]",
+            "[::1]:8080",
+        ] {
+            assert!(is_loopback_host(ok), "{ok} should be allowed");
+        }
+        for bad in [
+            "evil.example",
+            "evil.example:8080",
+            "localhost.evil.example",
+            "127.0.0.1.evil.example",
+            "192.168.1.5:8080",
+            "[::1",
+            "",
+        ] {
+            assert!(!is_loopback_host(bad), "{bad} should be refused");
+        }
+    }
+
+    #[test]
+    fn a_loopback_server_refuses_other_host_names() {
+        // DNS rebinding sends the attacker's name in Host; that must get 403.
+        assert!(exchange(&get_with_host("evil.example:8080")).starts_with("HTTP/1.1 403"));
+        assert!(exchange(&get_with_host("localhost:8080")).starts_with("HTTP/1.1 200"));
+        assert!(exchange(&get_with_host("127.0.0.1:8080")).starts_with("HTTP/1.1 200"));
+    }
+
+    #[test]
+    fn a_public_bind_does_not_check_the_host_name() {
+        let resp = exchange_with(&get_with_host("machine.local:8080"), false);
+        assert!(resp.starts_with("HTTP/1.1 200"), "{resp}");
+    }
+
+    #[test]
+    fn a_request_with_no_host_header_is_still_served() {
+        // Only the name is checked; HTTP/1.0 clients may omit Host.
+        assert!(exchange(b"GET /api/apps HTTP/1.1\r\n\r\n").starts_with("HTTP/1.1 200"));
+    }
+
+    #[test]
+    fn connection_limit_refuses_past_the_maximum_and_frees_slots() {
+        let limit = ConnectionLimit::new(2);
+        let a = limit.try_acquire().expect("first slot");
+        let b = limit.try_acquire().expect("second slot");
+        assert!(limit.try_acquire().is_none(), "third must be refused");
+        drop(a);
+        let c = limit.try_acquire().expect("a freed slot can be reused");
+        assert!(limit.try_acquire().is_none());
+        drop((b, c));
+        assert!(limit.try_acquire().is_some());
+    }
+
+    #[test]
+    fn a_request_past_its_deadline_gets_408_without_waiting() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let _client = TcpStream::connect(addr).unwrap();
+        let (mut stream, _) = listener.accept().unwrap();
+        let started = Instant::now().checked_sub(READ_TIMEOUT + Duration::from_secs(1));
+        let started = started.unwrap_or_else(Instant::now);
+        let mut chunk = [0u8; 16];
+        if let Err(resp) = read_within_deadline(&mut stream, &mut chunk, started) {
+            assert_eq!(resp.status, 408);
+        } else {
+            panic!("a read after the deadline must not succeed");
+        }
     }
 }
 

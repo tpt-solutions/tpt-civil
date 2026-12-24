@@ -7,6 +7,12 @@ All notable changes to `tpt-civil-server` are recorded here. The format follows
 
 ### Changed
 
+- On a loopback address, a request whose `Host` header is not `localhost`, `127.0.0.1` or `[::1]`
+  gets 403. This blocks DNS rebinding. A server bound to a public address does not check `Host`,
+  and the binary warns at start-up when it is bound that way.
+- At most 32 connections are served at once (`MAX_CONNECTIONS`). Further connections get 503.
+- The 10 s read limit is a deadline for the whole request, not for each read, so a slow client
+  gets 408.
 - Renamed from `civil-server` to `tpt-civil-server` (library `tpt_civil_server`). The binary is
   still named `civil-server`, so existing commands work.
 - `GET /api/examples` returns 404 for an unknown app.

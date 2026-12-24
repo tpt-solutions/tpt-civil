@@ -36,7 +36,14 @@ fn main() -> ExitCode {
         }
     };
     match listener.local_addr() {
-        Ok(a) => println!("civil-server listening on http://{a}"),
+        Ok(a) => {
+            println!("civil-server listening on http://{a}");
+            if !a.ip().is_loopback() {
+                eprintln!(
+                    "warning: listening on a non-loopback address with no login; anyone who can reach it can run the models"
+                );
+            }
+        }
         Err(_) => println!("civil-server listening on {addr}"),
     }
     match tpt_civil_server::serve(listener) {
