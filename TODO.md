@@ -19,7 +19,9 @@ Note: the JavaScript prototype was deleted at the end of Phase 1 (last present a
 - [x] Server hardening (crates/tpt-civil-server): on a loopback bind, a request whose Host is not localhost, 127.0.0.1 or [::1] gets 403 (blocks DNS rebinding); at most 32 connections at once (extra get 503); the 10 s read limit is now a deadline for the whole request, so a slow client gets 408. A public bind skips the Host check and warns at start-up. Tested in unit tests and against the binary with curl.
 - [x] Report workflow: .github/workflows/reports.yml runs on push to master and on manual runs (it never ran on pull requests, which are not accepted). The PR comment step is gone; the failing step prints the diff. Checked locally: regenerating examples/output gives no diff.
 - [x] Adoption: templates/client-project, a starting folder for a project (inputs, standards profile, justfile with report/status/check/clean, sign-off page, optional CI workflow). Every recipe was run in a scratch copy.
-- [ ] Adoption, open: a JSON Schema for the input files so editors can check them. The ranges live in code, not in the templates, so this needs the range data exported first. Not started.
+- [x] Adoption: a JSON Schema for each app's input file in `schemas/` (draft 2020-12). Bounds are copied from the code's range checks and probed against the binaries. Cross-field rules and profile limits are noted in the descriptions, not encoded (see schemas/README.md).
+- [x] Dam-culvert: `weir::check_input` was never called, so the binary ran weir flow, design head and contractions outside their ranges. `weir::design` now runs it and returns a Result; `dam::check_input` gained the contraction check the weir has. Reference outputs are unchanged.
+- [x] Input schemas: editor setup documented in schemas/README.md (an Even Better TOML association per app). No editor settings are committed. Not yet tested in an editor.
 - [ ] Adoption, open: the template's CI workflow pins the tool to master. Pin it to a release tag once v0.1.0 exists.
 
 ## Platform review 2 (new tasks)

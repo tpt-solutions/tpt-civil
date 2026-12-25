@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tpt-civil retaining wall input",
+  "description": "Input file for retaining-wall --input. Every key is optional; a missing key takes its default. Source of the ranges: apps/tpt-civil-retaining-wall/src/lib.rs. Cross-key rules (water table within the wall height, batter at most 10% of height, slope below the friction angle) are stated in the descriptions and checked by the program.",
+  "type": "object",
+  "properties": {
+    "wall_type": {
+      "enum": [
+        "cantilever",
+        "gravity"
+      ],
+      "default": "cantilever"
+    },
+    "height_m": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 12.0,
+      "description": "Retained height, m. Default 3.0. Range from HEIGHT_RANGE_M."
+    },
+    "length_m": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 5000.0,
+      "description": "Wall length, m. Default 30.0. Range from LENGTH_RANGE_M."
+    },
+    "surcharge_kpa": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 50.0,
+      "description": "Live surcharge behind the wall, kPa. Default 10.0."
+    },
+    "backfill_slope_deg": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 20.0,
+      "description": "Slope of the retained ground above level, degrees. Default 0. Must also be below the friction angle."
+    },
+    "water_table_depth_m": {
+      "type": "number",
+      "minimum": 0.0,
+      "description": "Depth from the retained ground to the water table, m. Must not exceed height_m."
+    },
+    "batter_m": {
+      "type": "number",
+      "minimum": 0.0,
+      "description": "Front batter of a cantilever stem, m. Must not exceed 10% of height_m. Ignored with a warning for a gravity wall."
+    }
+  },
+  "additionalProperties": false
+}

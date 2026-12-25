@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tpt-civil-airfield input",
+  "description": "Input file for the airfield app (--input). Class thicknesses are PLACEHOLDERS (see docs). Source: apps/tpt-civil-airfield/src/lib.rs.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Project name, printed on reports."
+    },
+    "surfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "length_m": {
+            "type": "number",
+            "minimum": 10.0,
+            "maximum": 10000.0,
+            "description": "Surface length, m."
+          },
+          "width_m": {
+            "type": "number",
+            "minimum": 5.0,
+            "maximum": 500.0,
+            "description": "Surface width, m."
+          },
+          "class": {
+            "enum": [
+              "light",
+              "medium",
+              "heavy"
+            ],
+            "description": "Aircraft class."
+          },
+          "cbr_percent": {
+            "type": "number",
+            "minimum": 2.0,
+            "maximum": 15.0,
+            "description": "Subgrade CBR, %. Default 5. The placeholder scaling can push a layer below the 50 mm minimum at high CBR; the program then rejects it."
+          },
+          "annual_movements": {
+            "type": "number",
+            "minimum": 100.0,
+            "maximum": 100000.0,
+            "description": "Design aircraft movements per year. Default 5000."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "length_m",
+          "width_m",
+          "class"
+        ]
+      },
+      "minItems": 1,
+      "description": "Runway, taxiway and apron surfaces. If given, replaces the reference list."
+    }
+  },
+  "additionalProperties": false
+}

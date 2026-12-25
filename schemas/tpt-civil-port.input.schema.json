@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tpt-civil-port input",
+  "description": "Input file for the port app (--input). Pile spacings must not exceed the berth length or width. Source: apps/tpt-civil-port/src/lib.rs.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Project name, printed on reports."
+    },
+    "length_m": {
+      "type": "number",
+      "minimum": 10.0,
+      "maximum": 5000.0,
+      "description": "Berth length along the face, m."
+    },
+    "width_m": {
+      "type": "number",
+      "minimum": 5.0,
+      "maximum": 500.0,
+      "description": "Deck width from the face to the landward edge, m."
+    },
+    "deck_thickness_m": {
+      "type": "number",
+      "minimum": 0.2,
+      "maximum": 3.0,
+      "description": "Deck thickness, m."
+    },
+    "pile_spacing_long_m": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 50.0,
+      "description": "Pile spacing along the face, m. Must not exceed length_m."
+    },
+    "pile_spacing_across_m": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 50.0,
+      "description": "Pile spacing across the deck, m. Must not exceed width_m."
+    },
+    "pile_length_m": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 150.0,
+      "description": "Pile length from deck soffit to toe, m."
+    },
+    "dredge_depth_m": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 60.0,
+      "description": "Design depth below chart datum at the berth, m."
+    },
+    "seabed_m": {
+      "type": "number",
+      "description": "Existing seabed below chart datum, m. Dredging is the cut below this."
+    }
+  },
+  "additionalProperties": false
+}

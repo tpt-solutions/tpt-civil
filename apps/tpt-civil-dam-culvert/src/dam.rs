@@ -49,6 +49,13 @@ pub fn check_input(i: &Input) -> Result<(), ValidationError> {
     check_range("fsl_m", i.fsl_m, -1000.0, 10_000.0)?;
     check_range("foundation_m", i.foundation_m, -1000.0, 10_000.0)?;
     check_range("crest_length_m", i.crest_length_m, 1.0, 1.0e5)?;
+    if i.contractions > 2 {
+        return Err(ValidationError::InvalidChoice {
+            field: "contractions",
+            value: i.contractions.to_string(),
+            allowed: "0, 1 or 2".into(),
+        });
+    }
     Ok(())
 }
 

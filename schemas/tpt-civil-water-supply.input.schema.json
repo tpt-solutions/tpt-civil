@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tpt-civil-water-supply input",
+  "description": "Input file for the water supply app (--input). Source: apps/tpt-civil-water-supply/src/lib.rs.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Project name, printed on reports."
+    },
+    "reservoir_twl_m": {
+      "type": "number",
+      "minimum": -100.0,
+      "maximum": 3000.0,
+      "description": "Reservoir top water level, m."
+    },
+    "pump_at": {
+      "type": "string",
+      "description": "Node where the pump station lifts water to everything downstream."
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ground_m": {
+            "type": "number",
+            "description": "Ground level, m."
+          },
+          "invert_m": {
+            "type": "number",
+            "description": "Pipe invert level, m."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ground_m",
+          "invert_m"
+        ]
+      },
+      "minItems": 1
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000.0,
+            "description": "Pipe length, m (greater than zero)."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "from",
+          "to",
+          "length_m"
+        ]
+      }
+    },
+    "demands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "node": {
+            "type": "string"
+          },
+          "avg_lps": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 100000.0,
+            "description": "Average-day demand, L/s."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "node",
+          "avg_lps"
+        ]
+      }
+    },
+    "pump_curves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "description": "[flow m3/s, head m] pairs; flow strictly increasing."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "points"
+        ]
+      },
+      "description": "Candidate pump curves."
+    }
+  },
+  "additionalProperties": false
+}

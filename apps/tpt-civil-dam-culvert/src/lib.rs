@@ -291,7 +291,7 @@ pub fn design(inputs: &AssetInputs, std: &Std) -> Result<Design, DamCulvertError
             max_headwater_m: inputs.culvert.max_headwater_m,
         },
     )?;
-    let weir = weir::design(&inputs.weir, std.weir_coeff);
+    let weir = weir::design(&inputs.weir, std.weir_coeff)?;
     let dam = dam::design(&inputs.dam, &std.dam, std.weir_coeff)?;
     let mut d = Design {
         culvert,

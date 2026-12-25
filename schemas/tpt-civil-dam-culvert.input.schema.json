@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tpt-civil-dam-culvert input",
+  "description": "Input file for the dam-culvert app (--input): one table each for the culvert, weir and dam. Source: apps/tpt-civil-dam-culvert/src/*.rs.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Project name, printed on reports."
+    },
+    "culvert": {
+      "type": "object",
+      "properties": {
+        "flow_m3s": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 10000.0,
+          "description": "Design flow, m3/s."
+        },
+        "length_m": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 5000.0,
+          "description": "Culvert length, m."
+        },
+        "slope": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Fall per metre, positive downhill."
+        },
+        "tailwater_m": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 100.0,
+          "description": "Tailwater above the outlet invert, m."
+        },
+        "max_headwater_m": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100.0,
+          "description": "Largest acceptable headwater above the inlet invert, m."
+        }
+      },
+      "additionalProperties": false
+    },
+    "weir": {
+      "type": "object",
+      "properties": {
+        "flow_m3s": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 10000.0,
+          "description": "Design flow, m3/s."
+        },
+        "design_head_m": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10.0,
+          "description": "Head over the crest, m."
+        },
+        "contractions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Contracted ends: 0, 1 or 2."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Weir ranges are checked by weir.rs check_input."
+    },
+    "dam": {
+      "type": "object",
+      "properties": {
+        "spillway_length_m": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 5000.0,
+          "description": "Spillway length, m."
+        },
+        "contractions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Contracted ends: 0, 1 or 2."
+        },
+        "design_flood_m3s": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1000000.0,
+          "description": "Design flood, m3/s."
+        },
+        "fsl_m": {
+          "type": "number",
+          "minimum": -1000.0,
+          "maximum": 10000.0,
+          "description": "Full supply level (spillway crest), m. Must be above foundation_m; the program rejects otherwise."
+        },
+        "foundation_m": {
+          "type": "number",
+          "minimum": -1000.0,
+          "maximum": 10000.0,
+          "description": "Lowest foundation level, m. Must be below fsl_m."
+        },
+        "crest_length_m": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 100000.0,
+          "description": "Embankment length along the crest, m."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

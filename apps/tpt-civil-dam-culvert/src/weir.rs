@@ -74,13 +74,14 @@ pub fn head_for_flow_m(flow_m3s: f64, length_m: f64, contractions: u8, coeff: f6
     0.5 * (lo + hi)
 }
 
-pub fn design(i: &Input, coeff: f64) -> Design {
+pub fn design(i: &Input, coeff: f64) -> Result<Design, ValidationError> {
+    check_input(i)?;
     let exact = required_length_m(i.flow_m3s, i.design_head_m, i.contractions, coeff);
-    Design {
+    Ok(Design {
         length_exact_m: exact,
         length_m: (exact * 2.0).ceil() / 2.0,
         design_head_m: i.design_head_m,
-    }
+    })
 }
 
 #[cfg(test)]
@@ -107,7 +108,8 @@ mod tests {
                 contractions: 2,
             },
             C,
-        );
+        )
+        .unwrap();
         assert_eq!(d.length_m, 15.5);
         assert!(d.length_m >= d.length_exact_m);
     }

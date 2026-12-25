@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tpt-civil-bridge input",
+  "description": "Input file for the bridge app (--input). Command-line flags, if given, apply on top. Source: apps/tpt-civil-bridge/src/lib.rs.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Project name, printed on reports."
+    },
+    "type": {
+      "enum": [
+        "slab",
+        "beam",
+        "box",
+        "truss",
+        "arch",
+        "cable"
+      ],
+      "description": "Superstructure type."
+    },
+    "spans": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 1.0,
+        "maximum": 500.0,
+        "description": "Span length, m."
+      },
+      "minItems": 1,
+      "maxItems": 12,
+      "description": "Span lengths, m. 1 to 12 spans. Each span must also lie in the superstructure's span_min_m to span_max_m in the standards profile (beam 15 to 45 m in the reference profile); the program rejects others."
+    },
+    "skew_deg": {
+      "type": "number",
+      "minimum": -45.0,
+      "maximum": 45.0,
+      "description": "Skew, degrees."
+    },
+    "deck_width_m": {
+      "type": "number",
+      "minimum": 4.0,
+      "maximum": 30.0,
+      "description": "Deck width, m."
+    },
+    "clearance_m": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 30.0,
+      "description": "Soffit to ground or water, m."
+    },
+    "column_width_m": {
+      "type": "number",
+      "minimum": 0.6,
+      "maximum": 3.0,
+      "description": "Square column width, m."
+    },
+    "foundation": {
+      "enum": [
+        "piles",
+        "pads"
+      ]
+    },
+    "pile_length_m": {
+      "type": "number",
+      "minimum": 3.0,
+      "maximum": 40.0,
+      "description": "Pile length, m."
+    }
+  },
+  "additionalProperties": false
+}

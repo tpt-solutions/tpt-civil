@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tpt-civil-road input",
+  "description": "Input file for the road app (--input). Source: apps/tpt-civil-road/src/input_file.rs and crates/tpt-civil-linear/src/*.rs. Vertical and ground chainages run from 0; the vertical profile must start at chainage 0.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Project name, printed on reports."
+    },
+    "interval_m": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 500.0,
+      "description": "Earthworks interval, m. Default from the reference (20)."
+    },
+    "alignment": {
+      "type": "object",
+      "properties": {
+        "start_x_m": {
+          "type": "number",
+          "description": "Start easting, m (finite)."
+        },
+        "start_y_m": {
+          "type": "number",
+          "description": "Start northing, m (finite)."
+        },
+        "heading_deg": {
+          "type": "number",
+          "description": "Start heading, degrees (finite)."
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tangent_m": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 10000000.0,
+                "description": "Tangent length, m (greater than zero)."
+              },
+              "radius_m": {
+                "type": "number",
+                "minimum": 5.0,
+                "maximum": 100000.0,
+                "description": "Curve radius, m. Range from MIN_RADIUS_M and MAX_RADIUS_M in tpt-civil-linear/src/horizontal.rs."
+              },
+              "deflection_deg": {
+                "type": "number",
+                "minimum": -179.999,
+                "maximum": 179.999,
+                "description": "Curve deflection, degrees; left negative. Zero is rejected."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Either a tangent (tangent_m) or a curve (radius_m with deflection_deg)."
+          },
+          "minItems": 1,
+          "description": "Tangents and curves in order."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "start_x_m",
+        "start_y_m",
+        "heading_deg",
+        "elements"
+      ]
+    },
+    "vertical": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "chainage_m": {
+            "type": "number",
+            "minimum": -10000000.0,
+            "maximum": 10000000.0,
+            "description": "Chainage, m."
+          },
+          "elevation_m": {
+            "type": "number",
+            "minimum": -10000.0,
+            "maximum": 10000.0,
+            "description": "Elevation, m."
+          },
+          "curve_length_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 100000.0,
+            "description": "Vertical curve length, m (0 for a grade break)."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "chainage_m",
+          "elevation_m",
+          "curve_length_m"
+        ]
+      },
+      "minItems": 2,
+      "description": "Vertical intersection points, chainage strictly increasing."
+    },
+    "ground": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "chainage_m": {
+            "type": "number",
+            "minimum": -10000000.0,
+            "maximum": 10000000.0,
+            "description": "Chainage, m."
+          },
+          "elevation_m": {
+            "type": "number",
+            "minimum": -10000.0,
+            "maximum": 10000.0,
+            "description": "Ground elevation, m."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "chainage_m",
+          "elevation_m"
+        ]
+      },
+      "description": "Existing ground points, chainage strictly increasing."
+    },
+    "templates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from_m": {
+            "type": "number",
+            "description": "Chainage from which the template applies, m."
+          },
+          "lanes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of lanes."
+          },
+          "lane_width_m": {
+            "type": "number",
+            "minimum": 2.0,
+            "maximum": 5.0,
+            "description": "Lane width, m."
+          },
+          "shoulder_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 5.0,
+            "description": "Shoulder width, m."
+          },
+          "cut_batter_h_per_v": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 4.0,
+            "description": "Cut batter, horizontal per vertical."
+          },
+          "fill_batter_h_per_v": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 4.0,
+            "description": "Fill batter, horizontal per vertical."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "from_m",
+          "lanes",
+          "lane_width_m",
+          "shoulder_m",
+          "cut_batter_h_per_v",
+          "fill_batter_h_per_v"
+        ]
+      },
+      "description": "Cross-section templates from chainage from_m onward."
+    },
+    "layers": {
+      "type": "object",
+      "properties": {
+        "asphalt_mm": {
+          "type": "number",
+          "minimum": 50.0,
+          "maximum": 1000.0,
+          "description": "Asphalt thickness, mm."
+        },
+        "base_mm": {
+          "type": "number",
+          "minimum": 50.0,
+          "maximum": 1000.0,
+          "description": "Base course thickness, mm."
+        },
+        "subbase_mm": {
+          "type": "number",
+          "minimum": 50.0,
+          "maximum": 1000.0,
+          "description": "Subbase thickness, mm."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Pavement layer thicknesses. Range from LAYER_RANGE_MM in tpt-civil-pavement."
+    }
+  },
+  "additionalProperties": false
+}

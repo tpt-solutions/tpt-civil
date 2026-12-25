@@ -5,6 +5,13 @@ All notable changes to `tpt-civil-dam-culvert` are recorded here. The format fol
 
 ## [Unreleased]
 
+### Fixed
+
+- The weir's range checks (flow, design head, contracted ends) were written but never run, so the
+  binary accepted out-of-range weir inputs. They now run before the weir is designed, and the
+  error is returned as a validation error.
+- The dam rejects more than two contracted ends, as the weir does.
+
 ### Changed
 
 - Renamed from `dam-culvert` to `tpt-civil-dam-culvert` (library `tpt_civil_dam_culvert`). The

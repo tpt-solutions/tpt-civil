@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tpt-civil-drainage input",
+  "description": "Input file for the drainage app (--input). Links must join nodes that are listed. Source: apps/tpt-civil-drainage/src/lib.rs and crates/tpt-civil-network.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Project name, printed on reports."
+    },
+    "detention": {
+      "type": "boolean",
+      "description": "Size detention storage at the outfall."
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ground_m": {
+            "type": "number",
+            "description": "Ground level, m."
+          },
+          "invert_m": {
+            "type": "number",
+            "description": "Pipe invert level, m."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ground_m",
+          "invert_m"
+        ]
+      },
+      "minItems": 1
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "description": "Upstream node id."
+          },
+          "to": {
+            "type": "string",
+            "description": "Downstream node id."
+          },
+          "length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Pipe length, m (greater than zero)."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "from",
+          "to",
+          "length_m"
+        ]
+      }
+    },
+    "catchments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "node": {
+            "type": "string",
+            "description": "Node the catchment drains to."
+          },
+          "area_ha": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 100000.0,
+            "description": "Catchment area, ha. The peak flow must stay within 0 to 1000 m3/s, so large areas with high c are rejected."
+          },
+          "c": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "description": "Runoff coefficient, 0 to 1."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "node",
+          "area_ha",
+          "c"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

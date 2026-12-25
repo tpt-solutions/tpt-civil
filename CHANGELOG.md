@@ -7,6 +7,12 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `schemas/`: a JSON Schema (draft 2020-12) for each app's `--input` file, with the keys, types
+  and numeric bounds the parser enforces. Templates validate against them. The README lists the
+  rules a schema cannot express.
+- Dam and culvert: the weir's range checks (flow, design head, contractions) now run before the
+  weir is designed, and the dam rejects more than two contracted ends. Both were written but never
+  applied to the program's inputs.
 - `civil profile status`: each value's state (reviewed, due soon, over 12 months, not reviewed,
   placeholder), review date, owner and source. `--due-within DAYS` exits 1 when a value is due.
 - Owners: a value may carry an `owner`. `civil init-region` adds the field and lists the values
