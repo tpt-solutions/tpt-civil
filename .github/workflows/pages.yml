@@ -32,7 +32,7 @@ jobs:
       - name: Build the page and the WebAssembly model
         run: tools/build-pages.sh
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/pages
 
